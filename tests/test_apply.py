@@ -388,6 +388,51 @@ def test_low_confidence_supersede_flags_instead_of_guessing():
     assert old.status == Status.ACTIVE              # NOT retired on a guess
 
 
+def test_low_confidence_add_collision_flags_and_preserves_incumbent():
+    """An uncertain ADD must not win merely because the same-slot invariant sees it later."""
+    m = LLMMemory()
+    m._apply(fact(value="Redux"), "we use Redux")
+    old_id = m.active()[0].id
+
+    act, _, _ = m._apply(
+        fact(action="ADD", value="Zustand", confidence=AUTO_THRESHOLD - 0.2),
+        "maybe Zustand?")
+
+    assert act == Action.FLAG
+    assert active_values(m) == ["Redux"]
+    old = next(s for s in m.statements if s.id == old_id)
+    assert old.status == Status.ACTIVE
+    assert any(s.value == "Zustand" and s.status == Status.FLAGGED for s in m.statements)
+
+
+def test_low_confidence_add_without_collision_remains_add():
+    """This guard is specifically for destructive same-slot collisions, not every new fact."""
+    m = LLMMemory()
+    act, _, _ = m._apply(
+        fact(subject="preferred_editor", value="VS Code", confidence=AUTO_THRESHOLD - 0.2),
+        "maybe I prefer VS Code")
+    assert act == Action.ADD
+    assert active_values(m) == ["VS Code"]
+
+
+def test_low_confidence_add_to_multivalued_slot_coexists():
+    """A low-confidence distinct list item must not be mistaken for a single-slot replacement."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        monkeypatch.setattr(
+            llm_memory, "SLOT_SCHEMA",
+            from_dict({"slots": [{"name": "allergy", "multi": True}]}))
+        m = LLMMemory()
+        m._apply(fact(subject="allergy", value="penicillin"), "penicillin allergy")
+        act, _, _ = m._apply(
+            fact(subject="allergy", value="latex", confidence=AUTO_THRESHOLD - 0.2),
+            "possibly allergic to latex")
+        assert act == Action.ADD
+        assert active_values(m) == ["latex", "penicillin"]
+    finally:
+        monkeypatch.undo()
+
+
 def test_retract_empties_the_slot():
     m = LLMMemory()
     m._apply(fact(subject="monitoring", value="Sentry"), "we use Sentry")

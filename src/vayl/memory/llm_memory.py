@@ -1844,6 +1844,18 @@ class LLMMemory:
             self._gwrite(o, Action.RETRACT)
             return Action.RETRACT, subj, tgt.value
 
+        # A low-confidence ADD is not safe when it collides with an occupied single-valued
+        # slot. The same-slot invariant below is a structural guard, not permission to choose the
+        # newest assertion: preserve the incumbent and surface the incoming value for review.
+        # Multi-valued slots intentionally accept distinct ADDs, and events remain independent
+        # unless an operator has declared the slot single-valued.
+        declared_single = spec is not None and not is_multi
+        if (act == Action.ADD and conf < AUTO_THRESHOLD and not is_multi
+                and (not is_event or declared_single)
+                and any(s.subject == subj and s.scope == scope and s.value != val
+                        and (declared_single or not _is_event(s)) for s in self.active())):
+            act = Action.FLAG
+
         # honest-uncertainty gate
         if act in (Action.SUPERSEDE, Action.COEXIST, Action.REFINE) and conf < AUTO_THRESHOLD:
             act = Action.FLAG
