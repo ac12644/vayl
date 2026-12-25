@@ -29,6 +29,14 @@ NEO4J_URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.environ.get("NEO4J_USER", "neo4j")
 NEO4J_PW = os.environ.get("NEO4J_PASSWORD", "testpass123")
 SMOKE = "--smoke" in sys.argv
+# Shared maximum number of evidence records passed to the common answer synthesizer.
+# This equalizes context count, not retrieval quality or token count; native order is kept.
+MAX_EVIDENCE_ITEMS = 10
+
+
+def cap_evidence(items):
+    """Apply the common evidence-count budget while preserving native retrieval order."""
+    return list(items)[:MAX_EVIDENCE_ITEMS]
 
 # (name, setup messages in order, question, expect[current], forbid[stale])
 SCENARIOS = [
@@ -121,9 +129,11 @@ def run_vayl():
         # native retrieval: Vayl's ACTIVE facts (supersede/retract already retired the stale ones)
         t0 = time.perf_counter()
         active = v._store.load(user).active()
-        ctx = "\n".join(f"- {s.subject}: {s.value}" for s in active)
+        evidence = cap_evidence(active)
+        ctx = "\n".join(f"- {s.subject}: {s.value}" for s in evidence)
         ans = qa(ctx, q); rl.append(time.perf_counter() - t0)
-        out.append(dict(scenario=name, answer=ans, outcome=score(ans, expect, forbid), retrieved=ctx))
+        out.append(dict(scenario=name, answer=ans, outcome=score(ans, expect, forbid), retrieved=ctx,
+                        retrieved_items=len(evidence), available_active_items=len(active)))
     # footprint: superseded/retracted facts are kept as history but are NOT in the active set
     active = stored = 0
     for i in range(len(SCENARIOS)):
@@ -158,10 +168,11 @@ def run_mem0():
         res = mm.search(q, filters={"user_id": user}, top_k=10)
         items = res.get("results", res) if isinstance(res, dict) else res
         mems = [it.get("memory", str(it)) if isinstance(it, dict) else str(it) for it in items]
-        ctx = "\n".join(f"- {m}" for m in mems)
+        evidence = cap_evidence(mems)
+        ctx = "\n".join(f"- {m}" for m in evidence)
         ans = qa(ctx, q); rl.append(time.perf_counter() - t0)
         out.append(dict(scenario=name, answer=ans, outcome=score(ans, expect, forbid),
-                        retrieved=ctx, n_memories=len(mems)))
+                        retrieved=ctx, n_memories=len(evidence), retrieved_items=len(evidence)))
     # footprint: every memory Mem0 keeps stays in the searchable set (additive)
     stored = 0
     for i in range(len(SCENARIOS)):
@@ -203,14 +214,15 @@ async def run_graphiti():
             # synthesizer can honor invalidation (Graphiti's whole mechanism for superseded facts).
             t0 = time.perf_counter()
             edges = await g.search(q, group_ids=[gid], num_results=10)
+            evidence = cap_evidence(edges)
             lines = []
-            for e in edges:
+            for e in evidence:
                 stale = (e.invalid_at is not None) or (e.expired_at is not None)
                 lines.append(f"- {e.fact}" + (" (no longer valid)" if stale else ""))
             ctx = "\n".join(lines)
             ans = qa(ctx, q); rl.append(time.perf_counter() - t0)
             out.append(dict(scenario=name, answer=ans, outcome=score(ans, expect, forbid),
-                            retrieved=ctx, n_facts=len(edges)))
+                            retrieved=ctx, n_facts=len(evidence), retrieved_items=len(evidence)))
         # footprint: edges kept, with superseded ones marked invalid (retained, not deleted)
         async with g.driver.session() as s:
             r1 = await s.run("MATCH ()-[e:RELATES_TO]->() RETURN count(e) AS c")
