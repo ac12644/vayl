@@ -51,7 +51,8 @@ SCENARIOS = [
     {"name": "relation retract",
      "setup": ["ServiceA calls ServiceB.", "ServiceA no longer calls ServiceB."],
      "checks": [{"q": "Does ServiceA call ServiceB?",
-                 "expect": ["no", "not", "don't", "does not", "doesn't", "unknown"], "forbid": []}]},
+                 "expect": ["no", "not", "don't", "does not", "doesn't", "unknown"],
+                 "forbid": ["yes"]}]},
 ]
 
 
@@ -88,8 +89,16 @@ def main():
         for chk in sc["checks"]:
             ans = v.recall_related(chk["q"], user_id=user).lower()
             total += 1
-            bad = [f for f in chk["forbid"] if f in ans]
-            good = [e for e in chk["expect"] if e in ans] if chk["expect"] else ["(any)"]
+            import re
+            def contains_answer(phrase):
+                p = phrase.lower().strip()
+                if not p:
+                    return False
+                if " " not in p and "'" not in p:
+                    return re.search(r"\\b" + re.escape(p) + r"\\b", ans) is not None
+                return p in ans
+            bad = [f for f in chk["forbid"] if contains_answer(f)]
+            good = [e for e in chk["expect"] if contains_answer(e)] if chk["expect"] else ["(any)"]
             if bad:
                 silently_wrong += 1
                 mark = f"\033[31mSILENTLY-WRONG\033[0m (returned {bad})"
