@@ -63,15 +63,26 @@ SCENARIOS = [
      "Who does Erin report to?", ["grace"], ["frank"]),
     ("relation retract",
      ["ServiceA calls ServiceB.", "ServiceA no longer calls ServiceB."],
-     "Does ServiceA call ServiceB?", ["no", "not", "doesn't", "don't", "unknown"], []),
+     "Does ServiceA call ServiceB?", ["no", "not", "doesn't", "don't", "unknown"], ["yes"]),
 ]
+
+
+def _contains_answer(text, phrase):
+    # Match whole words for short answers ("no", "yes") so "know" is not "no".
+    import re
+    p = phrase.lower().strip()
+    if not p:
+        return False
+    if " " not in p and "'" not in p:
+        return re.search(r"\\b" + re.escape(p) + r"\\b", text) is not None
+    return p in text
 
 
 def score(text, expect, forbid):
     t = (text or "").lower()
-    if any(f in t for f in forbid):
+    if any(_contains_answer(t, f) for f in forbid):
         return "SILENTLY-WRONG"
-    if not expect or any(e in t for e in expect):
+    if not expect or any(_contains_answer(t, e) for e in expect):
         return "CORRECT"
     return "MISSED"
 
