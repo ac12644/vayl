@@ -24,6 +24,9 @@ No API key? benchmarks/scripts/schema_live_local.sh runs it on a local model.
 --stalebench runs the second test instead: 200 real facts from StaleBench (100 with several current values),
 one memory per subject, with nothing declared, names only, and names all declared as lists.
 
+--claude-code MODEL answers through the Claude Code command line, on your Claude plan and without an API key.
+Each call is a fresh session with our prompt as the system prompt, no tools and no settings files.
+
 Provider and model come from the usual env (LLM_PROVIDER, OPENAI_MODEL, …). Each finished user is
 appended to the output file with its proposed operations, and a rerun with the same --out skips it.
 Limits: the messages are templates written by the system's authors, and a value counts as present when
@@ -40,6 +43,7 @@ import re
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unicodedata
@@ -48,7 +52,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from vayl.memory import llm_client, llm_memory as L  # noqa: E402
+from vayl.memory import llm_client  # noqa: E402
+from vayl.memory import llm_memory as L  # noqa: E402
 from vayl.memory.reconcile import Status  # noqa: E402
 from vayl.memory.schema import from_dict  # noqa: E402
 
@@ -204,6 +209,39 @@ def _count_usage(http):
         _log.tokens[1] += u.get("completion_tokens") or u.get("output_tokens") or 0
         _log.model = data.get("model", "")
         return data
+    return go
+
+
+def claude_code(model):
+    """A stand-in for the HTTP call that asks `claude -p`. Claude Code adds about 630 tokens of its own to each
+    prompt and does not expose the temperature. A failure that outlasts the retries stops the run."""
+    empty, over = tempfile.mkdtemp(prefix="schema_live_"), []      # empty folder: no CLAUDE.md to pick up
+
+    def go(req, timeout, *a, **kw):
+        system, user = (m["content"] for m in json.loads(req.data)["messages"])
+        for wait in (5, 30, 120, None):
+            if over:
+                raise SystemExit(over[0])
+            try:
+                p = subprocess.run(["claude", "-p", user, "--model", model, "--system-prompt", system, "--tools", "",
+                                    "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+                                    "--output-format", "json"], cwd=empty, stdin=subprocess.DEVNULL,
+                                   capture_output=True, text=True, timeout=180)
+                d = json.loads(p.stdout)
+                d = d[-1] if isinstance(d, list) else d
+                if not d.get("is_error"):
+                    u = d["usage"]
+                    seen = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                    return {"model": ",".join(d.get("modelUsage") or {}) or model,
+                            "usage": {"prompt_tokens": seen, "completion_tokens": u.get("output_tokens")},
+                            "choices": [{"message": {"content": d["result"]}, "finish_reason": "stop"}]}
+                why = str(d.get("result"))
+            except (subprocess.TimeoutExpired, ValueError) as e:
+                why = f"{type(e).__name__}: {e}"
+            if wait is None:
+                over.append(f"stopped, finished users are kept: {why[:300]}")
+                raise SystemExit(over[0])
+            time.sleep(wait)
     return go
 
 
@@ -416,6 +454,7 @@ def main():
     p.add_argument("--stalebench", action="store_true", help="the StaleBench facts instead of our conversations")
     p.add_argument("--out", default="")
     p.add_argument("--report", default="")
+    p.add_argument("--claude-code", metavar="MODEL", default="", help="answer with the claude command line")
     a = p.parse_args()
     if a.report:
         L._VERDICT, L._ESCALATE, L._DEDUP_PREFILTER = False, "", False      # as in the run
@@ -435,6 +474,11 @@ def main():
           f"roughly {calls * prompt / 4 / 1e6:.1f}M input tokens (4 characters a token). Retries add to this.")
     if not a.live:
         return print("Dry run: nothing was called. Add --live --pilot to measure the real cost on a small sample.")
+    if a.claude_code:
+        version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
+        os.environ.update(LLM_PROVIDER="openai", OPENAI_API_KEY="unused", OPENAI_MODEL=a.claude_code,
+                          SCHEMA_LIVE_CLAUDE_CODE=version)
+        llm_client._http_json = claude_code(a.claude_code)
     out = a.out or os.path.join(ROOT, "benchmarks", "results", f"schema_live-{'pilot' if a.pilot else 'full'}{'-stalebench' if a.stalebench else ''}.jsonl")
     # run 0 is the pilots' conversations; results use new ones
     report(run_all(out, users, runs, conds, a.workers, data, first=0 if a.pilot or a.stalebench else 1))

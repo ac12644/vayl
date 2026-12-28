@@ -17,18 +17,31 @@ which slots hold lists.
 | Models | Gemini 3.5 Flash-Lite (5 runs), Gemini 3.8 Flash (3), Qwen3.5-9B (3) | Gemini 3.5 Flash-Lite, Gemini 3.8 Flash (one pass) |
 | Measures | list items lost; attributes with an old value; missing current values; names per attribute | current values lost; ended values still active |
 
-B has no "full" schema on purpose. The same relation is a list for one person and single for another (144 of 520 team
-facts have several current teams), so no per-slot declaration is right for everyone.
+B has no "full" schema on purpose. The same relation is a list for one person and single for another (81 of 520 team
+facts certainly have several current teams at once), so no per-slot declaration is right for everyone.
 
 Details fixed before any result: A uses new conversations (seeds 1 to 5; the pilots used seed 0). B has 1,306 messages,
 sent in time order with the subject named as the record's owner, and declares nine slots, one per Wikidata relation. 68 of
 2,904 facts were excluded before sampling because one value's name contains another's, or the subject's, so they cannot be
 told apart by name. Names are compared without case, accents or punctuation.
 
+**Change of models, 29 December 2026, before any planned result was read.** Colab's free Gemini allowance ran out after
+several hundred calls, so both Gemini models are reported as not completed. Qwen3.5-9B needs hours of rented or free GPU
+time and is reported as a pilot only. In their place: Claude Haiku 5.5, then Claude Sonnet 5.6, on A (3 runs) and B (one
+pass), through the Claude Code command line. They share a vendor, which the paper states as a limit. Claude Code adds
+about 630 tokens of its own to every prompt and does not expose the temperature. With two models, the claim must hold for
+both; if it fails for one, it is limited to the other. Everything else in the plan is unchanged.
+
+**Change of the B sample, same day, before the planned run.** A trial of the new setup (4 B facts, names only, Haiku) was
+read, and showed that StaleBench can call two values current when one replaced the other within the final year. We now
+keep a fact with several current values only if all of them were last stated before the final year and so were held
+together. That drops 292 facts, leaving 228 with several current values and 2,316 with one. We drew 100 of each again,
+with seed 1. B now has 1,394 messages; this replaces the seed 0 sample and the 1,306 above. The trial is not a result.
+
 ## What we expect, and what would prove us wrong
 
 1. A: names only loses more list items than no schema. **If the 95% interval of the difference includes 0 for a model,
-   the claim fails for that model. If it fails for two of three, we drop the claim.**
+   the claim fails for that model. If it fails for two of three, we drop the claim.** (Two models now: see above.)
 2. A: the full schema loses fewer list items than names only.
 3. B: on facts with several current values, names only loses more of them than no schema.
 4. B: declaring everything a list leaves more ended values active than names only.
@@ -46,7 +59,7 @@ Intervals are 95% bootstraps over users (A) and facts (B). We report all four wh
 ## Rules
 
 - The three pilots (2 users each, 28 December 2026) shaped the scorer and are not used as results.
-- A model that hits a free limit is reported with the runs it finished, if at least 3 (Flash-Lite) or 2 (others) are
+- A model that hits a free limit is reported with the runs it finished, if at least 2 are
   complete. Otherwise it is named as not completed.
 - Published with the paper: every reply, the scripts, the versions and this plan.
 - The July 2026 comparisons with Mem0 and Graphiti move to an appendix as a pilot. The paper says that the constructed
