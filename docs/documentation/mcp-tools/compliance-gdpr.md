@@ -72,7 +72,9 @@ Returns everything held about a space as JSON, for a subject access or portabili
   "count": 1,
   "records": [
     {"id": 1, "subject": "refund_window", "value": "30 days", "scope": "global",
-     "status": "ACTIVE", "supersedes": null, "confidence": 0.95, "metadata": null}
+     "status": "ACTIVE", "supersedes": null, "confidence": 0.95, "metadata": null,
+     "source": "policy-bot", "said": "Refunds are accepted within 30 days.",
+     "created_at": 1790425213.58, "triple": null}
   ],
   "decisions": [
     {"id": 1, "ts": "2026-09-26T12:20:13+00:00", "user_id": "cust_5521", "agent_id": "", "run_id": "",

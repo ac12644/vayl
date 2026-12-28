@@ -298,9 +298,10 @@ class Store:
             for s in to_update:
                 # only write the embedding when we actually hold one — otherwise an unloaded vector
                 # would be overwritten with NULL and silently re-embedded on the next save
-                sets = "status=?, value=?, supersedes=?, raw=?, metadata=?"
+                sets = "status=?, value=?, supersedes=?, raw=?, metadata=?, head=?, relation=?, tail=?"
                 params = [s.status.value, self._enc(s.value), s.supersedes, self._enc(s.raw),
-                          self._enc(json.dumps(getattr(s, "metadata", None)))]
+                          self._enc(json.dumps(getattr(s, "metadata", None))), self._enc(s.head or ""),
+                          self._enc(s.relation or ""), self._enc(s.tail or "")]
                 if getattr(s, "_emb", None) is not None:
                     sets += ", embedding=?"
                     params.append(self._enc(self._emb_encode(s._emb)))
@@ -369,7 +370,9 @@ class Store:
             s = self._row_to_statement(r)
             out.append({"id": s.id, "subject": s.subject, "value": s.value, "scope": s.scope,
                         "status": s.status.value, "supersedes": s.supersedes,
-                        "confidence": s.confidence, "metadata": s.metadata})
+                        "confidence": s.confidence, "metadata": s.metadata,
+                        "source": s.source, "said": s.raw, "created_at": s.created_at,
+                        "triple": [s.head, s.relation, s.tail] if s.head else None})
         return {"space": {"user_id": user_id, "agent_id": agent_id, "run_id": run_id},
                 "count": len(out), "records": out}
 
@@ -378,14 +381,27 @@ class Store:
         `older_than_days` ago. Scope to a space with agent_id/run_id, or a whole user without.
         Returns rows erased."""
         cutoff = time.time() - float(older_than_days) * 86400
-        q = "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND created_at IS NOT NULL AND created_at < ?"
+        q = " FROM statements WHERE tenant_id=? AND user_id=? AND created_at IS NOT NULL AND created_at < ?"
         p = [self.tenant, user_id, cutoff]
         if agent_id is not None:
             q += " AND agent_id=?"; p.append(agent_id)
         if run_id is not None:
             q += " AND run_id=?"; p.append(run_id)
-        cur = self.db.execute(q, p)
+        # Edges carry no date, so purge the affected slots' edges and write back what survives. Purge
+        # first, like the erasures: if the graph is down, nothing is deleted and a retry is clean.
+        slots = (set(self.db.execute("SELECT agent_id, run_id, subject_hmac, MAX(subject)" + q
+                                     + " GROUP BY agent_id, run_id, subject_hmac", p).fetchall())
+                 if self.graph else set())
+        for a, r, _h, subj in slots:
+            self._purge_graph(ns=self._ns(user_id, a or "", r or ""), subject=self._dec(subj))
+        cur = self.db.execute("DELETE" + q, p)
         self.db.commit()
+        for a, r, h, _subj in slots:
+            try:
+                self._replay(" AND user_id=? AND agent_id=? AND run_id=? AND subject_hmac=?", (user_id, a, r, h))
+            except Exception:                    # the expired data is gone from both; only live edges are missing
+                log.warning("graph: could not write back the surviving edges; rebuild with "
+                            "vayl-migrate reproject-graph", exc_info=True)
         self._forget_plaintext()
         return cur.rowcount
 
@@ -480,9 +496,14 @@ class Store:
             return 0
         if wipe:
             self.graph.delete_edges(ns_prefix=f"{self.tenant}\x1f")
+        return self._replay()
+
+    def _replay(self, where="", params=()):
+        """Write this tenant's active triples (optionally narrowed by `where`) to the graph."""
         rows = self.db.execute(
             "SELECT user_id, agent_id, run_id, head, relation, tail, subject FROM statements "
-            "WHERE tenant_id=? AND status=? ORDER BY id", (self.tenant, Status.ACTIVE.value))
+            f"WHERE tenant_id=? AND status=?{where} ORDER BY id",
+            (self.tenant, Status.ACTIVE.value, *params)).fetchall()
         written = 0
         for user_id, agent_id, run_id, head, relation, tail, subject in rows:
             head, relation, tail = self._dec(head), self._dec(relation), self._dec(tail)

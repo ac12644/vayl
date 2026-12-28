@@ -813,6 +813,7 @@ def confirm_change(memory_id: int, user_id: str = "default", agent_id: str = "",
                 return (f"Not approved: {e}. Nothing was changed. If this is intended, approve again "
                         "with override=true; otherwise propose the missing removal first.")
             if res is None:
+                _store.save(user_id, m, agent_id, run_id)   # a stale proposal was closed
                 return (f"#{memory_id} is not awaiting approval. It may have been decided already, "
                         f"or the value it would have replaced has since changed — in which case the "
                         f"proposal is stale and should be re-made against the current value.")
