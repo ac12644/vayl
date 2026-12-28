@@ -46,9 +46,9 @@ These are real responses from `vayl-server` with the support preset (`VAYL_SLOT_
 | --- | --- | --- |
 | `POST /v1/tools/<name>` | API key or OIDC token | Run one tool. See the tool pages: [Memory](tools/memory.md), [Safety and approval](tools/safety-and-approval.md), [Accountability](tools/accountability.md), [Compliance](tools/compliance.md), [Administration](tools/administration.md). |
 | `GET /v1/tools` | API key or OIDC token | Every tool with its JSON Schema, the same as MCP `tools/list`. |
-| `POST /mcp` | API key or OIDC token | MCP JSON-RPC: `initialize`, `tools/list`, `tools/call`. See [MCP endpoint](mcp-endpoint.md). |
-| `GET /healthz`, `GET /readyz` | none | Liveness and readiness. See [Health probes](health-probes.md). |
-| `GET /metrics` | none, or `VAYL_METRICS_TOKEN` | Prometheus counters. See [Metrics](metrics.md). |
+| `POST /mcp` | API key or OIDC token | MCP JSON-RPC: `initialize`, `tools/list`, `tools/call`. See [MCP endpoint](server-endpoints.md#mcp-endpoint). |
+| `GET /healthz`, `GET /readyz` | none | Liveness and readiness. See [Health probes](server-endpoints.md#health-probes). |
+| `GET /metrics` | none, or `VAYL_METRICS_TOKEN` | Prometheus counters. See [Metrics](server-endpoints.md#metrics). |
 
 ## Authentication
 

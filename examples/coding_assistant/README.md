@@ -36,7 +36,7 @@ python app.py --live     # extract from the raw sentences with your LLM
 The example enables `VAYL_SLOT_SCHEMA=preset:coding`. The preset declares the slots a codebase has (state library, package manager, test runner, framework and so on), with their common aliases. That does two things:
 
 - **Different phrasings land in one slot.** "state management" and "state library" are the same thing, so the Zustand switch reconciles against Redux instead of opening a second slot beside it.
-- **A switch retires the old value even when the model mislabels it.** The pnpm line is extracted as a plain `ADD`, the kind of mistake a small local model makes. Because `package_manager` is a declared single-valued slot, npm is still superseded. This is what makes a 3B local model reliable here (see the [Cursor guide](../../docs/cursor.md)).
+- **A switch retires the old value even when the model mislabels it.** The pnpm line is extracted as a plain `ADD`, the kind of mistake a small local model makes. Because `package_manager` is a declared single-valued slot, npm is still superseded. This is what makes a 3B local model reliable here (see the [Cursor guide](../../docs/documentation/integrations/cursor.md)).
 
 ## Use it in your own agent
 
