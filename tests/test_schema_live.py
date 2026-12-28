@@ -1,5 +1,6 @@
 """The schema experiment's harness, offline: a scripted extractor stands in for the model, so the scorer
 has a known right answer before any money is spent."""
+import csv
 import json
 
 import pytest
@@ -132,3 +133,48 @@ def test_the_values_never_name_two_attributes():
     values = [v for spec in {**X.SINGLE, **X.MULTI}.values() for v in spec[2]]
     assert len(values) == len(set(values))
     assert not any(X.names_value(a, b) for a in values for b in values if a != b)
+
+
+def test_other_rules_replay_the_same_replies(run):
+    rows = run(_extractor(), ["free", "full"])
+    names = {str(o["subject"]) for r in rows for s in r["steps"] for o in s["ops"]}
+    apart = {n: [float(n == k) for k in sorted(names)] for n in names}          # no two names are alike
+    for r in rows:
+        assert X.under(r, "merge", apart, 0.9)["score"] == r["score"]           # nothing merged: the real result
+        kept = X.under(r, "keep")["score"]
+        assert all(not kept[a]["absent"] for a in kept) and all(kept[a]["stale"] for a in kept)
+    free = [r for r in rows if r["cond"] == "free"]
+    assert all(not X.under(r, "links")["score"][a]["absent"] for r in free for a in X.MULTI)      # rule off: lists survive
+    assert all(X.under(r, "links")["score"][a]["stale"] for r in free for a in X.SINGLE)          # and so do old values
+
+
+def test_hold_only_stops_unsure_adds_that_collide():
+    def step(value, conf):
+        return {"text": f"We use {value}.", "error": "", "ops": [{"action": "ADD", "subject": "db", "value": value, "confidence": conf}]}
+    gold = {"fact": {"now": ["MySQL"], "gone": ["Redis"]}}
+    row = {"cond": "free", "run": 0, "user": 0, "data": "stalebench", "gold": gold}
+    sure = X.under({**row, "steps": [step("Redis", 0.4), step("MySQL", 0.9)]}, "hold")
+    unsure = X.under({**row, "steps": [step("Redis", 0.9), step("MySQL", 0.4)]}, "hold")
+    assert (sure["held"], sure["score"]["fact"]["stale"]) == (0, [])
+    assert (unsure["held"], unsure["score"]["fact"]["stale"]) == (1, ["Redis"])
+
+
+def test_similar_takes_the_closest_name_above_the_threshold():
+    v = {"db": [1.0, 0.0], "database": [0.8, 0.6], "office": [0.0, 1.0]}
+    assert X.similar("database", ["db", "office"], v, 0.75) == "db"
+    assert X.similar("database", ["db", "office"], v, 0.85) == "database"
+
+
+def test_sheet_hides_the_key_and_agreement_is_computed(run, tmp_path):
+    rows = run(_extractor(), ["free"])
+    X.sheet(str(tmp_path), rows, n=20)
+    for who in ("author1", "author2"):
+        f = tmp_path / f"check_{who}.csv"
+        table = list(csv.reader(f.open(newline="")))
+        assert len(table) == 21 and "free" not in table[0]
+        key = json.loads((tmp_path / "check_key.json").read_text())
+        for line, k in zip(table[1:], key, strict=True):
+            line[4], line[5] = "ny"[k["true"]], "ny"[k["held"]]
+        csv.writer(f.open("w", newline="")).writerows(table)
+    X.agree(str(tmp_path))
+    assert X.kappa([True, False, True, False], [True, False, False, True]) == 0.0

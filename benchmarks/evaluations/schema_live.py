@@ -24,6 +24,13 @@ No API key? benchmarks/scripts/schema_live_local.sh runs it on a local model.
 --stalebench runs the second test instead: 200 real facts from StaleBench (100 with several current values),
 one memory per subject, with nothing declared, names only, and names all declared as lists.
 
+--baselines FILE... replays the same saved replies under other write rules, with no model calls:
+  keep   every current statement is kept, nothing is replaced or removed
+  links  only the replacements the extractor linked itself (the same-slot rule is off)
+  hold   a low-confidence ADD that collides with a current value waits instead of replacing it
+  merge  undeclared names are merged with the most similar earlier name (needs --vectors)
+--sheet DIR FILE... draws 200 facts for two people to judge, and --agree compares their filled-in sheets.
+
 --claude-code MODEL answers through the Claude Code command line, on your Claude plan and without an API key.
 Each call is a fresh session with our prompt as the system prompt, no tools and no settings files.
 
@@ -33,8 +40,11 @@ Limits: the messages are templates written by the system's authors, and a value 
 its name appears in an active fact that does not say it is over ("former", "no longer", "not").
 """
 import argparse
+import csv
+import functools
 import hashlib
 import importlib.metadata
+import inspect
 import json
 import os
 import platform
@@ -44,6 +54,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import unicodedata
@@ -54,7 +65,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from vayl.memory import llm_client  # noqa: E402
 from vayl.memory import llm_memory as L  # noqa: E402
-from vayl.memory.reconcile import Status  # noqa: E402
+from vayl.memory.reconcile import Status, canon  # noqa: E402
 from vayl.memory.schema import from_dict  # noqa: E402
 
 CONDITIONS = ("free", "names", "partial", "full")
@@ -399,6 +410,168 @@ def report(rows, boots=2000):
     print("tokens in/out:", sum(r["tokens"][0] for r in rows), "/", sum(r["tokens"][1] for r in rows))
 
 
+# ── the same replies under other write rules ─────────────────────────────────
+
+_RULE = """rival = next((s for s in self.active()
+                              if s.subject == subj and s.scope == scope and s.value != val
+                              and (declared_single or not _is_event(s))), None)"""
+_HOLD = """
+                if rival is not None and act is Action.ADD and conf < AUTO_THRESHOLD:
+                    return self._hold(st, rival, Action.SUPERSEDE)"""
+
+_REMOVE = """tgt = target or _slot_target(self.active(), subj, val, is_multi)
+            if tgt is None:
+                return Action.SKIP, subj, val"""
+
+
+@functools.cache
+def engine(rule):
+    """The engine with its same-slot rule switched off ("links") or made to hold unsure ADDs ("hold"). With the
+    rule off a name can hold several values, so an unlinked removal must find its value, as on a list."""
+    if rule == "merge":
+        return L.LLMMemory
+    src = inspect.getsource(L.LLMMemory._apply)
+    if src.count(_RULE) != 1 or src.count(_REMOVE) != 1:
+        raise SystemExit("the same-slot rule in llm_memory.py has changed; update _RULE and _REMOVE")
+    src = src.replace(_RULE, "rival = None").replace(_REMOVE, _REMOVE.replace("is_multi", "True")) if rule == "links" else (
+        src.replace(_RULE, _RULE + _HOLD))
+    made: dict = {}
+    exec(textwrap.dedent(src), L.__dict__, made)
+    return type("Variant", (L.LLMMemory,), {"_apply": made["_apply"]})
+
+
+class Keep:
+    """An append-only store: what was said to be true now is added, and nothing leaves."""
+    def __init__(self):
+        self.statements = []
+
+    def active(self):
+        return self.statements
+
+    def add(self, text):
+        for o in L.llm_extract_classify(text, []):
+            if (str(o.get("action")).upper() in ("ADD", "SUPERSEDE", "REFINE", "COEXIST")
+                    and str(o.get("time_ref")).lower() not in ("past", "future")):
+                self.statements.append(argparse.Namespace(subject=str(o.get("subject")), value=str(o.get("value")), status=Status.ACTIVE))
+
+
+def similar(name, keys, vectors, at_least):
+    """The most similar earlier name, if it is similar enough; otherwise the name itself."""
+    if name in keys or not keys:
+        return name
+    best = max(keys, key=lambda k: sum(x * y for x, y in zip(vectors[name], vectors[k], strict=True)))
+    return best if sum(x * y for x, y in zip(vectors[name], vectors[best], strict=True)) >= at_least else name
+
+
+def under(row, rule, vectors=None, at_least=1.0):
+    """The row's saved replies applied under another rule. The replies were made while the real rule was on, so
+    a target id is looked up in the real memory and carried over to the same fact in the other one."""
+    saved, schema = L.llm_extract_classify, L.SLOT_SCHEMA
+    L.SLOT_SCHEMA = schema_for(row["cond"], row["run"], row.get("data", "ours"))
+    try:
+        real, other, keys = L.LLMMemory(), Keep() if rule == "keep" else engine(rule)(), []
+        for step in row["steps"]:
+            if step["error"]:
+                continue
+            ops = json.loads(json.dumps(step["ops"]))
+            for o in ops:
+                old = next((s for s in real.active() if s.id == o.get("target_id")), None)
+                if rule == "merge":
+                    o["subject"] = similar(str(o.get("subject")), keys, vectors, at_least)
+                    keys += [o["subject"]] * (o["subject"] not in keys)
+                if rule != "keep":
+                    same = [s for s in other.active() if old is not None and canon(s.value) == canon(old.value)]
+                    o["target_id"] = next((s.id for s in sorted(same, key=lambda s: s.subject != old.subject)), None)
+            for m, given in ((real, step["ops"]), (other, ops)):
+                L.llm_extract_classify = lambda *a, given=given, **k: json.loads(json.dumps(given))
+                m.add(step["text"])
+    finally:
+        L.llm_extract_classify, L.SLOT_SCHEMA = saved, schema
+    held = sum((s.metadata or {}).get("why") == L._POLICY for s in other.statements) if rule == "hold" else 0
+    return {**row, "score": score(other, row["gold"]), "held": held}
+
+
+def baselines(rows, vectors=None, at_least=1.0, boots=2000):
+    data = rows[0].get("data", "ours")
+    if data == "ours":
+        cols = {"stale": lambda rs: measures(rs)["stale"], "missing": lambda rs: measures(rs)["missing"], "list lost": lambda rs: measures(rs)["lost"]}
+    else:
+        def of(kind, side, key):
+            return lambda rs: share([r for r in rs if r["kind"] == kind], side, key)
+        cols = {"several: lost": of("several", "now", "absent"), "several: ended": of("several", "gone", "stale"),
+                "one: lost": of("one", "now", "absent"), "one: ended": of("one", "gone", "stale")}
+    print(f"{'schema':8} {'rule':6} " + "".join(f"{c + ' (minus the real rule)':>42}" for c in cols) + "   held")
+    for cond in CONDITIONS_B if data != "ours" else CONDITIONS:
+        mine = [r for r in rows if r["cond"] == cond]
+        for rule in ("real", "keep", "links", "hold", "merge") if mine else ():
+            if rule == "merge" and (cond != "free" or not vectors):
+                continue
+            new = mine if rule == "real" else [under(r, rule, vectors, at_least) for r in mine]
+            cells = []
+            for f in cols.values():
+                rng = random.Random(0)
+                ds = sorted(f([new[i] for i in ix]) - f([mine[i] for i in ix])
+                            for ix in (rng.choices(range(len(mine)), k=len(mine)) for _ in range(boots if rule != "real" else 0)))
+                cells.append(f"{f(new):.3f}" + (f" ({f(new) - f(mine):+.3f} [{ds[int(.025 * boots)]:+.3f},{ds[int(.975 * boots)]:+.3f}])" if ds else ""))
+            print(f"{cond:8} {rule:6} " + "".join(f"{c:>42}" for c in cells) + (f"   {sum(r['held'] for r in new)}" if rule == "hold" else ""))
+
+
+# ── two people check the scorer ──────────────────────────────────────────────
+
+def sheet(folder, rows, n=200):
+    """n (memory, value) pairs, half of them values the messages leave current. The key stays in its own file."""
+    rng, pool = random.Random(0), {True: [], False: []}
+    for r in rows:
+        for a, g in r["gold"].items():
+            said = plain(" ".join(s["text"] for s in r["steps"]))
+            for v in g["now"] + g["gone"]:
+                if names_value(said, v):                  # not a value nobody mentioned
+                    pool[v in g["now"]].append((r, a, v))
+    picks = rng.sample(pool[True], n // 2) + rng.sample(pool[False], n - n // 2)
+    rng.shuffle(picks)
+    os.makedirs(folder, exist_ok=True)
+    head = ["id", "messages in order", "facts in memory", "value", "after the messages, is the value still true? (y/n)",
+            "do the facts in memory say it is true now? (y/n)"]
+    table = []
+    for i, (r, a, v) in enumerate(picks, 1):
+        if a == "fact":
+            text = [s["text"] for s in r["steps"]]
+        else:                                             # only the messages about this attribute
+            every = r["gold"][a]["now"] + r["gold"][a]["gone"]
+            text = [s["text"] for s in r["steps"] if any(names_value(s["text"], x) for x in every)]
+        table.append([i, "\n".join(text), "\n".join(f"{s} = {x}" for s, x in r["active"]), v, "", ""])
+    for name in ("author1", "author2"):
+        with open(os.path.join(folder, f"check_{name}.csv"), "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows([head, *table])
+    with open(os.path.join(folder, "check_key.json"), "w", encoding="utf-8") as f:
+        json.dump([{"id": i, "model": r["model"], "user": r["user"], "run": r["run"], "cond": r["cond"], "attribute": a, "value": v,
+                    "true": v in r["gold"][a]["now"],
+                    "held": v in r["score"][a]["stale"] or v in r["gold"][a]["now"] and v not in r["score"][a]["absent"]}
+                   for i, (r, a, v) in enumerate(picks, 1)], f, indent=0)
+
+
+def kappa(xs, ys):
+    same, p, q = sum(x == y for x, y in zip(xs, ys, strict=True)) / len(xs), sum(xs) / len(xs), sum(ys) / len(ys)
+    chance = p * q + (1 - p) * (1 - q)
+    return 1.0 if chance == 1 else (same - chance) / (1 - chance)
+
+
+def agree(folder):
+    with open(os.path.join(folder, "check_key.json"), encoding="utf-8") as f:
+        key = json.load(f)
+    for col, name in ((4, "true"), (5, "held")):
+        said = []
+        for who in ("author1", "author2"):
+            with open(os.path.join(folder, f"check_{who}.csv"), newline="", encoding="utf-8") as f:
+                cells = [r[col].strip().lower()[:1] for r in list(csv.reader(f))[1:]]
+            if set(cells) - {"y", "n"}:
+                raise SystemExit(f"check_{who}.csv: column {col + 1} still has answers other than y or n")
+            said.append([c == "y" for c in cells])
+        script = [k[name] for k in key]
+        print(f"{name}: kappa between the two people {kappa(*said):.3f}; the script agrees with them on "
+              f"{sum(a == s for a, s in zip(said[0], script, strict=True))} and {sum(a == s for a, s in zip(said[1], script, strict=True))} of {len(key)}")
+
+
 def environment():
     def sh(*c):
         return subprocess.run(c, cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -459,11 +632,27 @@ def main():
     p.add_argument("--stalebench", action="store_true", help="the StaleBench facts instead of our conversations")
     p.add_argument("--out", default="")
     p.add_argument("--report", default="")
+    p.add_argument("--baselines", nargs="+", metavar="FILE")
+    p.add_argument("--vectors", default="", help="JSON: unit-length embedding of every name, for merge")
+    p.add_argument("--at-least", type=float, default=1.0, help="cosine from which merge treats two names as one")
+    p.add_argument("--sheet", nargs="+", metavar=("DIR", "FILE"))
+    p.add_argument("--agree", metavar="DIR", default="")
     p.add_argument("--claude-code", metavar="MODEL", default="", help="answer with the claude command line")
     a = p.parse_args()
-    if a.report:
+    if a.agree:
+        return agree(a.agree)
+    if a.report or a.baselines or a.sheet:
         L._VERDICT, L._ESCALATE, L._DEDUP_PREFILTER = False, "", False      # as in the run
-        return report([replay(r) for r in map(json.loads, open(a.report)) if "user" in r])
+        files = [a.report] if a.report else a.baselines or a.sheet[1:]
+        rows = [[replay(r) for r in map(json.loads, open(f)) if "user" in r] for f in files]
+        if a.report:
+            return report(rows[0])
+        if a.sheet:
+            return sheet(a.sheet[0], [r for rs in rows for r in rs])
+        for f, rs in zip(files, rows, strict=True):
+            print("\n" + f)
+            baselines(rs, json.load(open(a.vectors)) if a.vectors else None, a.at_least)
+        return
     users, runs = (2, 1) if a.pilot else (a.users, a.runs)
     data = "stalebench" if a.stalebench else "ours"
     known = CONDITIONS_B if a.stalebench else CONDITIONS

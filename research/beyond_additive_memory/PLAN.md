@@ -57,6 +57,10 @@ Intervals are 95% bootstraps over users (A) and facts (B). We report all four wh
 
 - Baselines: keep every value; the model's own links without the same-slot rule; merging names by embedding similarity,
   as MoM does (threshold chosen on the pilots). These replay replies made while the rule was on, which the paper states.
+  Fixed on 29 December 2026 before any planned result was read: with the rule off, an unlinked removal removes the value
+  it names. Merging applies to undeclared names only, embeds names with Qwen3-Embedding-0.6B, and uses the cosine
+  threshold (0.50 to 0.95 in steps of 0.05) with the lowest sum of stale attributes and lost list items over the three
+  pilots; ties go to the higher threshold. MoM also asks a model to confirm each match, which needs new calls and is left out.
 - Holding low-confidence ADDs that collide, before and after.
 - Both authors separately judge the same 200 randomly drawn facts without seeing the schema; we report Cohen's kappa
   and the scorer's agreement with them.
