@@ -26,7 +26,7 @@ All four take the memory-space arguments `user_id="default"`, `agent_id=""`, `ru
 delete(subject: str, user_id: str = "default", agent_id: str = "", run_id: str = "") -> str
 ```
 
-Permanently erases every record of `subject` in the space, including history and retraction tombstones. The erased values are also redacted from any decision snapshots for that subject (the snapshots are re-signed), and a signed erasure receipt is issued.
+Permanently erases every record of `subject` in the space, including history and retraction tombstones. One message can carry several facts, so the source sentence is also removed from every other fact that came from the same message or whose sentence names an erased value; those facts keep their value. The match is on the stored wording: a sentence that refers to the value only by a synonym or abbreviation is not found. The erased values are also redacted from any decision snapshots for that subject (the snapshots are re-signed), and a signed erasure receipt is issued.
 
 ```json
 {"name": "delete", "arguments": {"subject": "refund_window", "user_id": "cust_5521"}}

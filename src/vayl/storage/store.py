@@ -22,12 +22,13 @@ import json
 import logging
 import math
 import os
+import re
 import threading
 import time
 
 from vayl.config import env_bool, env_int
 from vayl.memory.llm_client import _embed
-from vayl.memory.llm_memory import LLMMemory
+from vayl.memory.llm_memory import LLMMemory, _list_identity
 from vayl.memory.reconcile import Statement, Status
 from vayl.security import crypto
 from vayl.storage.db import Database
@@ -69,6 +70,11 @@ def current_tenant():
     receipts, audit), which share the store's database but not a Store instance."""
     return _TENANT.get() or "default"
 _EMBED_RAW_CHARS = 300                  # how much of the source sentence enters the vector
+
+
+def _plain(text):
+    """Text for a whole-word search: values are often stored as slugs ("shellfish_allergy")."""
+    return re.sub(r"[\s_]+", " ", str(text or "").lower()).strip()
 
 
 def _embed_text(s):
@@ -272,7 +278,9 @@ class Store:
             except Exception as e:
                 log.warning("embedding unavailable (%s); recall degrades to lexical ranking", type(e).__name__)
         to_insert = [s for s in m.statements if s.id not in loaded]
-        to_update = [s for s in m.statements if s.id in loaded and (s.status.value, s.value) != loaded[s.id]]
+        to_update = [s for s in m.statements if s.id in loaded and (
+            (s.status.value, s.value) != loaded[s.id]
+            or (any(s is n for n in need) and s._emb is not None))]     # had no vector on disk: write it
         # When a fact stopped being current, so the record can answer "what was true on date X".
         # Kept in metadata: no column, no migration. A row retired before its first save gets the save time.
         now = time.time()
@@ -416,14 +424,51 @@ class Store:
 
     def delete(self, user_id, subject, agent_id="", run_id=""):
         """HARD-erase every record of one subject in a memory space — including history/tombstones.
-        This is real removal (GDPR erasure), not a RETRACT: nothing is retained. Returns rows erased."""
+        This is real removal (GDPR erasure), not a RETRACT: nothing is retained, including the sentence it
+        came from on other facts. Returns rows erased."""
         self._purge_graph(ns=self._ns(user_id, agent_id, run_id), subject=subject)
-        cur = self.db.execute(
-            "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND subject_hmac=?",
-            (self.tenant, user_id, agent_id, run_id, self._bi(subject)))
-        self.db.commit()
+        space = (self.tenant, user_id, agent_id, run_id)
+        with self.db.transaction():      # the rows and the sentences go together, or not at all
+            self._scrub_sentences(space, self.history_rows(user_id, subject, agent_id, run_id), subject)
+            cur = self.db.execute(
+                "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? "
+                "AND subject_hmac=?", (*space, self._bi(subject)))
         self._forget_plaintext()
         return cur.rowcount
+
+    def _scrub_sentences(self, space, erased, subject):
+        """Every fact keeps the sentence it came from, and one sentence can carry several facts. So erasing
+        one must also blank that sentence on the others, along with the embedding built from it (the next
+        save writes a new one). A sentence goes if it is the same message as an erased row, or names an
+        erased value: a message that only repeated the fact left no row of its own. The facts stay.
+        ponytail: decrypts the whole space, which is fine for something as rare as an erasure."""
+        said = {t for s in erased for t in (s.raw, (s.metadata or {}).get("again")) if t}
+        names = set()
+        for s in erased:
+            if s.value.startswith("(retracted"):
+                continue                                    # a tombstone; the row it retired has the value
+            names.add(_plain(s.value))
+            ident = _plain(_list_identity(s.value))         # "Penicillin (rash)" is penicillin
+            if not s.value[:1].isdigit():                   # but "30 days" is not "days"
+                names.add(ident)
+        names = {n for n in names if len(n) > 2}
+        named = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)") if names else None
+
+        def tells(text):
+            return bool(text) and (text in said or (named is not None and named.search(_plain(text)) is not None))
+
+        rows = self.db.execute(
+            "SELECT id, raw, metadata FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? "
+            "AND subject_hmac<>?", (*space, self._bi(subject))).fetchall()
+        for sid, raw, meta in rows:
+            md = json.loads(self._dec(meta) or "null") or {}
+            if not (tells(self._dec(raw)) or tells(md.get("again")) or tells(md.get("reason"))):
+                continue
+            md = {k: v for k, v in md.items() if k not in ("again", "reason")}
+            self.db.execute(
+                "UPDATE statements SET raw=?, metadata=?, embedding=NULL "
+                "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
+                (self._enc(""), self._enc(json.dumps(md or None)), *space, sid))
 
     def delete_all(self, user_id, agent_id=None, run_id=None):
         """HARD-erase memory. With no agent_id/run_id, erases the ENTIRE user across all spaces

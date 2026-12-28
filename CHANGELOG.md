@@ -18,6 +18,10 @@ All notable changes to Vayl are documented here. This project adheres to
 - **`update_memory` needs `approve` on a gated slot**, since it skips the checks. Agents call `remember`.
 
 ### Security
+- **`delete` also erases the sentence a fact came from.** It stayed on other facts taken from the same
+  message, where recall and the database could still surface it, after a signed erasure receipt was issued.
+  Those facts now lose their source sentence and keep their value. Erasures made by earlier versions
+  are not revisited: use `delete_all`, or delete the remaining facts, where that matters.
 - `update_memory` refuses to edit a proposal. It used to make it current beside the value it was meant
   to replace, which let an agent push its own proposal through.
 - `remember(metadata=…)` can't set the keys Vayl uses itself, which could hide a proposal from the queue,

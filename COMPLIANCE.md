@@ -62,6 +62,10 @@ Vayl is **event-sourced**: `forget` **retracts but retains history** (auditable)
 Vayl provides `purge_expired(older_than_days)` to enforce a retention window (and `audit_log` records
 every erasure as evidence). You still set and document the *policy*; schedule the purge accordingly.
 
+`delete(subject)` also removes the source sentence from other facts whose sentence names the erased value.
+It matches the stored wording, so a synonym or abbreviation ("PCN" for penicillin) in another fact's
+sentence is not found: review `export_memory` after an erasure, or use `delete_all` for the whole person.
+
 ### Erasure vs. accountability — a tension to resolve explicitly
 `delete`/`delete_all` hard-erase the **facts**, but the **audit log and erasure receipts deliberately
 retain an (encrypted) reference to the subject** — that retention *is* the accountability feature

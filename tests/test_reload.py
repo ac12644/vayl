@@ -286,3 +286,55 @@ def test_retention_purges_expired_edges_and_keeps_live_ones(st, say, graph):
     st.db.execute("UPDATE statements SET created_at=1 WHERE id=1"); st.db.commit()
     assert st.expire(U, 30) == 1
     assert graph.tails() == ["Redis"] and len(graph.edges) == 1
+
+
+# ── erasure reaches the sentences other facts were taken from ────────────────
+
+BOTH = "Takes warfarin and is allergic to penicillin."
+
+
+def _raws(st):
+    return {s.subject: s.raw for s in st.load(U).active()}
+
+
+def test_erasing_a_subject_removes_its_sentence_from_other_facts(st, say):
+    say(BOTH, fact("ADD", "med", "warfarin"), fact("ADD", "allergy", "penicillin"))
+    say("Lives in Oslo.", fact("ADD", "city", "Oslo"))
+    assert st.delete(U, "allergy") == 1
+    assert current(st) == {"med": "warfarin", "city": "Oslo"}              # the facts themselves stay
+    assert _raws(st) == {"med": "", "city": "Lives in Oslo."}
+    assert "penicillin" not in str(st.export(U))
+
+
+def test_erasure_also_reaches_a_message_that_only_repeated_the_fact(st, say):
+    say("Allergic to penicillin.", fact("ADD", "allergy", "Penicillin (rash)"))
+    say("Still allergic to penicillin, now on apixaban.",
+        fact("DEDUP", "allergy", "Penicillin (rash)"), fact("ADD", "med", "apixaban"))
+    st.delete(U, "allergy")
+    assert _raws(st) == {"med": ""}
+
+
+def test_erasure_reaches_retired_rows_and_leaves_unrelated_text(st, say):
+    say(BOTH, fact("ADD", "med", "warfarin"), fact("ADD", "allergy", "penicillin"))
+    say("Now on apixaban for 30 days.", fact("SUPERSEDE", "med", "apixaban"))
+    say("Trial lasts 30 days.", fact("ADD", "trial", "30 days"))
+    st.delete(U, "allergy")
+    assert [s.raw for s in st.history_rows(U, "med")] == ["", "Now on apixaban for 30 days."]
+
+
+def test_erasure_drops_the_embedding_built_from_the_sentence_and_the_next_write_restores_it(st, say):
+    say(BOTH, fact("ADD", "med", "warfarin"), fact("ADD", "allergy", "penicillin"))
+    st.delete(U, "allergy")
+    assert st.get_row(U, 1)._emb is None
+    say("Lives in Oslo.", fact("ADD", "city", "Oslo"))
+    assert st.get_row(U, 1)._emb is not None
+
+
+def test_erasure_stays_inside_the_space(st, say):
+    say(BOTH, fact("ADD", "med", "warfarin"), fact("ADD", "allergy", "penicillin"))
+    st.save("other", st.load("other"))
+    m = st.load("other")
+    m._apply(fact("ADD", "med", "warfarin"), BOTH)
+    st.save("other", m)
+    st.delete(U, "allergy")
+    assert st.load("other").active()[0].raw == BOTH
