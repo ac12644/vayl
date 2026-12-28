@@ -164,7 +164,7 @@ The subject name (`state` above) is chosen by the extraction model unless a [dec
 
 | Operation | LLM calls | Embedding calls |
 | --- | --- | --- |
-| `remember` | 1 extraction, plus up to `VAYL_EXTRACT_RETRIES` (default 2) retries on unparseable output. 0 when the dedup prefilter matches. | 1 batched call for the new facts on save, plus 1 for the message when the space has more than `VAYL_RECONCILE_CONTEXT` active facts. |
+| `remember` | 1 extraction, plus up to `VAYL_EXTRACT_RETRIES` (default 2) retries on unparseable output. 0 when the dedup prefilter matches. With a slot schema, 1 more to verify declared slots (`VAYL_VERDICT`), and 1 more to Anthropic for the second-model check when a gated slot would change. | 1 batched call for the new facts on save, plus 1 for the message when the space has more than `VAYL_RECONCILE_CONTEXT` active facts. |
 | `forget` | 1 extraction, action forced to `RETRACT` (no dedup prefilter) | 1 batched call for the tombstone rows on save, plus 1 for the message in a large space |
 | `recall` | 1 answer | 1 query embedding only when the space exceeds `VAYL_RECALL_CONTEXT` facts, and none on a cache hit |
 | `recall_related` (graph on) | 1 answer | 1 query embedding |

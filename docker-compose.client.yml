@@ -5,7 +5,7 @@
 #   2) docker login <registry>                          (with the credentials your vendor gave you)
 #   3) docker compose -f docker-compose.client.yml up -d
 #   4) bootstrap the first admin (key shown once):
-#      docker compose -f docker-compose.client.yml run --rm vayl \
+#      docker compose -f docker-compose.client.yml run --rm -e VAYL_AUTH_REQUIRED=0 vayl \
 #        python -c "from vayl.api import mcp_server as s; print(s.create_principal('admin', role='admin'))"
 #
 # Put TLS/ingress in front (see DEPLOY.md); do not expose :8080 to the internet directly.
@@ -28,6 +28,27 @@ services:
       EMBED_BASE_URL: "${EMBED_BASE_URL:-}"
       EMBED_API_KEY: "${EMBED_API_KEY:-}"
       EMBED_MODEL: "${EMBED_MODEL:-text-embedding-3-small}"
+      # Anthropic or Groq instead of an OpenAI-compatible endpoint. ANTHROPIC_API_KEY also turns on the
+      # second-model check, which sends message text to Anthropic; VAYL_ESCALATE_MODEL=off disables it.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      ANTHROPIC_MODEL: "${ANTHROPIC_MODEL:-claude-haiku-5-5}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-llama-3.3-70b-versatile}"
+      VAYL_ESCALATE_MODEL: "${VAYL_ESCALATE_MODEL:-}"
+      # Declared slots, e.g. preset:clinical
+      VAYL_SLOT_SCHEMA: "${VAYL_SLOT_SCHEMA:-}"
+      VAYL_CRITICAL_CATEGORIES: "${VAYL_CRITICAL_CATEGORIES:-}"
+      VAYL_CONFIRM_MODE: "${VAYL_CONFIRM_MODE:-}"
+      # Behind a proxy: the public host name(s), and how many trusted proxies sit in front
+      VAYL_ALLOWED_HOSTS: "${VAYL_ALLOWED_HOSTS:-}"
+      VAYL_TRUSTED_PROXY_HOPS: "${VAYL_TRUSTED_PROXY_HOPS:-}"
+      # Graph projection (the `graph` profile below)
+      VAYL_GRAPH: "${VAYL_GRAPH:-}"
+      NEO4J_URI: "${NEO4J_URI:-bolt://neo4j:7687}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:-}"
+      VAYL_DECRYPT_CACHE: "${VAYL_DECRYPT_CACHE:-}"
+      VAYL_LOG_LEVEL: "${VAYL_LOG_LEVEL:-WARNING}"
+      VAYL_LOG_FORMAT: "${VAYL_LOG_FORMAT:-text}"
       # Storage: blank = SQLite; set to use the `postgres` profile below
       VAYL_DATABASE_URL: "${VAYL_DATABASE_URL:-}"
       # Key custody: file (default) or vault

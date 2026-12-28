@@ -5,6 +5,30 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Fixed
+- **Checks about the past work in the server.** `load()` leaves retired facts on disk, and three checks
+  only looked at the loaded ones. A repeated message is extracted again when one of its facts has since
+  changed; a repeated past fact is stored once; `"confirm": "earned"` counts rejections, reversals and
+  approvals that were later replaced.
+- **Several processes can share one SQLite file.** Two `vayl-mcp` processes on one `VAYL_DB` gave
+  different facts the same id and broke the audit chain. The space lock is now also a file lock, in
+  `<VAYL_DB>.locks/` (macOS and Linux). Ids that already collided are not repaired.
+- **A source policy covers removals.** Under `AUTHORITY` or `REVIEW`, a source that may not replace a fact
+  can no longer remove it, and `forget`, which carries no source, is held too. Held changes now show in
+  `pending_changes` and can be approved.
+- **Proposals that can no longer apply are closed** instead of staying in the queue and blocking
+  `check_before_act`. A proposed removal follows its item through a dose change.
+- An expired flag no longer blocks `safe_recall`.
+- The second-model check covers automatic refinements, and a refined fact is embedded again.
+- Above `VAYL_RECONCILE_CONTEXT` facts, the extractor's context is ranked with embeddings as documented,
+  not by keywords alone. This adds one embedding call per write in a space that large.
+- The graph follows `update_memory`, approvals and `purge_expired`, and removing one item of a list keeps
+  the other items' edges.
+- `export_memory` includes each fact's source, original sentence, time and graph triple.
+- An empty `VAYL_ESCALATE_MODEL` means unset, not off.
+- The Docker image includes the Postgres and Neo4j drivers, `.env` stays out of the build context, and
+  the compose files pass the Anthropic, Groq, schema, proxy, graph and logging settings.
+
 ## [0.11.0] — 2026-11-11
 
 Gated changes can now be decided without a person. A second model reads the message without seeing

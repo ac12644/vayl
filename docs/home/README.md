@@ -85,7 +85,7 @@ pip install vayl-mcp
 
 ```
 remember("Patient is on warfarin 5 mg daily.")       → active_medication = warfarin
-remember("Warfarin stopped. Started apixaban.")      → held for approval
+remember("Warfarin stopped. Started apixaban.")      → held for approval (VAYL_CONFIRM_MODE=review)
 confirm_change(4)                                    → apixaban active, warfarin in history
 recall("What anticoagulant is the patient on?")      → apixaban (worded by your model)
 ```

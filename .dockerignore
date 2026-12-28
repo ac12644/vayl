@@ -2,6 +2,7 @@
 .git
 .github
 .venv
+.venv-*
 **/__pycache__/
 *.pyc
 # secrets & local state (encryption/signing keys, tokens, databases)
@@ -10,10 +11,16 @@
 *.key
 *.salt
 *.token
+*.wrapped
+.env
+.env.*
+!.env.example
 # not needed at runtime
 tests/
 benchmarks/
 research/
+research_notes/
+reports/
 pr-reviews/
 docker-compose.yml
 Dockerfile

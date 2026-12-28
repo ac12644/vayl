@@ -12,10 +12,11 @@ FROM python:3.12-slim@sha256:7a8b475003c4fe15a2cd4e55e5cfc2f3560bdc9333d624f24cd
 RUN useradd --create-home --uid 10001 vayl && mkdir -p /data && chown vayl:vayl /data
 WORKDIR /app
 
-# Install the project + the server extra (uvicorn; starlette/httpx come via mcp).
+# Install the project + the server extra (uvicorn; starlette/httpx come via mcp), and the Postgres and
+# Neo4j drivers, so VAYL_DATABASE_URL and VAYL_GRAPH work in this image (see DEPLOY.md).
 # --retries/--timeout make the build resilient to flaky networks on client hosts.
 COPY . /app
-RUN pip install --no-cache-dir --retries 5 --timeout 180 ".[server]"
+RUN pip install --no-cache-dir --retries 5 --timeout 180 ".[server,postgres,graph]"
 
 USER vayl
 ENV VAYL_DB=/data/vayl.db \

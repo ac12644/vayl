@@ -15,8 +15,9 @@ Vayl runs entirely inside your environment:
   credential** (API key or, with a license, an OIDC token); terminate TLS at your reverse proxy.
 
 Memory persists in **SQLite** (default) or **Postgres** (`VAYL_DATABASE_URL`). No component phones
-home; there is **no telemetry**. The only outbound network call is to the **LLM/embedding endpoint
-you configure** (see Data flow) — plus **Vault**, if you opt into KMS key custody.
+home; there is **no telemetry**. The only outbound network calls are to the **LLM/embedding endpoint
+you configure**, to **Anthropic** for the second-model check when `ANTHROPIC_API_KEY` is set (see Data
+flow), and to **Vault** if you opt into KMS key custody.
 
 ## Secure-by-default (out of the box, zero setup)
 
@@ -26,8 +27,8 @@ you configure** (see Data flow) — plus **Vault**, if you opt into KMS key cust
 | Server auth          | **On** — `vayl-server` requires a Bearer credential (API key / OIDC) on every request            |
 | Telemetry            | **None** — nothing leaves the machine                                                            |
 | LLM backend          | **Local Ollama by default** → no data egress unless you configure a cloud LLM                    |
-| CSRF / DNS-rebinding | Cross-origin and non-local-`Host` requests rejected                                              |
-| Input limits         | Request bodies capped (1 MiB); `Content-Type: application/json` enforced on writes               |
+| CSRF / DNS-rebinding | `/mcp` rejects cross-origin and unlisted-`Host` requests; the REST routes (`/v1`) rely on the Bearer key |
+| Input limits         | Request bodies capped (1 MiB)                                                                    |
 | SQL injection        | Not possible — all queries are parameterized                                                     |
 | Path traversal       | Not possible — fixed routes, single served asset                                                 |
 | Encryption at rest   | **On, and FAIL-CLOSED** — if encryption is on but unavailable, Vayl refuses to start rather than silently run plaintext (`VAYL_ENCRYPT=off` is the only way to run unencrypted). See scope below. |
@@ -81,7 +82,7 @@ Verify: store a value, then `strings vayl.db | grep <value>` returns nothing (ci
 
 ## Dependency & supply-chain posture
 
-Fewer third-party packages = less to audit and patch. Vayl's own code is **stdlib-only** apart from two
+Fewer third-party packages = less to audit and patch. Vayl's own code is **stdlib-only** apart from three
 essential libraries, and everything else is an **opt-in extra** — a given deployment installs only what
 it uses.
 
@@ -89,6 +90,7 @@ it uses.
 |---|---|---|
 | `cryptography` | at-rest encryption (Fernet) + Ed25519 signing | **No — and must not be.** Rolling your own crypto introduces vulnerabilities; this is the audited, constant-time standard. |
 | `mcp` | the Model Context Protocol SDK — the server itself | No — it *is* the product's interface. |
+| `fastmcp` | the server framework on top of `mcp`: tool registration, argument validation, HTTP app | In principle, by writing that layer by hand. |
 | `uvicorn`, `starlette` *(`[server]`)* | ASGI server + framework for `vayl-server` | No — reinventing an ASGI server/framework is a large, worse-reliability effort. Only installed for the team server. |
 | `psycopg` *(`[postgres]`)* | Postgres wire-protocol driver | No — only installed if you use Postgres. |
 | `pyjwt` *(`[sso]`)* | OIDC ID-token (JWT) verification | In principle yes (on `cryptography`), but **not worth it**: JWT/JWKS verification is security-sensitive parsing where a battle-tested library beats DIY; only installed if you use SSO. |
@@ -98,7 +100,7 @@ Everything else Vayl does is **stdlib**: `sqlite3`, `hashlib`, `hmac`, `secrets`
 `urllib` (the Vault client is stdlib, not `requests`), `contextvars`, `threading`. The rate-limiter is
 stdlib. No `eval`/`exec`/`pickle`/`yaml.load`/`subprocess`/`shell` anywhere in the product code.
 
-- **Minimal install** (`pip install .`) is just `mcp` + `cryptography`.
+- **Minimal install** (`pip install .`) is just `fastmcp`, `mcp` and `cryptography`, with their dependencies.
 - **CVEs:** `pip-audit` runs in CI on every push and pull request, and a known vulnerability fails the
   build.
 - **Secrets:** GitHub secret scanning with push protection is on for this repository, so a push that
@@ -113,6 +115,9 @@ stdlib. No `eval`/`exec`/`pickle`/`yaml.load`/`subprocess`/`shell` anywhere in t
 1. `remember(text)` → the text is sent to the **configured LLM** for extraction, and to the
    **embedder** for a vector. → **If you use a cloud LLM, memory text leaves the machine to that
    provider** (a third-party sub-processor; you are responsible for a DPA + transfer safeguards).
+   With `ANTHROPIC_API_KEY` set and a slot schema declared, messages that change a gated slot are also
+   sent to **Anthropic** for a second reading, whichever provider does the extraction. Set
+   `VAYL_ESCALATE_MODEL=off` to turn that off.
 2. Reconciled facts + embeddings are stored in **local SQLite**.
 3. `recall`/`list`/`history` read from local SQLite; `recall` may make one LLM call for the answer.
 
@@ -182,8 +187,8 @@ not by itself make your processing compliant.
   *different*, non-matching key), but is an availability/tamper vector — rely on filesystem
   permissions (`0600`, restricted data dir) and OS full-disk encryption.
 - **`user_id` is a scoping parameter, not an identity.** Authentication is per *principal* (API key /
-  OIDC, with RBAC); an authenticated member can pass any `user_id` within the deployment. One
-  deployment = one org = the isolation boundary; per-space ACLs inside an org don't exist yet.
+  OIDC, with RBAC). A key created without `scopes` can pass any `user_id` in its tenant; give a key
+  `scopes` to confine it to named spaces. A `tenant` is a hard boundary between organizations.
 - **TLS is terminated at your proxy.** `vayl-server` speaks plain HTTP and expects a TLS-terminating
   reverse proxy in front; if you bind it to a non-loopback address **without** one, Bearer keys cross
   the network in cleartext. It does not assert TLS itself — keep it on `127.0.0.1` or behind a proxy.

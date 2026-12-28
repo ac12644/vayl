@@ -516,7 +516,9 @@ def llm_verdict(text, rows, owner="", source=""):
 # value stands and check()/safe_recall() report the possible change to the agent.
 # On by default when an Anthropic key is present; VAYL_ESCALATE_MODEL names the model, "off" turns it off
 # (then proposals wait for a person via pending()/confirm()).
-_ESCALATE = os.environ.get("VAYL_ESCALATE_MODEL", "claude-sonnet-5-5" if os.environ.get("ANTHROPIC_API_KEY") else "")
+# An empty value means unset, as for every other setting (docker compose passes unset ones as "").
+_ESCALATE = (os.environ.get("VAYL_ESCALATE_MODEL", "").strip()
+             or ("claude-sonnet-5-5" if os.environ.get("ANTHROPIC_API_KEY") else ""))
 if _ESCALATE.lower() in ("off", "0", "false", "no", "none"):
     _ESCALATE = ""
 ESCALATE_SYS = """You read one message about a person's record and say what some fields of the record are NOW,

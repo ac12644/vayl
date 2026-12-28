@@ -26,6 +26,27 @@ services:
       EMBED_BASE_URL: "${EMBED_BASE_URL:-}"
       EMBED_API_KEY: "${EMBED_API_KEY:-}"
       EMBED_MODEL: "${EMBED_MODEL:-text-embedding-3-small}"
+      # Anthropic or Groq instead of an OpenAI-compatible endpoint. ANTHROPIC_API_KEY also turns on the
+      # second-model check, which sends message text to Anthropic; VAYL_ESCALATE_MODEL=off disables it.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      ANTHROPIC_MODEL: "${ANTHROPIC_MODEL:-claude-haiku-5-5}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-llama-3.3-70b-versatile}"
+      VAYL_ESCALATE_MODEL: "${VAYL_ESCALATE_MODEL:-}"
+      # Declared slots, e.g. preset:clinical
+      VAYL_SLOT_SCHEMA: "${VAYL_SLOT_SCHEMA:-}"
+      VAYL_CRITICAL_CATEGORIES: "${VAYL_CRITICAL_CATEGORIES:-}"
+      VAYL_CONFIRM_MODE: "${VAYL_CONFIRM_MODE:-}"
+      # Behind a proxy: the public host name(s), and how many trusted proxies sit in front
+      VAYL_ALLOWED_HOSTS: "${VAYL_ALLOWED_HOSTS:-}"
+      VAYL_TRUSTED_PROXY_HOPS: "${VAYL_TRUSTED_PROXY_HOPS:-}"
+      # Graph projection (the `graph` profile below)
+      VAYL_GRAPH: "${VAYL_GRAPH:-}"
+      NEO4J_URI: "${NEO4J_URI:-bolt://neo4j:7687}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD:-}"
+      VAYL_DECRYPT_CACHE: "${VAYL_DECRYPT_CACHE:-}"
+      VAYL_LOG_LEVEL: "${VAYL_LOG_LEVEL:-WARNING}"
+      VAYL_LOG_FORMAT: "${VAYL_LOG_FORMAT:-text}"
       # Storage: blank = SQLite; set to use the `postgres` profile below
       VAYL_DATABASE_URL: "${VAYL_DATABASE_URL:-}"
       # Key custody: file (default) or vault
@@ -47,23 +68,22 @@ services:
     restart: unless-stopped
 
   # Optional: Postgres multi-writer backend. Enable with `docker compose --profile postgres up -d`
-  # and set VAYL_DATABASE_URL=postgresql://vayl:vayl@postgres:5432/vayl in .env.
+  # and set POSTGRES_PASSWORD and VAYL_DATABASE_URL=postgresql://vayl:CHANGE_ME@postgres:5432/vayl in .env.
   postgres:
     image: postgres:16
     profiles: ["postgres"]
     environment:
       POSTGRES_USER: "vayl"
-      POSTGRES_PASSWORD: "vayl"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-vayl}"   # CHANGE THIS in .env
       POSTGRES_DB: "vayl"
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # host-local only; the vayl container uses the compose network
     volumes:
       - pg-data:/var/lib/postgresql/data
 
   # Optional: Neo4j for the graph projection (deep/relational recall). Enable with:
   #   docker compose --profile graph up -d
-  # and set NEO4J_PASSWORD in .env, plus VAYL_GRAPH=1 + NEO4J_URI=bolt://neo4j:7687 on the vayl
-  # service (Vayl refuses to start the graph without a password).
+  # and set NEO4J_PASSWORD and VAYL_GRAPH=1 in .env (Vayl refuses to start the graph without a password).
   neo4j:
     image: neo4j:5
     profiles: ["graph"]

@@ -17,7 +17,7 @@ In the on-prem model:
 |---|---|---|
 | **Your organization** (the deployer) | **Data controller** | You carry the obligations below. |
 | **Vayl** (the software vendor) | **Not a processor** — it runs on your infrastructure and the vendor never receives your data | No controller↔vendor DPA needed for the local deployment. |
-| **Your chosen LLM/embedding provider** *(only if cloud)* | **Sub-processor** | You need a DPA + a transfer basis with them. **Avoided entirely if you use the local model** (Vayl's default). |
+| **Your chosen LLM/embedding provider** *(only if cloud)* | **Sub-processor** | You need a DPA + a transfer basis with them. **Avoided entirely if you use the local model** (Vayl's default). Setting `ANTHROPIC_API_KEY` adds Anthropic for the second-model check, even beside a local extraction model. |
 
 ## The two decisions that dominate your compliance
 
@@ -172,27 +172,27 @@ This equips you to comply; it does not replace your legal basis, notices, DPIA, 
 Vayl does **not** self-declare compliance (that is your deployment's property, validated by your
 auditor). What it *can* prove is the **technical controls it implements** — and every one below is
 **independently verifiable** by the referenced command or automated test. This is auditor-grade
-evidence, not a claim. Run the full suite with `pytest` (151 automated tests).
+evidence, not a claim. Run the full suite with `pytest`.
 
 | Control (requirement) | What Vayl does | How to prove it |
 |---|---|---|
-| **Encryption at rest** (Art. 32) | Content columns are Fernet ciphertext on disk | Store a fact, then `strings vayl.db \| grep <the value>` → **nothing**; the raw `value` column is `gAAAAA…`. Test: `test_crypto.py::test_data_is_ciphertext_at_rest_but_plaintext_on_read` |
+| **Encryption at rest** (Art. 32) | Content columns are Fernet ciphertext on disk | Store a fact, then `strings vayl.db \| grep <the value>` → **nothing**; the raw `value` column is `gAAAAA…`. Test: `test_security.py::test_data_is_ciphertext_at_rest_but_plaintext_on_read` |
 | **Right to erasure** (Art. 17) | `delete` / `delete_all` hard-delete rows **incl. history and graph** | After erasure, `export_memory` returns `count: 0` and `history` is empty; `audit_log` shows a `delete(erasure)` entry. Test: `test_store.py::test_delete_hard_erases_a_subject_including_history` |
-| **Access & portability** (Art. 15/20) | `export_memory` → machine-readable JSON (statements + decisions + audit + receipts) | Call `export_memory`; output is valid JSON with every record. Test: `test_compliance.py::test_export_is_machine_readable_and_includes_history` |
+| **Access & portability** (Art. 15/20) | `export_memory` → machine-readable JSON (statements + decisions + audit + receipts) | Call `export_memory`; output is valid JSON with every record. Test: `test_accountability.py::test_export_is_machine_readable_and_includes_history` |
 | **Rectification** (Art. 16) | `update_memory` retires the old value to history, sets the new one active | Test: `test_apply.py::test_update_is_audit_preserving` |
-| **Accountability** (Art. 5(2)) | Append-only `audit_log` records who/what/when for every data op | Do any operation, then `audit_log` shows the timestamped entry. Test: `test_compliance.py::test_audit_records_who_what_when_newest_first` |
-| **Storage limitation** (Art. 5(1)(e)) | `purge_expired(days)` hard-deletes rows older than N days | Test: `test_compliance.py::test_expire_deletes_only_old_rows` |
-| **Data residency / no egress** | Defaults to a local LLM — no data leaves the host | Boot with no LLM env → it uses local Ollama. Test: `test_config.py::test_out_of_the_box_is_local_ollama_no_egress` |
+| **Accountability** (Art. 5(2)) | Append-only `audit_log` records who/what/when for every data op | Do any operation, then `audit_log` shows the timestamped entry. Test: `test_accountability.py::test_audit_records_who_what_when_newest_first` |
+| **Storage limitation** (Art. 5(1)(e)) | `purge_expired(days)` hard-deletes rows older than N days | Test: `test_accountability.py::test_expire_deletes_only_old_rows` |
+| **Data residency / no egress** | Defaults to a local LLM — no data leaves the host | Boot with no LLM env → it uses local Ollama. Test: `test_api.py::test_out_of_the_box_is_local_ollama_no_egress` |
 | **Access control** | `vayl-server` requires a Bearer credential on every request; roles grant capabilities (RBAC), fail-closed | Request without / with an invalid key → `401`; a valid key binds its principal. Tests: `test_api.py::test_missing_key_is_401`, `test_invalid_or_malformed_key_is_401`, `test_valid_key_binds_the_principal_for_the_request` |
 | **Space isolation** (data minimization) | `(user_id, agent_id, run_id)` scoping | Test: `test_store.py::test_agent_spaces_are_isolated_for_the_same_user` |
-| **No telemetry** | Only outbound call is the LLM/embedder you configure | Code review — grep for network calls; there are no analytics/telemetry endpoints |
+| **No telemetry** | Outbound calls go only to the LLM/embedder you configure, and to Anthropic for the second-model check when `ANTHROPIC_API_KEY` is set (`VAYL_ESCALATE_MODEL=off` disables it) | Code review — grep for network calls; there are no analytics/telemetry endpoints |
 | **Injection resistance** (Art. 32) | All SQL parameterized | Code review of `store.py`; stress-tested with injection strings |
-| **Tamper-evident audit** (Art. 5(1)(f), 5(2)) | Audit log is hash-chained + Ed25519-signed | `verify_audit` reports INTACT; edit any row → it names the broken seq. Tests: `test_audit.py::test_tampering_a_detail_breaks_the_chain`, `::test_signed_chain_verifies_and_signature_tamper_is_caught` |
-| **Proof of erasure** (Art. 17) | `delete` issues a signed, third-party-verifiable receipt | `verify_receipt` → VALID; edit any field → INVALID. Tests: `test_receipts.py::test_erasure_receipt_verifies_with_public_key_only`, `::test_editing_any_payload_field_invalidates_the_receipt` |
-| **Decision accountability** (Art. 5(2), 22) | Immutable **signed** snapshot of the beliefs behind an action | Snapshot survives later fact changes; receipt verifies. Tests: `test_decisions.py::test_snapshot_is_immutable_across_later_fact_changes`, `::test_signed_receipt_verifies_and_tamper_is_caught` |
+| **Tamper-evident audit** (Art. 5(1)(f), 5(2)) | Audit log is hash-chained + Ed25519-signed | `verify_audit` reports INTACT; edit any row → it names the broken seq. Tests: `test_accountability.py::test_tampering_a_detail_breaks_the_chain`, `::test_signed_chain_verifies_and_signature_tamper_is_caught` |
+| **Proof of erasure** (Art. 17) | `delete` issues a signed, third-party-verifiable receipt | `verify_receipt` → VALID; edit any field → INVALID. Tests: `test_accountability.py::test_erasure_receipt_verifies_with_public_key_only`, `::test_editing_any_payload_field_invalidates_the_receipt` |
+| **Decision accountability** (Art. 5(2), 22) | Immutable **signed** snapshot of the beliefs behind an action | Snapshot survives later fact changes; receipt verifies. Tests: `test_accountability.py::test_snapshot_is_immutable_across_later_fact_changes`, `::test_signed_receipt_verifies_and_tamper_is_caught` |
 | **Human-oversight hook** (Art. 22 / AI Act 14) | Safety gate refuses to act on unsafe memory | `check_before_act`/`safe_recall` BLOCK on flagged/low-conf/stale. Tests: `test_safety.py::test_check_blocks_a_flagged_conflict`, `::test_safe_recall_withholds_on_low_confidence` |
 | **Belief provenance** (Art. 15/22, AI Act 13) | Recall returns the exact facts + source used to answer | Test: `test_apply.py::test_query_with_provenance_returns_exact_facts_used` |
-| **Independent verifiability** | Public key verifies receipts/attestations/chain without the secret | `export_public_key`, then `receipts.verify(receipt, public_key)` off-box → True. Test: `test_receipts.py::test_persisted_receipt_roundtrips_and_stays_verifiable` |
+| **Independent verifiability** | Public key verifies receipts/attestations/chain without the secret | `export_public_key`, then `receipts.verify(receipt, public_key)` off-box → True. Test: `test_accountability.py::test_persisted_receipt_roundtrips_and_stays_verifiable` |
 
 **What this proves and what it doesn't.** It proves Vayl *implements* these controls, verifiably.
 It does **not** prove your *deployment* is compliant — that additionally requires your legal basis,

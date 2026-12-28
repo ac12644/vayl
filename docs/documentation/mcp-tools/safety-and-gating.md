@@ -125,12 +125,12 @@ A `REMOVE` shows the value that would be removed; there is no new value. An empt
 
 ```python
 confirm_change(memory_id: int, user_id: str = "default", agent_id: str = "", run_id: str = "",
-               decided_by: str = "") -> str
+               decided_by: str = "", override: bool = False) -> str
 ```
 
 **Capability** `approve` (admin and member roles; agent keys lack it, so an agent cannot approve its own proposal) · **Annotations** write, not destructive
 
-Applies a pending change. The approver recorded in the audit log is the authenticated caller as `name [id]`; `decided_by` is only an optional note beside it.
+Applies a pending change. The approver recorded in the audit log is the authenticated caller as `name [id]`; `decided_by` is only an optional note beside it. If approving would break a declared constraint, such as two anticoagulants current, nothing changes unless you pass `override=true`.
 
 ```
 Approved #2: SUPERSEDE active_medication = apixaban 5mg twice daily
@@ -181,6 +181,8 @@ Sets how a **shared** space (one that several agents or people write to, each `r
 | `RECENCY` | Newer assertion wins. The default; contributors are equally trusted. |
 | `AUTHORITY` | A higher-ranked source wins. A lower-ranked source contradicting it is flagged, not applied. Pass `authority` as `{source: rank}`, higher is more authoritative. |
 | `REVIEW` | Every cross-source conflict is flagged for a person. |
+
+This covers removals as well as new values. A held change is listed by `pending_changes` and decided with `confirm_change` or `reject_change`.
 
 A source correcting its own earlier fact always supersedes, whatever the mode.
 

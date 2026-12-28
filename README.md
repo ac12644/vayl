@@ -101,5 +101,3 @@ Data is encrypted at rest by default, and Vayl sends nothing anywhere except to 
 ## License
 
 [Apache-2.0](LICENSE)
-</content>
-</invoke>

@@ -86,7 +86,7 @@ The docs site at [vayl.gitbook.io/vayl-docs](https://vayl.gitbook.io/vayl-docs) 
 * **By pull request (the usual way).** Edit the Markdown under `docs/<section>/` and open a pull request against `main`, like any code change. Once it merges, GitBook imports it within about a minute.
 * **In GitBook.** Edits merged in GitBook are committed straight to `main` by the GitBook app, which is allowed past `main`'s protection for this. Use a GitBook change request if you want a review first.
 
-The API Reference pages are generated from `openapi/vayl-server.yaml` at the repository root, not from Markdown. Change the spec to change them.
+The API Reference pages are generated from `openapi/vayl-server.yaml` at the repository root, not from Markdown. That file is generated too: change the tool's docstring or `openapi/base.yaml`, then run `python openapi/generate.py`.
 
 {% hint style="info" %}
 Links between pages inside one section use relative `.md` paths. Links into another section use its full `https://vayl.gitbook.io/vayl-docs/<section>/…` URL. Page URLs follow the groups in each section's `SUMMARY.md`, not the folder names.
