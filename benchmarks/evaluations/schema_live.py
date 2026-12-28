@@ -185,6 +185,18 @@ def tells(s, value):
     return names_value(text, value) and not _OVER.search(text)
 
 
+def fates(m, gold):
+    """Why each current value is not held: waiting for review, replaced or removed, or never stored as current."""
+    out = {}
+    for a, g in gold.items():
+        for v in g["now"]:
+            told = {s.status for s in m.statements if tells(s, v)}
+            if Status.ACTIVE not in told:
+                out[f"{a}: {v}"] = ("held for review" if Status.FLAGGED in told else
+                                    "replaced or removed" if Status.SUPERSEDED in told else "never stored")
+    return out
+
+
 def score(m, gold):
     rows = {}
     for a, g in gold.items():
@@ -314,7 +326,7 @@ def replay(row):
     if [[s.subject, s.value] for s in m.active()] != row["active"]:
         raise SystemExit(f"replay of {row['cond']} user {row['user']} run {row['run']} differs from the log: "
                          "it was made with another version of the engine")
-    return {**row, "score": score(m, row["gold"]), "rule": rule}
+    return {**row, "score": score(m, row["gold"]), "rule": rule, "fates": fates(m, row["gold"])}
 
 
 # ── tables ───────────────────────────────────────────────────────────────────
@@ -491,6 +503,22 @@ def under(row, rule, vectors=None, at_least=1.0):
     return {**row, "score": score(other, row["gold"]), "held": held}
 
 
+def why_lost(rows):
+    """Added after the first result was read, so exploratory: what happened to the current values that were lost."""
+    for kind in sorted({r.get("kind", "") for r in rows}):
+        for cond in CONDITIONS_B if kind else CONDITIONS:
+            rs = [r for r in rows if r["cond"] == cond and r.get("kind", "") == kind]
+            for label, keep in (("", lambda a: True),) if kind else (("single", lambda a: a in SINGLE), ("lists", lambda a: a in MULTI)):
+                n = sum(len(g["now"]) for r in rs for a, g in r["gold"].items() if keep(a))
+                c = defaultdict(int)
+                for r in rs:
+                    for av, f in r["fates"].items():
+                        c[f] += keep(av.split(":")[0])
+                if n:
+                    print(f"  {kind or label:8} {cond:8} of {n} current values: " + ", ".join(f"{f} {c[f] / n:.3f}" for f in
+                          ("held for review", "replaced or removed", "never stored")))
+
+
 def baselines(rows, vectors=None, at_least=1.0, boots=2000):
     data = rows[0].get("data", "ours")
     if data == "ours":
@@ -646,7 +674,9 @@ def main():
         files = [a.report] if a.report else a.baselines or a.sheet[1:]
         rows = [[replay(r) for r in map(json.loads, open(f)) if "user" in r] for f in files]
         if a.report:
-            return report(rows[0])
+            report(rows[0])
+            print("\nwhy current values were lost")
+            return why_lost(rows[0])
         if a.sheet:
             return sheet(a.sheet[0], [r for rs in rows for r in rs])
         for f, rs in zip(files, rows, strict=True):
