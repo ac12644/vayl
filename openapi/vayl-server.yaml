@@ -879,6 +879,10 @@ paths:
 
         retired to history and the new value becomes active — so the change still shows up in `history`.
 
+        This skips the checks `remember` makes, so on a slot with gated changes (a medication, a code
+
+        status) an agent must use `remember` with what was actually said.
+
 
         **Requires capability:** `write`.
 
@@ -1125,12 +1129,14 @@ paths:
       - Safety and approval
       operationId: pending_changes
       summary: List changes awaiting human approval
-      description: 'List proposed changes to confirm-required slots that have NOT been applied.
+      description: 'List proposed changes that have NOT been applied; the current value stands.
 
 
-        Slots declared with "confirm" in the slot schema do not auto-apply a replacement or removal —
+        An uncertain change to a gated slot, or one held by a source policy, is listed here. Nobody has to
 
-        the current value stands until a person approves. This is the queue of what is waiting.
+        answer: it closes by itself after VAYL_FLAG_TTL_DAYS (14). Only a deployment that chose "review"
+
+        waits for a person. confirm_change and reject_change decide one early.
 
 
         **Requires capability:** `read`. **Behaviour:** read-only.

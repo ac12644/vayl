@@ -339,8 +339,8 @@ Recall answers are written by the model, so wording varies between runs and mode
 
 ### A change wasn't applied
 
-* **Cause:** the slot is declared with `confirm: true`, so a replacement, a removal, or a new item on a slot that already holds a value is recorded as a proposal and the current value stands. `remember` reports it as `Not applied, flagged for review: [FLAG] …`.
-* **Solution:** list proposals with `pending_changes()`, then `confirm_change(memory_id)` or `reject_change(memory_id)` with a key that has `approve`. See [Safety gates and human approval](../guides/safety-gates-and-human-approval.md).
+* **Cause:** the slot is gated, and the change was uncertain (or the slot is in `review` mode), so it is recorded as a proposal and the current value stands. `remember` reports it as `Not applied, flagged for review: [FLAG] …`.
+* **Solution:** outside `review` mode nothing is required: state the change plainly with `remember`, or let the proposal expire. To decide one yourself, list proposals with `pending_changes()`, then `confirm_change(memory_id)` or `reject_change(memory_id)` with a key that has `approve`. See [Safety gates and human approval](../guides/safety-gates-and-human-approval.md).
 * **Verification:** after approval, `list_memories` shows the new value.
 
 `forget` on a confirm-gated slot is gated the same way. It replies `Proposed for removal, awaiting approval …` (or `Already awaiting approval …` if that removal is already queued), and `pending_changes()` lists it as `REMOVE <subject>: '<value>'`.

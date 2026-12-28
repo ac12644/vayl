@@ -877,8 +877,24 @@ if _CONFIRM_MODE not in ("", "auto", "review"):
 
 
 def _gate_mode(spec):
-    """'auto', 'review' or 'earned' for a gated slot; VAYL_CONFIRM_MODE overrides the slot's own mode."""
-    return _CONFIRM_MODE or getattr(spec, "confirm_mode", "") or "review"
+    """'auto', 'review' or 'earned' for a gated slot; VAYL_CONFIRM_MODE overrides the slot's own mode.
+    "removal" is "auto" for changes and removals; its new items skip the gate altogether."""
+    mode = _CONFIRM_MODE or getattr(spec, "confirm_mode", "") or "review"
+    return "auto" if mode == "removal" else mode
+
+
+def gated(subject):
+    """The slot spec if changes to `subject` are gated, else None."""
+    spec = SLOT_SCHEMA.resolve(subject)
+    return spec if spec is not None and (spec.confirm or spec.confirm_mode) else None
+
+
+# Metadata the engine writes and later trusts. A caller that could set it could hide its own proposal
+# from the queue, or keep a wrong change out of the "earned" evidence.
+ENGINE_METADATA = frozenset({
+    "pending", "why", "group", "resolved", "again", "kind", "expires", "retired_at", "auto_applied", "would_auto",
+    "extractor", "corrected", "corrected_by", "changed_by", "confirmed_by", "rejected_by", "override",
+    "refined_from", "refined_into"})
 
 
 # ── earned autonomy: a slot applies changes by itself only once the extractor has earned it ──
@@ -1024,8 +1040,13 @@ def _mentions(val, item_value):
     return bool(words) and sum(w in v for w in words) >= max(1, round(0.6 * len(words)))
 
 
+# "She may want DNR", "wants to upgrade": a possibility or a wish, not a change. Case matters: "May" is
+# the month, and so is "may 5".
+_WISH = re.compile(r"\b(?:may|(?:want|wish)(?:s|es)? to)\b(?!\s+\d)")
+
+
 def _hedged(ctx):
-    return has(ctx, HYPOTHETICAL_MARKERS) or has(ctx, SARCASM_MARKERS) or _NEGATED.search(ctx.lower()) is not None
+    return _WISH.search(ctx) is not None or has(ctx, HYPOTHETICAL_MARKERS) or has(ctx, SARCASM_MARKERS) or _NEGATED.search(ctx.lower()) is not None
 
 
 def _list_identity(value):
@@ -1106,12 +1127,6 @@ def _is_event(s):
     is current?" answerable. Stored in metadata so no schema migration is needed.
     """
     return ((getattr(s, "metadata", None) or {}).get("kind") == "event")
-
-
-def _disputed(s, now):
-    """A flagged statement that still blocks acting: a pending proposal, or a plain flag not yet expired."""
-    md = s.metadata or {}
-    return s.status is Status.FLAGGED and bool(md.get("pending") or md.get("expires", now + 1) > now)
 
 
 _POLICY = "source policy"     # `why` on a proposal held by a space's reconcile policy
@@ -1358,7 +1373,7 @@ class LLMMemory:
                 continue
             group = self.group(p.id)
             seen |= {g.id for g in group}
-            if any((g.metadata or {}).get("why") == _POLICY for g in group):
+            if any((g.metadata or {}).get("why") == _POLICY or self._awaits_person(g) for g in group):
                 continue
             # "suspended pending investigation" is a pause: the item stays unless a person removes it. A change
             # linked to the paused removal ("warfarin held, enoxaparin started as a bridge") waits with it.
@@ -1586,9 +1601,10 @@ class LLMMemory:
     def update(self, mid, new_value, source=""):
         """Audit-preserving edit by id: retire the old value (SUPERSEDED) and add a new ACTIVE
         statement carrying `new_value`. The old value stays visible in history() — unlike a silent
-        overwrite. Returns the new statement, or None if the id isn't found."""
+        overwrite. Returns the new statement, or None if the id isn't a current fact: editing a proposal
+        would make it active beside the value it was meant to replace."""
         old = self.get(mid)
-        if old is None:
+        if old is None or old.status is not Status.ACTIVE:
             return None
         old.status = Status.SUPERSEDED
         new = self._mk(old.slot, old.subject, new_value, old.scope,
@@ -2046,6 +2062,27 @@ class LLMMemory:
             self._gwrite(o, act)
         return act, subj, val
 
+    def _awaits_person(self, s):
+        """True if this deployment asked for a person to decide proposal `s`: a "review" slot, or a
+        space whose source policy is REVIEW. Everything else is decided, or left to expire."""
+        from vayl.memory.orgmemory import ReconcileMode
+        if (s.metadata or {}).get("why") == _POLICY:
+            return self.policy is not None and self.policy.mode is ReconcileMode.REVIEW
+        spec = SLOT_SCHEMA.resolve(s.subject)
+        return spec is not None and _gate_mode(spec) == "review"
+
+    def _expired(self, s, now=None):
+        """Nobody has to answer a proposal: after VAYL_FLAG_TTL_DAYS the current value has stood."""
+        return (s.created_at is not None and (now or time.time()) - s.created_at > _FLAG_TTL
+                and not self._awaits_person(s))
+
+    def _disputed(self, s, now):
+        """A flagged statement that still blocks acting on the slot."""
+        md = s.metadata or {}
+        if s.status is not Status.FLAGGED:
+            return False
+        return not self._expired(s, now) if md.get("pending") else md.get("expires", now + 1) > now
+
     def _outranked(self, source, target):
         """True if the space's source policy says `source` may not change `target`'s fact."""
         from vayl.memory import orgmemory
@@ -2145,9 +2182,9 @@ class LLMMemory:
         return answer
 
     def pending(self):
-        """Proposed changes awaiting a human decision, oldest first."""
-        return [s for s in self.statements
-                if s.status is Status.FLAGGED and (s.metadata or {}).get("pending")]
+        """Proposed changes nobody has decided and that have not expired, oldest first."""
+        return [s for s in self.statements if s.status is Status.FLAGGED
+                and (s.metadata or {}).get("pending") and not self._expired(s)]
 
     def group(self, mid):
         """The pending proposals decided together with `mid`: its linked group, or just itself."""
@@ -2179,6 +2216,10 @@ class LLMMemory:
         """Close proposals that can no longer apply, so they neither sit in the queue nor keep check()
         blocked. They stay in history. A removal follows its item: if the item only changed (a new
         dose), the proposed stop now points at the current row instead of being lost."""
+        for s in self.statements:
+            if s.status is Status.FLAGGED and (s.metadata or {}).get("pending") and self._expired(s):
+                s.status = Status.HISTORICAL
+                s.metadata = {**s.metadata, "pending": None, "resolved": "expired"}
         for p in self.pending():
             tgt = self.get(p.supersedes) if p.supersedes else None
             if (p.metadata or {}).get("pending") == Action.RETRACT.value and (tgt is None or tgt.status is not Status.ACTIVE):
@@ -2293,7 +2334,7 @@ class LLMMemory:
         now = now if now is not None else time.time()
         # A plain FLAG nobody resolved stops blocking once it expires; a pending proposal never expires.
         facts = [s for s in self.statements
-                 if s.subject == subject and (s.status is Status.ACTIVE or _disputed(s, now))]
+                 if s.subject == subject and (s.status is Status.ACTIVE or self._disputed(s, now))]
         if not facts:
             return {"ok": False, "subject": subject,
                     "reasons": ["no active fact for this subject — nothing safe to act on"], "facts": []}
@@ -2332,7 +2373,7 @@ class LLMMemory:
             subjects.add(p["subject"])
         if policy.block_on_flagged:
             for s in self.statements:
-                if _disputed(s, now) and s.subject in subjects:
+                if self._disputed(s, now) and s.subject in subjects:
                     reasons.append(f"unresolved conflict on '{s.subject}' — the value is disputed")
         reasons = list(dict.fromkeys(reasons))
         ok = len(reasons) == 0

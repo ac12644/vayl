@@ -92,14 +92,14 @@ A gated slot has a mode, set with `"confirm"` in the schema:
 
 | `confirm` | What happens to a change |
 | --- | --- |
-| `"auto"` | A clear change applies at once and is marked `auto_applied` in history. Only an uncertain one waits in the queue. |
-| `"review"` or `true` | Every change waits for a person. |
-| `"removal"` | A new list item applies at once. Removing or changing an existing one waits for a person. |
+| `"auto"` | A clear change applies at once and is marked `auto_applied` in history. An uncertain one applies only if the second model agrees with it; otherwise the current value stands and the proposal expires. Nobody has to answer. |
+| `"review"` or `true` | Every change waits for a person, and only a person decides it. |
+| `"removal"` | A new list item always applies at once. Removing or changing an existing one is handled like `"auto"`. |
 | `false` | No gate. |
 
-In the clinical preset, `active_medication` and `primary_diagnosis` are `"auto"`, `code_status` is `"review"`, and `allergy` is `"removal"`, because a new allergy must show immediately but losing a recorded one is dangerous. `VAYL_CONFIRM_MODE=review` (or `auto`) overrides the mode for every gated slot, for a deployment whose policy requires sign-off on everything.
+No preset waits for a person. In the clinical preset, `active_medication`, `primary_diagnosis` and `code_status` are `"auto"`, and `allergy` is `"removal"`, because a new allergy must show immediately. The second model needs `ANTHROPIC_API_KEY`; without it, clear changes apply with no second check, uncertain ones are never applied, and Vayl logs a warning at startup. A proposal nobody decided closes after `VAYL_FLAG_TTL_DAYS` (14). `VAYL_CONFIRM_MODE=review` (or `auto`) overrides the mode for every gated slot, for a deployment whose policy requires sign-off on everything.
 
-In `"auto"` mode a change waits for a person instead of applying when any of these holds:
+In `"auto"` mode a change counts as uncertain when any of these holds:
 
 * the sentence hedges or negates ("probably stop it if …", "do not stop the warfarin", "don't switch her yet");
 * it is an order for later ("start apixaban tomorrow");
@@ -112,7 +112,7 @@ Everything applied automatically stays in history and in the audit log, so a rev
 
 ### Who can approve
 
-`confirm_change` and `reject_change` need the **`approve`** capability, which only the `admin` and `member` roles have (0.6.0). An agent key can propose a change but can't approve its own proposal, or quietly discard the queue:
+`confirm_change` and `reject_change` need the **`approve`** capability, which only the `admin` and `member` roles have (0.6.0). An agent key can propose a change but can't approve its own proposal, or quietly discard the queue. It can't use `update_memory` on a gated slot either, since that skips the checks: it has to call `remember` with what was said.
 
 ```
 Access denied: 'confirm_change' requires the 'approve' capability; your role(s) ['agent'] do not grant it.

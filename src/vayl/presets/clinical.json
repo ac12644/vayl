@@ -1,5 +1,5 @@
 {
-  "_note": "Built-in clinical preset. Enable with VAYL_SLOT_SCHEMA=preset:clinical and VAYL_CRITICAL_CATEGORIES=critical so allergies/meds are always injected. Medications and primary diagnosis are confirm \"auto\": a clear change applies at once (marked auto-applied in history), and only an uncertain one (hedged, negated, future-tense, low confidence, or one that would leave two anticoagulants active) waits for approval. Code status is \"review\": every change waits for a clinician. Allergies are \"removal\": a new allergy applies immediately, while removing or changing a recorded one waits for a clinician. Set VAYL_CONFIRM_MODE=review to require approval for every gated change.",
+  "_note": "Built-in clinical preset. Enable with VAYL_SLOT_SCHEMA=preset:clinical and VAYL_CRITICAL_CATEGORIES=critical so allergies/meds are always injected. Nothing waits for a person. Medications, primary diagnosis and code status are confirm \"auto\": a clear change applies at once (marked auto-applied in history), and an uncertain one (hedged, negated, future-tense, low confidence, or one that would leave two anticoagulants active) applies only if the second model agrees; otherwise the current value stands and the proposal expires. Allergies are \"removal\": a new allergy always applies at once, and removing or changing one is handled like \"auto\". Without ANTHROPIC_API_KEY there is no second model. Set VAYL_CONFIRM_MODE=review to have a clinician approve every gated change instead.",
   "slots": [
     {
       "name": "allergy",
@@ -33,7 +33,7 @@
       "name": "code_status",
       "description": "resuscitation preference — full code, DNR, DNI",
       "category": "critical",
-      "confirm": true,
+      "confirm": "auto",
       "aliases": [
         "resuscitation_status",
         "dnr_status"

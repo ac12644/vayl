@@ -74,7 +74,7 @@ A fact is stored as `FLAGGED_CONFLICT` when any of these apply:
 * **Ambiguity.** The model reports two state values for the same slot with nothing saying which is newer.
 * **Low confidence.** A `SUPERSEDE`, `COEXIST`, `REFINE` or `RETRACT` has confidence below 0.7. For a retraction, the target stays active and a flagged copy is added.
 * **Future tense.** A `SUPERSEDE`, `COEXIST` or `ADD` whose `time_ref` is `future` ("we will move to Postgres") isn't true yet.
-* **Confirmation gate.** A change to a declared `confirm` slot. The proposal waits in `pending_changes` until someone with the `approve` capability calls `confirm_change` or `reject_change`. See [Safety gates and human approval](../guides/safety-gates-and-human-approval.md).
+* **Confirmation gate.** A change to a declared `confirm` slot. An uncertain change is held as a proposal and applies only if the second model agrees; otherwise it expires. In `review` mode every change waits in `pending_changes` until someone with the `approve` capability calls `confirm_change` or `reject_change`. See [Safety gates and human approval](../guides/safety-gates-and-human-approval.md).
 * **Source policy.** A `REVIEW` or `AUTHORITY` [reconcile policy](#source-aware-reconciliation) blocks the overwrite.
 
 When the model gave a reason, it is kept in the fact's metadata for the reviewer. `list_memories` shows flagged facts with a `⚠` marker.
@@ -152,7 +152,7 @@ Each slot entry supports:
 | `description` | Shown to the extractor. |
 | `category` | Stamped on every fact in the slot. Feeds the critical-fact channel (`VAYL_CRITICAL_CATEGORIES`). |
 | `multi` | The slot holds a list. New values join it instead of superseding. |
-| `confirm` | Replacements and removals become pending proposals that need human approval. |
+| `confirm` | Changes are checked before they apply. With `"auto"` nobody has to answer; with `"review"` a person approves each one. |
 | `verbatim` | Tells the extractor to copy the value exactly (for doses and versions). This is a prompt instruction, not a code check. |
 
 ```json

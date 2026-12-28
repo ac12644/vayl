@@ -5,6 +5,24 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Changed
+- **No preset waits for a person.** `code_status`, `kyc_status` and `risk_tolerance` are now `"auto"`, and
+  `"removal"` slots (allergies) handle removals and changes like `"auto"`. A clear change applies; an
+  uncertain one applies only if the second model agrees. **Without `ANTHROPIC_API_KEY` there is no
+  second model**, so clear changes to these slots apply unchecked, and Vayl warns at startup. Set
+  `VAYL_CONFIRM_MODE=review` to keep a person in the loop.
+- **Undecided proposals expire** after `VAYL_FLAG_TTL_DAYS` (14) and stop blocking `check_before_act`.
+  "May" and "wants to" now count as uncertain ("she may want DNR" applied as a change).
+  Proposals on `review` slots, and under a `REVIEW` source policy, still wait.
+- **`review` means a person.** The second model no longer approves changes on `review` slots.
+- **`update_memory` needs `approve` on a gated slot**, since it skips the checks. Agents call `remember`.
+
+### Security
+- `update_memory` refuses to edit a proposal. It used to make it current beside the value it was meant
+  to replace, which let an agent push its own proposal through.
+- `remember(metadata=…)` can't set the keys Vayl uses itself, which could hide a proposal from the queue,
+  or replace a declared slot's `category`, which could stop a critical fact from always being recalled.
+
 ### Fixed
 - **Checks about the past work in the server.** `load()` leaves retired facts on disk, and three checks
   only looked at the loaded ones. A repeated message is extracted again when one of its facts has since

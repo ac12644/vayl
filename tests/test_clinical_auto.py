@@ -95,7 +95,15 @@ def test_an_uncertain_change_never_applies_by_itself(monkeypatch, text, fact):
     assert _meds(m) == ["metformin 500 mg twice daily", "warfarin 5 mg daily"]
 
 
-def test_code_status_stays_on_review_in_the_preset(monkeypatch):
+def test_a_clear_code_status_change_applies_and_an_uncertain_one_does_not(monkeypatch):
+    for text, now in (("Patient is now DNR.", "DNR"), ("Patient may want to be DNR.", "Full code")):
+        m = _chart()
+        _say(m, monkeypatch, text, {"action": "SUPERSEDE", "subject": "code_status", "value": "DNR", "target_id": 3})
+        assert next(s.value for s in m.active() if s.subject == "code_status") == now
+
+
+def test_code_status_waits_in_review_mode(monkeypatch):
+    monkeypatch.setattr(llm_memory, "_CONFIRM_MODE", "review")
     m = _chart()
     _say(m, monkeypatch, "Patient is now DNR.", {"action": "SUPERSEDE", "subject": "code_status", "value": "DNR",
                                                   "target_id": 3})

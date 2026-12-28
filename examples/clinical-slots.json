@@ -6,7 +6,7 @@
     "category, which the critical-fact channel uses to bypass ranking; and marks values that",
     "must be stored exactly as stated rather than normalized.",
     "Set VAYL_CRITICAL_CATEGORIES=critical so the tagged slots are always injected.",
-    "Slots marked \"confirm\" do not auto-apply a replacement or removal: the change is proposed, the current value stands, and a person approves it via confirm_change / reject_change. Use it where the WRITE is the hazard — an LLM reading 'we should stop the warfarin' is not an order to stop it.",
+    "Slots marked \"confirm\": true are in review mode and do not auto-apply a replacement or removal: the change is proposed, the current value stands, and a person approves it via confirm_change / reject_change. Use it where the WRITE is the hazard — an LLM reading 'we should stop the warfarin' is not an order to stop it.",
     "Slots marked \"multi\" hold a LIST: allergies and the active medication list are several concurrent values, not one. A new distinct value ADDS to the list instead of replacing the others — without this, recording a second allergy silently deletes the first. Allergy is NOT confirm-gated because surfacing a newly discovered allergy is safety-positive and must be immediate; a medication change/stop still is."
   ],
   "slots": [

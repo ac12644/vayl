@@ -6,16 +6,16 @@ description: >-
 
 # Auditable, gated memory for high-stakes AI agents
 
-**When a wrong answer causes harm (clinical, financial, legal), agent memory needs three things: it stays correct when facts change, a person approves risky changes, and every decision can be reconstructed later.** Vayl provides controls for all three. Correct-under-change is the reconciling core described in [Why your agent's memory returns stale facts](why-your-agents-memory-returns-stale-facts.md); this page covers the rest.
+**When a wrong answer causes harm (clinical, financial, legal), agent memory needs three things: it stays correct when facts change, risky changes are checked before they apply, and every decision can be reconstructed later.** Vayl provides controls for all three. Correct-under-change is the reconciling core described in [Why your agent's memory returns stale facts](why-your-agents-memory-returns-stale-facts.md); this page covers the rest.
 
 The built-in presets `preset:clinical` and `preset:finance` declare typical gated and critical slots. Load one with `VAYL_SLOT_SCHEMA=preset:clinical` and set `VAYL_CRITICAL_CATEGORIES=critical` so its critical slots are always surfaced (see below).
 
-## A person approves risky changes
+## Risky changes are checked, by a second model or a person
 
-* **Confirm-gated slots.** Declare a slot with `"confirm": true` (for example `active_medication`). A replacement, a removal, or an addition to a slot that already holds a value is then stored as a proposal and the current value stands. `pending_changes` lists the queue; `confirm_change` applies a proposal and `reject_change` discards it.
+* **Confirm-gated slots.** Declare a slot with `"confirm": "auto"` (for example `active_medication`). A clear change applies; an uncertain one is stored as a proposal, the current value stands, and it applies only if a second model, reading the message without seeing the proposal, agrees. With `"confirm": "review"` every change waits for a person: `pending_changes` lists the queue, `confirm_change` applies a proposal and `reject_change` discards it.
 * **Approval needs the `approve` capability.** Since 0.6.0, only the `admin` and `member` roles have it, so an `agent` key cannot approve its own proposal. The recorded approver is the authenticated caller (`name [id]`); `decided_by` is only a note beside it.
 * **Trusted sources are bound to keys.** A write whose `source` is listed in `VAYL_TRUSTED_SOURCES` skips the confirmation gate. Since 0.6.0 it is accepted only from a key whose principal name equals that source, or from a caller with `approve`. Anything else gets "Access denied" and is audited.
-* **Approval stays narrow.** A gated slot has a mode: `"review"` asks a person about every change, `"auto"` applies a clear change by itself and asks only about hedged, unclear or unnamed ones, and `"removal"` applies new items but asks before anything is removed. The presets use `"auto"` for everyday slots, so a misread change can still apply without a person; code status, KYC and risk tolerance always wait.
+* **Approval stays narrow.** A gated slot has a mode: `"review"` asks a person about every change, `"auto"` asks nobody, and `"removal"` is `"auto"` with new items always applied. No preset asks a person, so a misread change can still apply, above all without `ANTHROPIC_API_KEY`, when there is no second model. Set `VAYL_CONFIRM_MODE=review` where policy requires sign-off.
 * **Pasted and retrieved text only proposes.** A write whose `source` is in `VAYL_PROPOSE_ONLY_SOURCES` (pasted text, web pages, emails, documents, tool output) never changes a declared slot by itself.
 
 {% hint style="warning" %}

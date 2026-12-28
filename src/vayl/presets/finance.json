@@ -1,18 +1,18 @@
 {
-  "_note": "Built-in finance preset (advisory / wealth / brokerage assistants). Enable with VAYL_SLOT_SCHEMA=preset:finance and VAYL_CRITICAL_CATEGORIES=critical so KYC and risk tolerance are always surfaced. KYC and risk changes always wait for a person — an LLM reading a chat line is not a client instruction to change them. Holdings and account type are confirm \"auto\": a clear change applies at once, an uncertain one waits.",
+  "_note": "Built-in finance preset (advisory / wealth / brokerage assistants). Enable with VAYL_SLOT_SCHEMA=preset:finance and VAYL_CRITICAL_CATEGORIES=critical so KYC and risk tolerance are always surfaced. Every gated slot is confirm \"auto\": a clear change applies at once, and an uncertain one applies only if the second model agrees. Without ANTHROPIC_API_KEY there is no second model. Set VAYL_CONFIRM_MODE=review to have a person approve every gated change instead.",
   "slots": [
     {
       "name": "kyc_status",
       "description": "the client's KYC / AML verification status",
       "category": "critical",
-      "confirm": true,
+      "confirm": "auto",
       "aliases": ["kyc", "aml_status", "verification_status"]
     },
     {
       "name": "risk_tolerance",
       "description": "the client's stated risk tolerance (e.g. conservative, moderate, aggressive)",
       "category": "critical",
-      "confirm": true,
+      "confirm": "auto",
       "aliases": ["risk_profile", "risk_appetite"]
     },
     {

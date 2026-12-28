@@ -23,7 +23,7 @@ Extracts one or more facts from `text` and reconciles each against the active fa
 | Argument | Description |
 | --- | --- |
 | `text` | The statement. May contain several facts. |
-| `metadata` | Merged into the metadata of every fact stored by this call, e.g. `{"category": "allergy"}`. The `category` key decides whether a fact counts as critical for `critical_categories`. |
+| `metadata` | Merged into the metadata of every fact stored by this call, e.g. `{"category": "allergy"}`. The `category` key decides whether a fact counts as critical for `critical_categories`; on a declared slot the schema's category wins. Keys Vayl uses itself, such as `pending` or `kind`, are refused. |
 | `source` | Who or what asserted the fact (an agent id, a person, a connector). Stored as provenance and used by [source-aware reconciliation](safety-and-gating.md#set_reconcile_policy). |
 
 The return lists one `[ACTION] subject = value` entry per extracted fact. The action is one of the nine reconciliation actions:
@@ -135,7 +135,7 @@ When nothing current matches:
 Nothing matching to retract (that fact isn't currently stored).
 ```
 
-On a slot declared with `"confirm": true`, a removal is proposed, not applied. The value stays current until someone approves it:
+On a slot in review mode (`"confirm": true`), a removal is proposed, not applied. The value stays current until someone approves it:
 
 ```
 Proposed for removal, awaiting approval (the value stays current until someone approves it with confirm_change; see pending_changes): code_status = full code
@@ -231,7 +231,7 @@ update_memory(memory_id: int, new_value: str, user_id: str = "default",
 
 **Capability** `write` · **Annotations** write, not destructive, open-world
 
-Corrects a memory by id without the LLM. The old value is retired to history and the new value becomes active under a new id, so the change shows up in `history`.
+Corrects a memory by id without the LLM. Only a current fact can be edited, not a proposal. On a gated slot it needs the `approve` capability, because it skips the checks `remember` makes; an agent calls `remember` instead. The old value is retired to history and the new value becomes active under a new id, so the change shows up in `history`.
 
 ```
 Updated #9: 'Alice' → 'Carol' (now #14; old kept in history).

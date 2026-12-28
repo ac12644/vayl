@@ -67,7 +67,7 @@ The preset also declares `code_status` (critical, confirm-gated), `primary_diagn
 | `verbatim` | store the value exactly as stated | normalizing `warfarin 5 mg PO daily` could lose the dose |
 | `category: critical` | tag every fact in the slot | with `VAYL_CRITICAL_CATEGORIES=critical`, meds and allergies bypass ranking |
 | `multi: true` | the slot holds a list | a patient has several meds and allergies; a new one is added, not swapped for the others |
-| `confirm` | changes are gated. `"auto"`: a clear change applies at once and is marked auto-applied, and only an uncertain one waits for sign-off. `"review"` (or `true`): every change waits | `active_medication` is `"auto"` in the preset, `code_status` is `"review"`, and `allergy` is `"removal"`: a new allergy shows up immediately, while removing or changing one waits |
+| `confirm` | changes are gated. `"auto"`: a clear change applies at once and is marked auto-applied, and only an uncertain one waits for sign-off. `"review"` (or `true`): every change waits | `active_medication` and `code_status` are `"auto"` in the preset, and `allergy` is `"removal"`: a new allergy shows up immediately, while removing or changing one is handled like `"auto"` |
 
 To customise the slots, copy the preset into your own JSON file and point `VAYL_SLOT_SCHEMA` at its absolute path. A missing or malformed schema stops Vayl at startup, so you never run believing a critical slot is declared when it isn't.
 

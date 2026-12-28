@@ -29,13 +29,14 @@ Declaring a slot also carries two properties the rest of the system reads:
                 `favourite_colour` and unacceptable for a prescription.
     confirm   — changes to this slot are gated. `true` or "review": replacing, removing or adding to
                 a value is PROPOSED, not applied, and the current value stands until a human
-                approves. "auto": a clear change applies at once and is marked as auto-applied;
+                approves. In every other mode nobody has to answer: a proposal the second model does
+                not confirm expires (VAYL_FLAG_TTL_DAYS) and the current value stands. "auto": a clear change applies at once and is marked as auto-applied;
                 only an uncertain one (hedged, negated, future-tense, low confidence, or one that
                 would leave two anticoagulants active) is proposed. "earned": "auto" only while the
                 current extractor has earned it on this slot (enough decided changes, few later
                 corrected); until then, and for any new extractor, clear changes are queued and
-                tagged as ones it would have applied. "removal": a new list item applies at once,
-                and only removing or changing an existing one waits for a person, for a slot like
+                tagged as ones it would have applied. "removal": a new list item always applies at
+                once, and removing or changing an existing one is handled as "auto", for a slot like
                 allergies where a late addition is the hazard. VAYL_CONFIRM_MODE overrides
                 the mode for every gated slot. Reconciliation is driven by an LLM reading
                 conversational text, and "stop the warfarin" appearing in a sentence is not the
