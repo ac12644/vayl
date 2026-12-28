@@ -14,7 +14,9 @@ STATUS — read this honestly:
     receipts, principals, metrics) plus tenant isolation, the tamper-evident chain, and the advisory
     lock. See tests/test_postgres.py (runs when VAYL_TEST_DATABASE_URL is set) and the end-to-end run
     (real MCP client → vayl-server on Postgres → Ollama).
-  • Multi-process: `space_lock` IS wired into mcp_server's write tools (remember/forget/update/delete/
+  • Multi-process on SQLite: `space_lock` also takes a file lock, so several processes on one machine
+    can share a file (tests/test_multiprocess.py). Across machines, use Postgres.
+  • Multi-process on Postgres: `space_lock` IS wired into mcp_server's write tools (remember/forget/update/delete/
     delete_all), so many vayl-server processes on one Postgres serialize same-space writes via the
     advisory lock (different spaces run in parallel) — no id collision. Validated by a concurrent
     cross-connection test (tests/test_postgres.py) and a live multi-write e2e (0 locks held afterward).
@@ -29,9 +31,21 @@ Connection URLs:
     postgresql://user:pw@host/db    → Postgres
 """
 import hashlib
+import os
 import sqlite3
 import threading
 from contextlib import contextmanager
+
+try:
+    import fcntl
+except ImportError:          # Windows
+    fcntl = None  # type: ignore[assignment]
+
+# SQLite's cross-process locks are files in `<db>.locks/`. Spaces share this many, so the directory stays
+# small and holds no trace of who has memory here; two spaces that land on one file just take turns.
+# These two keys are taken while a space lock is held, so sharing a file with a space would deadlock.
+_LOCK_FILES = 256
+_OWN_LOCK_FILE = {"__vayl_audit_chain__": "audit", "vayl:schema-migrations": "schema"}
 
 
 def detect_dialect(url):
@@ -186,8 +200,10 @@ class Database:
 
     @contextmanager
     def space_lock(self, key):
-        """Serialize writers to one memory space. SQLite: an in-process lock per key (single node is
-        the boundary). Postgres: a transaction-scoped advisory lock that holds ACROSS processes/nodes.
+        """Serialize writers to one memory space, across threads and processes. SQLite: an in-process lock
+        per key plus an OS file lock, so several `vayl-mcp` processes can share one file (on one
+        machine). Postgres: a transaction-scoped advisory lock, which also holds across machines.
+        No SQLite transaction is open while waiting, so a slow model call holds up only its own space.
 
         The lock is acquired INSIDE an explicit transaction so it is held for the whole block — a
         pg_advisory_xact_lock lives only as long as its transaction, and under the connection's
@@ -201,5 +217,24 @@ class Database:
         else:
             with self._locks_guard:
                 lock = self._locks.setdefault(str(key), threading.Lock())
-            with lock:
+            with lock, self._file_lock(str(key)):
                 yield
+
+    @contextmanager
+    def _file_lock(self, key):
+        """The cross-process half of space_lock on SQLite. The OS drops it if the process dies.
+        ponytail: nothing on Windows (no fcntl), where one process per file is the limit; msvcrt.locking
+        if that is ever needed."""
+        path = _sqlite_path(self.url or "")
+        if fcntl is None or path in ("", ":memory:"):
+            yield
+            return
+        folder = os.path.realpath(path) + ".locks"
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        name = _OWN_LOCK_FILE.get(key) or f"{_advisory_key(key) % _LOCK_FILES:02x}"
+        fd = os.open(os.path.join(folder, name), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(fd)                         # closing releases it

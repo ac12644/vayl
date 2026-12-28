@@ -3,6 +3,7 @@ __pycache__/
 build/
 dist/
 *.db
+*.db.locks/
 .venv/
 .venv-ft/          # free-threaded (3.14t) dev venv — see CONTRIBUTING
 .pytest_cache/
