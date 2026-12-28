@@ -25,7 +25,7 @@ sent in time order with the subject named as the record's owner, and declares ni
 2,904 facts were excluded before sampling because one value's name contains another's, or the subject's, so they cannot be
 told apart by name. Names are compared without case, accents or punctuation.
 
-**Change of models, 29 December 2026, before any planned result was read.** Colab's free Gemini allowance ran out after
+**Change of models, 28 December 2026, before any planned result was read.** Colab's free Gemini allowance ran out after
 several hundred calls, so both Gemini models are reported as not completed. Qwen3.5-9B needs hours of rented or free GPU
 time and is reported as a pilot only. In their place: Claude Haiku 5.5, then Claude Sonnet 5.6, on A (3 runs) and B (one
 pass), through the Claude Code command line. They share a vendor, which the paper states as a limit. Claude Code adds
@@ -38,10 +38,15 @@ keep a fact with several current values only if all of them were last stated bef
 together. That drops 292 facts, leaving 228 with several current values and 2,316 with one. We drew 100 of each again,
 with seed 1. B now has 1,394 messages; this replaces the seed 0 sample and the 1,306 above. The trial is not a result.
 
+**Qwen3.5-9B is back in the plan, 29 December 2026, before any planned result was read.** A free Kaggle GPU became
+available. It runs A (3 runs) and B (one pass) through Ollama with thinking off, giving three models from two vendors, one
+of them open. The original rule applies again: if the claim fails for two of three models, we drop it. The script now
+stops after three memories in a row with no usable reply, not one, because some B memories have only one or two messages.
+
 ## What we expect, and what would prove us wrong
 
 1. A: names only loses more list items than no schema. **If the 95% interval of the difference includes 0 for a model,
-   the claim fails for that model. If it fails for two of three, we drop the claim.** (Two models now: see above.)
+   the claim fails for that model. If it fails for two of three, we drop the claim.**
 2. A: the full schema loses fewer list items than names only.
 3. B: on facts with several current values, names only loses more of them than no schema.
 4. B: declaring everything a list leaves more ended values active than names only.

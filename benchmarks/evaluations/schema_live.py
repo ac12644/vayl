@@ -425,18 +425,23 @@ def run_all(out, users, runs, conds, workers, data="ours", first=0):
     try:
         with open(out, "a") as f:
             f.write(json.dumps(environment()) + "\n"); f.flush()
+            held = []       # memories where every call failed: one is bad luck, three in a row is a bad setup
             for run in range(first, first + runs):
                 for cond in conds:                        # the schema is module-wide: one at a time
                     L.SLOT_SCHEMA = schema_for(cond, run, data)
                     todo = [u for u in range(users) if (u, run, cond) not in done]
                     with ThreadPoolExecutor(workers) as ex:
                         for row in ex.map(lambda u: one_user(u, run, cond, data), todo):  # noqa: B023 (consumed in the loop)
-                            if row["errors"] == len(row["steps"]):   # bad key, no credit, wrong model: not a result
-                                ex.shutdown(wait=False, cancel_futures=True)
-                                raise SystemExit(f"stopped: every call failed for one user ({row['steps'][0]['error']}). "
-                                                 f"Fix it and rerun; finished users are kept in {out}")
-                            f.write(json.dumps(row) + "\n"); f.flush()
+                            held.append(row)
+                            if row["errors"] == len(row["steps"]):
+                                if len(held) == 3:           # bad key, no credit, wrong model: not a result
+                                    ex.shutdown(wait=False, cancel_futures=True)
+                                    raise SystemExit(f"stopped: every call failed for three users in a row "
+                                                     f"({row['steps'][0]['error']}). Fix it and rerun; finished users are kept in {out}")
+                                continue
+                            f.writelines(json.dumps(r) + "\n" for r in held); f.flush(); held = []
                     print(f"run {run} {cond}: {len(todo)} users", file=sys.stderr)
+            f.writelines(json.dumps(r) + "\n" for r in held)
     finally:
         L.llm_extract_classify, llm_client._http_json = extract, http
         L.SLOT_SCHEMA = from_dict({"slots": []})
