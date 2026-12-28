@@ -1118,6 +1118,7 @@ class LLMMemory:
         self._hydrate: Callable[[], object] | None = None
         self._hydrate_history: Callable[[], list[Statement]] | None = None
         self._loaded: dict = {}
+        self._touched: list[Statement] = []   # retired rows whose metadata changed; save() writes them
 
     def active(self):
         return [s for s in self.statements if s.status == Status.ACTIVE]
@@ -1180,7 +1181,8 @@ class LLMMemory:
         if _DEDUP_PREFILTER and text and text.strip():
             key = _norm_utterance(text)
             group = [s for s in self.statements if _norm_utterance(s.raw) == key]
-            if group and all(s.status is Status.ACTIVE for s in group):
+            if (group and all(s.status is Status.ACTIVE for s in group)
+                    and not any(_norm_utterance(s.raw) == key for s in self._retired())):
                 return [(Action.DEDUP, s.subject, s.value) for s in group]
         # A message may carry several facts; extract all, reconcile each in order.
         # `source` is stamped on every fact created — belief provenance. Show the extractor only the
@@ -1356,7 +1358,7 @@ class LLMMemory:
         small spaces (one per patient) should pool it across spaces in the store."""
         ext = extractor or extractor_id()
         n = errors = 0
-        for s in self.statements:
+        for s in self.statements + self._retired():
             md = s.metadata or {}
             if md.get("extractor") != ext or SLOT_SCHEMA.canonical(s.subject) != slot:
                 continue
@@ -1373,16 +1375,21 @@ class LLMMemory:
         CORRECTS it (an error of the auto-apply) or is a legitimate later change, and record that on it."""
         new = {s.id for s in later}
         for w in later:
-            for a in self._auto_targets(w, new):
+            # the corrected write may already be retired on disk; only an "earned" slot reads this evidence
+            spec = SLOT_SCHEMA.resolve(w.subject)
+            old = self._retired() if spec is not None and _gate_mode(spec) == "earned" else []
+            for a in self._auto_targets(w, new, old):
+                if any(a is x for x in old) and a not in self._touched:
+                    self._touched.append(a)            # not in statements, so tell save() about it
                 signal = self._correction(a, w, text, edit)
                 a.metadata = {**a.metadata, **({"corrected": signal, "corrected_by": w.id} if signal
                                                else {"changed_by": w.id})}
 
-    def _auto_targets(self, w, exclude):
+    def _auto_targets(self, w, exclude, old=()):
         """Earlier auto-applied writes that `w` changes: one it replaces or removes, or an auto-removal
         whose item `w` adds back."""
         out = []
-        for a in self.statements:
+        for a in [*self.statements, *old]:
             md = a.metadata or {}
             if a.id in exclude or not md.get("auto_applied") or "corrected" in md or "changed_by" in md:
                 continue
@@ -1401,7 +1408,7 @@ class LLMMemory:
             return "language"
         if a.created_at is not None and time.time() - a.created_at > _CORRECTION_WINDOW:
             return None                                # long after: the world changed, not the write
-        prior = next((x for x in self.statements if x.id == a.supersedes), None) if a.supersedes else None
+        prior = self._find(a.supersedes) if a.supersedes else None
         if a.status is Status.HISTORICAL:              # a was a removal; w adds the item back
             return "reversal"
         if prior is None:                              # a added an item; w removes it again
@@ -1411,7 +1418,7 @@ class LLMMemory:
     def _item(self, s):
         """The list item a statement is about: a removal's tombstone is about what it removed."""
         if s.status is Status.HISTORICAL and s.supersedes and str(s.value).startswith("(retracted"):
-            t = next((x for x in self.statements if x.id == s.supersedes), None)
+            t = self._find(s.supersedes)
             return t.value if t else s.value
         return s.value
 
@@ -1617,7 +1624,7 @@ class LLMMemory:
             # HISTORICAL row — additive growth in the one place nothing ever prunes, since history
             # is never superseded. Observed: one subject accumulating five identical archived rows.
             if any(x.subject == subj and x.scope == scope and canon(x.value) == canon(val)
-                   and x.status is Status.HISTORICAL for x in self.statements):
+                   and x.status is Status.HISTORICAL for x in self.statements + self._retired()):
                 return Action.DEDUP, subj, val
             st = self._mk(f"{subj}@{scope}", subj, val, scope,
                            status=Status.HISTORICAL, confidence=conf, raw=text, source=source)
@@ -2112,6 +2119,17 @@ class LLMMemory:
                            "resolved": "rejected", "rejected_by": source or "unknown"}
         st = next(s for s in members if s.id == mid)
         return Action.SKIP, st.subject, st.value
+
+    def _retired(self):
+        """Retired rows that are only on disk. `load()` leaves them there, so any check about the past
+        must look here as well as in `statements`: reading `statements` alone works in a long-lived
+        memory and silently finds nothing in the server, which reloads on every call."""
+        here = {s.id for s in self.statements}
+        return [s for s in self._history() if s.id not in here]
+
+    def _find(self, mid):
+        """A statement by id, current or retired."""
+        return self.get(mid) or next((s for s in self._retired() if s.id == mid), None)
 
     def _history(self):
         """Retired statements for this space, fetched once and cached.

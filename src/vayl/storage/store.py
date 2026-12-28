@@ -308,6 +308,12 @@ class Store:
                     f"UPDATE statements SET {sets} "
                     "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
                     (*params, self.tenant, user_id, agent_id, run_id, s.id))
+            for s in getattr(m, "_touched", ()):   # retired rows: only their metadata can change
+                self.db.execute(
+                    "UPDATE statements SET metadata=? "
+                    "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
+                    (self._enc(json.dumps(s.metadata)), self.tenant, user_id, agent_id, run_id, s.id))
+        m._touched = []
         # refresh the snapshot so a second save() in the same session diffs correctly (no dup inserts)
         m._loaded = {s.id: (s.status.value, s.value) for s in m.statements}
 
