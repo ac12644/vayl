@@ -1,0 +1,5 @@
+# Pages that were merged into others in 0.12.0: their old addresses still work.
+redirects:
+  mcp-endpoint: server-endpoints.md
+  health-probes: server-endpoints.md
+  metrics: server-endpoints.md

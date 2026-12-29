@@ -29,7 +29,7 @@ vayl-mcp --version
 ```
 
 ```
-vayl-mcp 0.11.0
+vayl-mcp 0.12.0
 ```
 
 Optional extras:

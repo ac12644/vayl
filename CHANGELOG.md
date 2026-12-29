@@ -5,6 +5,17 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.12.0] â€” 2026-12-29
+
+When two plain statements disagree, the newer one now wins, so the memory no longer keeps serving an old
+value while it waits for a review nobody does. Erasing a fact also removes the sentence it came from, and
+several processes can share one SQLite file. Some defaults changed: see Changed.
+
+Measured with Claude Haiku 5.5 on 200 facts from a public benchmark (StaleBench) that were not used to choose
+the rule: where a fact has one current value and nothing is declared, it is missed in 3% of cases, down from
+47%. Still weak: a subject with several current values, such as two employers, when no slot says it is a list.
+Declare such slots with `"multi": true`.
+
 ### Changed
 - **The newer plain statement wins.** "X is the coach", then "Y is the coach", used to be flagged and X stayed
   current until someone reviewed it. Now Y replaces X, and X stays in history. Hedged, second-hand,
@@ -562,6 +573,7 @@ old, removals retract, ambiguous input is flagged, and history stays queryable â
 (`vayl-mcp`) or an authenticated team server (`vayl-server`). SQLite by default, optional Postgres;
 encryption at rest, an Ed25519-signed tamper-evident audit chain, RBAC, and GDPR tools.
 
+[0.12.0]: https://github.com/ac12644/vayl/releases/tag/v0.12.0
 [0.11.0]: https://github.com/ac12644/vayl/releases/tag/v0.11.0
 [0.10.0]: https://github.com/ac12644/vayl/releases/tag/v0.10.0
 [0.9.1]: https://github.com/ac12644/vayl/releases/tag/v0.9.1
