@@ -35,7 +35,7 @@ from vayl.config import env_bool
 from vayl.licensing import license as license_mod
 from vayl.licensing import receipts as receipts_mod
 from vayl.licensing.receipts import Receipts
-from vayl.memory import llm_memory
+from vayl.memory import llm_client, llm_memory
 from vayl.memory.decisions import Decisions
 from vayl.memory.reconcile import Status
 from vayl.security import crypto
@@ -223,6 +223,11 @@ def _space_key(user_id, agent_id="", run_id=""):
     return f"{_store.tenant}\x1f{user_id}\x1f{agent_id}\x1f{run_id}"
 
 
+def _model_problem(e):
+    """What health() may say about a failed model call: the provider's reason, or that there is no model."""
+    return str(e) if isinstance(e, llm_client.NoModel) else llm_client.http_error_reason(e) or type(e).__name__
+
+
 def _guard(tool, fn, cap=None, space=None):
     """Authorize, then run the tool. Authorization is fail-closed: an unauthenticated caller (when auth
     is required) is denied, a caller whose role lacks the tool's capability is denied, and a caller
@@ -269,6 +274,8 @@ def _guard(tool, fn, cap=None, space=None):
         where = f" at {os.path.basename(tb[-1].filename)}:{tb[-1].lineno} in {tb[-1].name}" if tb else ""
         log.error("[vayl %s] %s: %s%s", ref, tool, type(e).__name__, where)
         log.debug("[vayl %s] %s: full detail", ref, tool, exc_info=True)
+        if isinstance(e, llm_client.NoModel):
+            return f"Vayl couldn't complete that (ref {ref}): {e}"
         if isinstance(e, urllib.error.HTTPError):   # the status code carries no data; the text might
             return (f"Vayl couldn't complete that (ref {ref}): the model provider rejected the request "
                     f"(HTTP {e.code}). Run the `health` tool to see the provider's reason.")
@@ -1108,7 +1115,6 @@ def health() -> str:
     LLM, and graph (if enabled). Run this to diagnose setup before relying on memory; it makes
     one small LLM/embed call, so it costs a few tokens."""
     def go():
-        from vayl.memory import llm_client
         from vayl.memory.llm_client import _embed
         from vayl.memory.llm_memory import llm_extract_classify
         report = [f"config: LLM_PROVIDER={os.environ.get('LLM_PROVIDER', '(unset)')}, "
@@ -1126,11 +1132,11 @@ def health() -> str:
             try:
                 _embed(["ping"]); report.append("embedder: ok")
             except Exception as e:   # fixed probe text, so the provider's reason carries no user data
-                report.append(f"embedder: FAIL ({llm_client.http_error_reason(e) or type(e).__name__})")
+                report.append(f"embedder: FAIL ({_model_problem(e)})")
             try:
                 llm_extract_classify("health check", []); report.append("llm: ok")
             except Exception as e:
-                report.append(f"llm: FAIL ({llm_client.http_error_reason(e) or type(e).__name__})")
+                report.append(f"llm: FAIL ({_model_problem(e)})")
         if _store.graph:
             try:
                 _store.graph.all_edges(limit=1); report.append("graph: ok")

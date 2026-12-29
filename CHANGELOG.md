@@ -66,6 +66,8 @@ Declare such slots with `"multi": true`.
   the other items' edges.
 - `export_memory` includes each fact's source, original sentence, time and graph triple.
 - An empty `VAYL_ESCALATE_MODEL` means unset, not off.
+- **With no API key and no local model, Vayl says so at once.** Storing a fact used to retry for minutes and then
+  fail with a reference number.
 - The Docker image includes the Postgres and Neo4j drivers, `.env` stays out of the build context, and
   the compose files pass the Anthropic, Groq, schema, proxy, graph and logging settings.
 

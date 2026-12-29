@@ -69,6 +69,7 @@ _29 December 2026_
 * **Several processes can share one SQLite file** (macOS and Linux). They used to give different facts the same id.
 * A source that may not replace a fact can no longer remove it.
 * Proposals that can no longer apply are closed instead of blocking `check_before_act`.
+* With no API key and no local model, Vayl says so at once instead of retrying for minutes.
 * The Docker image includes the Postgres and Neo4j drivers.
 
 ### Upgrading

@@ -59,6 +59,23 @@ def _permanent(status, body):
     return status == 429 and any(k in body for k in ("insufficient_quota", "credit_balance_exhausted"))
 
 
+class NoModel(urllib.error.URLError):
+    """No model to call. The text is ours and holds no user data, so it may be shown to the caller."""
+
+    def __str__(self):
+        return str(self.reason)
+
+
+def _nobody_home(req, exc):
+    """Nothing listens at a LOCAL model address: waiting won't start it, and with no key set this is a new
+    user's first call. Say what is missing instead of retrying for minutes."""
+    host = urllib.parse.urlsplit(req.full_url).hostname or ""
+    if host in ("localhost", "127.0.0.1", "::1") and "refused" in str(exc).lower():
+        raise NoModel(
+            f"no model is running at {req.full_url.split('/v1')[0]}. Set OPENAI_API_KEY (or ANTHROPIC_API_KEY or "
+            "GROQ_API_KEY), or start a local model such as Ollama. `vayl-demo` runs without either.") from exc
+
+
 def _http_json(req, timeout, retries=None):
     retries = _RETRIES.get() if retries is None else retries
     for i in range(retries):
@@ -88,11 +105,13 @@ def _http_json(req, timeout, retries=None):
             if e.code in (429, 500, 502, 503) and i < retries - 1:
                 time.sleep(_retry_after(e.headers, i)); continue
             raise e
-        except (urllib.error.URLError, TimeoutError):  # reset / transient / slow-local-model timeout
+        except (urllib.error.URLError, TimeoutError) as exc:  # reset / transient / slow-local-model timeout
+            _nobody_home(req, exc)
             if i < retries - 1:
                 time.sleep(min(2 ** i, 20) + random.random()); continue
             raise
         except Exception as exc:               # urllib3 transport errors (pool-specific)
+            _nobody_home(req, exc)
             if _POOL is not None and _urllib3 is not None \
                     and isinstance(exc, _urllib3.exceptions.HTTPError) and i < retries - 1:
                 time.sleep(min(2 ** i, 20) + random.random()); continue

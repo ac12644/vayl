@@ -137,3 +137,37 @@ def test_an_exhausted_quota_fails_at_once_instead_of_retrying(monkeypatch):
     except urllib.error.HTTPError as e:
         assert e.code == 429 and "no credits remaining" in llm_client.http_error_reason(e)
     assert calls == [1]
+
+
+@pytest.mark.parametrize("pooled", [False, True])
+def test_no_key_and_no_local_model_is_said_at_once(monkeypatch, pooled):
+    """A new user's first call: nothing listens on the local model port. It used to retry for minutes."""
+    import os
+    import socket
+    import tempfile
+    import time
+    if pooled and L._POOL is None:
+        pytest.skip("urllib3 is not installed")
+    os.environ.setdefault("VAYL_DB", os.path.join(tempfile.mkdtemp(), "vayl.db"))
+    from vayl.api import mcp_server
+    with socket.socket() as s:                               # a port that was just free
+        s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+    for k in ("ANTHROPIC_API_KEY", "GROQ_API_KEY", "OPENAI_API_KEY", "LLM_PROVIDER"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OPENAI_BASE_URL", f"http://127.0.0.1:{port}/v1")
+    monkeypatch.setattr(L, "_POOL", L._POOL if pooled else None)
+    t0 = time.monotonic()
+    said = mcp_server.remember("We use Postgres.", user_id="nobody-home")
+    assert "Set OPENAI_API_KEY" in said and "vayl-demo" in said and "Postgres" not in said
+    assert "no model is running" in mcp_server.health()
+    assert time.monotonic() - t0 < 5
+
+
+def test_a_refusal_elsewhere_is_still_retried():
+    boom = urllib.error.URLError("connection refused")
+    with mock.patch.object(L, "_POOL", None), \
+         mock.patch.object(L.urllib.request, "urlopen", side_effect=boom) as urlopen, \
+         mock.patch.object(L.time, "sleep"):
+        with pytest.raises(urllib.error.URLError):
+            L._http_json(_req(), timeout=5, retries=3)
+    assert urlopen.call_count == 3
