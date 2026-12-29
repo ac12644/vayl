@@ -584,7 +584,8 @@ def sheet(folder, rows, n=200):
         else:                                             # only the messages about this attribute
             every = r["gold"][a]["now"] + r["gold"][a]["gone"]
             text = [s["text"] for s in r["steps"] if any(names_value(s["text"], x) for x in every)]
-        table.append([i, "\n".join(text), "\n".join(f"{s} = {x}" for s, x in r["active"]), v, "", ""])
+        table.append([i, "\n".join(text), "\n".join(f"{s} = {x}" for s, x in r["active"]), v,
+                      "-" if a == "fact" else "", ""])    # real facts: the sentences do not say what ended
     for name in ("author1", "author2"):
         with open(os.path.join(folder, f"check_{name}.csv"), "w", newline="", encoding="utf-8") as f:
             csv.writer(f).writerows([head, *table])
@@ -605,16 +606,16 @@ def agree(folder):
     with open(os.path.join(folder, "check_key.json"), encoding="utf-8") as f:
         key = json.load(f)
     for col, name in ((4, "true"), (5, "held")):
-        said = []
+        said, asked = [], [k for k in key if name == "held" or k["attribute"] != "fact"]
         for who in ("author1", "author2"):
             with open(os.path.join(folder, f"check_{who}.csv"), newline="", encoding="utf-8") as f:
-                cells = [r[col].strip().lower()[:1] for r in list(csv.reader(f))[1:]]
+                cells = [r[col].strip().lower()[:1] for r, k in zip(list(csv.reader(f))[1:], key, strict=True) if k in asked]
             if set(cells) - {"y", "n"}:
                 raise SystemExit(f"check_{who}.csv: column {col + 1} still has answers other than y or n")
             said.append([c == "y" for c in cells])
-        script = [k[name] for k in key]
+        script = [k[name] for k in asked]
         print(f"{name}: kappa between the two people {kappa(*said):.3f}; the script agrees with them on "
-              f"{sum(a == s for a, s in zip(said[0], script, strict=True))} and {sum(a == s for a, s in zip(said[1], script, strict=True))} of {len(key)}")
+              f"{sum(a == s for a, s in zip(said[0], script, strict=True))} and {sum(a == s for a, s in zip(said[1], script, strict=True))} of {len(asked)}")
 
 
 def environment():
