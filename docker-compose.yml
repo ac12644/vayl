@@ -37,6 +37,7 @@ services:
       VAYL_SLOT_SCHEMA: "${VAYL_SLOT_SCHEMA:-}"
       VAYL_CRITICAL_CATEGORIES: "${VAYL_CRITICAL_CATEGORIES:-}"
       VAYL_CONFIRM_MODE: "${VAYL_CONFIRM_MODE:-}"
+      VAYL_CONTRADICTION: "${VAYL_CONTRADICTION:-}"
       # Behind a proxy: the public host name(s), and how many trusted proxies sit in front
       VAYL_ALLOWED_HOSTS: "${VAYL_ALLOWED_HOSTS:-}"
       VAYL_TRUSTED_PROXY_HOPS: "${VAYL_TRUSTED_PROXY_HOPS:-}"

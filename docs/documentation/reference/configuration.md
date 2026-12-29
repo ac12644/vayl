@@ -142,6 +142,7 @@ With no model variables set, Vayl uses a local Ollama and nothing leaves the mac
 | `VAYL_CORRECTION_WINDOW_DAYS` | `7` | How soon after an automatic change a reversal counts as an error of that change. |
 | `VAYL_EXTRACTOR_ID` | provider and model | Names the extractor for `"earned"` evidence. A new name starts from zero. |
 | `VAYL_PROMPT` | unset | `slim` uses a shorter extraction prompt. Experimental: in testing it made fewer severe mistakes but asked the reviewer more needless questions. |
+| `VAYL_CONTRADICTION` | `newest` | What happens when a plain statement contradicts a current fact and nothing says it changed. `newest`: the newer statement wins and the old value goes to history. `hold`: it is flagged and the old value stands. Gated and `critical` slots always hold. |
 | `VAYL_CONFIRM_MODE` | unset | `review` or `auto`, for every confirm-gated slot, overriding each slot's own `confirm`. `review` queues every change for approval; `auto` applies clear changes, and uncertain ones only if the second model agrees. Unset uses the schema (no preset uses `review`). Any other value fails at startup. |
 
 The prefilter only skips when re-extraction is provably a no-op. If any fact from that utterance is no longer active, it falls through to the extractor, so a restatement that should supersede is never missed. See [Safety gates and human approval](../guides/safety-gates-and-human-approval.md) for slot schemas, critical categories and trusted sources in context.

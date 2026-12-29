@@ -6,6 +6,13 @@ All notable changes to Vayl are documented here. This project adheres to
 ## [Unreleased]
 
 ### Changed
+- **The newer plain statement wins.** "X is the coach", then "Y is the coach", used to be flagged and X stayed
+  current until someone reviewed it. Now Y replaces X, and X stays in history. Hedged, second-hand,
+  low-confidence and pasted statements still wait, and so do gated and `critical` slots. Set
+  `VAYL_CONTRADICTION=hold` for the old behaviour.
+- **A slot name with the owner's name in front is the slot**: `mohamed_salah_sports_team` is `sports_team` when
+  the owner is Mohamed Salah. Another person's name still makes a separate fact, and gated slots are unchanged.
+- **Vayl warns when a slot schema doesn't say whether a slot is a list**, since such a slot keeps one value.
 - **No preset waits for a person.** `code_status`, `kyc_status` and `risk_tolerance` are now `"auto"`, and
   `"removal"` slots (allergies) handle removals and changes like `"auto"`. A clear change applies; an
   uncertain one applies only if the second model agrees. **Without `ANTHROPIC_API_KEY` there is no

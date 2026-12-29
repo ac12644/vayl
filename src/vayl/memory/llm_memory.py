@@ -876,6 +876,19 @@ if _CONFIRM_MODE not in ("", "auto", "review"):
     raise ValueError(f"VAYL_CONFIRM_MODE must be 'auto' or 'review', not {_CONFIRM_MODE!r}")
 
 
+# Two plain statements disagree and neither says anything changed ("X is the coach", later "Y is the coach").
+# Holding the new one for review leaves the old one being served where nobody reviews, so by default the
+# newer statement replaces it and the old value goes to history. "hold" keeps the review.
+_CONTRADICTION = os.environ.get("VAYL_CONTRADICTION", "").strip().lower() or "newest"
+if _CONTRADICTION not in ("newest", "hold"):
+    raise ValueError(f"VAYL_CONTRADICTION must be 'newest' or 'hold', not {_CONTRADICTION!r}")
+# Second-hand or unsure wording never wins that way: "someone said Aurora", "apparently she moved".
+_HEARSAY = re.compile(r"\b(?:(?:someone|somebody|they|he|she|people|rumou?rs?) (?:said|says?|told|mentioned|claims?|thinks?)"
+                      r"|(?:i|we) (?:think|believe|guess|heard|assume)|apparently|supposedly|reportedly|allegedly|rumou?red"
+                      r"|perhaps|possibly|seems?|unclear|unconfirmed)\b", re.I)
+_OWNER_NAMES = True   # "mohamed_salah_sports_team" is the slot sports_team when the owner is Mohamed Salah
+
+
 def _gate_mode(spec):
     """'auto', 'review' or 'earned' for a gated slot; VAYL_CONFIRM_MODE overrides the slot's own mode.
     "removal" is "auto" for changes and removals; its new items skip the gate altogether."""
@@ -1250,7 +1263,7 @@ class LLMMemory:
         self._old_sents = {_norm_utterance(x) for st in self.statements for x in _SENT_SPLIT.split(st.raw or "")
                            if x.strip()}
         before = {s.id for s in self.statements}
-        self._text, self._source = text, source
+        self._text, self._source, self._owner = text, source, owner
         was = _pairs(self.active())
         # owner (and with it the source) goes to the extractor only when the caller names the owner
         about = {k: v for k, v in (("owner", owner), ("source", source)) if v} if owner else {}
@@ -1643,6 +1656,8 @@ class LLMMemory:
         # statement about the same thing reconciles against this one instead of opening a second
         # slot beside it. Undeclared subjects pass through untouched.
         spec = SLOT_SCHEMA.resolve(subj) if SLOT_SCHEMA else None
+        if spec is None and SLOT_SCHEMA and _OWNER_NAMES:
+            spec = SLOT_SCHEMA.resolve_owned(subj, getattr(self, "_owner", ""))
         qualified = False
         if spec is None and SLOT_SCHEMA:
             spec = SLOT_SCHEMA.resolve_qualified(subj)
@@ -1668,6 +1683,21 @@ class LLMMemory:
                 spec, subj = tspec, tspec.name
                 is_multi = tspec.multi
                 uncertain, why_unsure = True, "named another slot"
+        # ── A PLAIN CONTRADICTION ──
+        # The model flagged a disagreement nothing explains. A firm, unhedged, present-tense statement wins as
+        # the newer one: as an ADD it meets the same-slot rule below (or joins a list). Gated and critical
+        # slots, untrusted sources and flags about anything else still wait.
+        def may_wait(sp):
+            return sp is not None and (sp.confirm or sp.confirm_mode or sp.category.lower() in ("critical", *_CRITICAL_CATEGORIES))
+        if (act is Action.FLAG and exact and _CONTRADICTION == "newest" and not is_event
+                and time_ref in ("current", "present") and conf >= AUTO_THRESHOLD and not _hedged(ctx) and not _HEARSAY.search(ctx)
+                and str(source or "").lower() not in _PROPOSE_ONLY
+                and not may_wait(spec)):
+            if any(s.subject == subj and s.scope == scope and not _is_event(s) for s in self.active()):
+                act, target = Action.ADD, None
+            elif (target is not None and not is_multi and not _is_event(target)
+                    and not may_wait(SLOT_SCHEMA.resolve(target.subject) if SLOT_SCHEMA else None)):
+                act = Action.SUPERSEDE            # the same fact under another name, as the model pointed out
         # ── STOP ON A GATED LIST ──
         # "Warfarin stopped today" / "D/C warfarin" / a whole "Stop the warfarin." often comes back as
         # an ADD or an ARCHIVE (the model filing it as history) whose VALUE names an active list item

@@ -69,6 +69,12 @@ from vayl.memory.reconcile import Status, canon  # noqa: E402
 from vayl.memory.schema import from_dict  # noqa: E402
 
 CONDITIONS = ("free", "names", "partial", "full")
+SAMPLE = "schema_live_stalebench.json"
+
+
+def behave(engine=None):
+    """Set the engine's two later behaviours. A row without them was made before they existed (the paper's runs)."""
+    L._CONTRADICTION, L._OWNER_NAMES = (engine or {}).get("contradiction", "hold"), (engine or {}).get("owner_names", False)
 
 # attribute -> (description, aliases an operator might think of, values, opening lines, change lines).
 # The change lines avoid naming the attribute the same way twice, which is what makes names drift.
@@ -147,7 +153,7 @@ _FACTS: list[dict] = []
 
 def facts():
     if not _FACTS:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema_live_stalebench.json"), encoding="utf-8") as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), SAMPLE), encoding="utf-8") as f:
             _FACTS.extend(json.load(f)["facts"])
     return _FACTS
 
@@ -285,7 +291,8 @@ def one_user(user, run, cond, data="ours"):
         except Exception as e:                            # logged and scored as is, never silently dropped
             err = f"{type(e).__name__}: {e}"[:200]
         steps.append({"text": text, "ops": _log.ops, "applied": [[a.value, s, v] for a, s, v in results], "error": err})
-    return {"user": user, "run": run, "cond": cond, **extra, "declared": declared(cond, run) if not extra else [], "gold": gold, "score": score(m, gold),
+    engine = {"contradiction": L._CONTRADICTION, "owner_names": L._OWNER_NAMES}
+    return {"user": user, "run": run, "cond": cond, "engine": engine, "owner": about.get("owner", ""), **extra, "declared": declared(cond, run) if not extra else [], "gold": gold, "score": score(m, gold),
             "errors": sum(bool(s["error"]) for s in steps), "tokens": _log.tokens, "model": _log.model,
             "active": [[s.subject, s.value] for s in m.active()], "steps": steps}
 
@@ -302,6 +309,7 @@ def replay(row):
     scorer can be checked, or changed, from the raw log alone."""
     saved, L.llm_extract_classify = L.llm_extract_classify, None
     schema, L.SLOT_SCHEMA = L.SLOT_SCHEMA, schema_for(row["cond"], row["run"], row.get("data", "ours"))
+    behave(row.get("engine"))
     try:
         m, rule = L.LLMMemory(), {"ok": 0, "bad": 0}
 
@@ -312,7 +320,7 @@ def replay(row):
             before = held()
             if not step["error"]:
                 L.llm_extract_classify = lambda *a, ops=step["ops"], **k: json.loads(json.dumps(ops))
-                m.add(step["text"])
+                m.add(step["text"], owner=row.get("owner", ""))
             if unasked(step):
                 for a, v in before - held():
                     if a in SINGLE:
@@ -480,6 +488,7 @@ def under(row, rule, vectors=None, at_least=1.0):
     a target id is looked up in the real memory and carried over to the same fact in the other one."""
     saved, schema = L.llm_extract_classify, L.SLOT_SCHEMA
     L.SLOT_SCHEMA = schema_for(row["cond"], row["run"], row.get("data", "ours"))
+    behave(row.get("engine"))
     try:
         real, other, keys = L.LLMMemory(), Keep() if rule == "keep" else engine(rule)(), []
         for step in row["steps"]:
@@ -496,7 +505,7 @@ def under(row, rule, vectors=None, at_least=1.0):
                     o["target_id"] = next((s.id for s in sorted(same, key=lambda s: s.subject != old.subject)), None)
             for m, given in ((real, step["ops"]), (other, ops)):
                 L.llm_extract_classify = lambda *a, given=given, **k: json.loads(json.dumps(given))
-                m.add(step["text"])
+                m.add(step["text"], **({} if rule == "keep" and m is other else {"owner": row.get("owner", "")}))
     finally:
         L.llm_extract_classify, L.SLOT_SCHEMA = saved, schema
     held = sum((s.metadata or {}).get("why") == L._POLICY for s in other.statements) if rule == "hold" else 0
@@ -666,6 +675,10 @@ def main():
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--conditions", default="")
     p.add_argument("--stalebench", action="store_true", help="the StaleBench facts instead of our conversations")
+    p.add_argument("--sample", default=SAMPLE, help="the StaleBench facts file, beside this script")
+    p.add_argument("--contradiction", choices=("newest", "hold"), default="newest", help="VAYL_CONTRADICTION for this run")
+    p.add_argument("--old-names", action="store_true", help="do not map an owner's name in front of a declared slot")
+    p.add_argument("--first", type=int, default=1, help="first run number (seed) of our conversations")
     p.add_argument("--out", default="")
     p.add_argument("--report", default="")
     p.add_argument("--baselines", nargs="+", metavar="FILE")
@@ -675,6 +688,8 @@ def main():
     p.add_argument("--agree", metavar="DIR", default="")
     p.add_argument("--claude-code", metavar="MODEL", default="", help="answer with the claude command line")
     a = p.parse_args()
+    globals()["SAMPLE"] = a.sample
+    behave({"contradiction": a.contradiction, "owner_names": not a.old_names})
     if a.agree:
         return agree(a.agree)
     if a.report or a.baselines or a.sheet:
@@ -713,7 +728,7 @@ def main():
         llm_client._http_json = claude_code(a.claude_code)
     out = a.out or os.path.join(ROOT, "benchmarks", "results", f"schema_live-{'pilot' if a.pilot else 'full'}{'-stalebench' if a.stalebench else ''}.jsonl")
     # run 0 is the pilots' conversations; results use new ones
-    report(run_all(out, users, runs, conds, a.workers, data, first=0 if a.pilot or a.stalebench else 1))
+    report(run_all(out, users, runs, conds, a.workers, data, first=0 if a.pilot or a.stalebench else a.first))
     print("raw log:", out)
 
 
