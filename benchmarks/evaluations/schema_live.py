@@ -517,6 +517,14 @@ def why_lost(rows):
                 if n:
                     print(f"  {kind or label:8} {cond:8} of {n} current values: " + ", ".join(f"{f} {c[f] / n:.3f}" for f in
                           ("held for review", "replaced or removed", "never stored")))
+    print("writes that landed in a declared slot (a declaration the model does not use changes nothing)")
+    for cond in (*CONDITIONS, *CONDITIONS_B[2:]):
+        rs = [r for r in rows if r["cond"] == cond]
+        slots = {s.name for r in rs[:1] for s in schema_for(cond, r["run"], r.get("data", "ours")).slots}
+        if cond == "partial" or not slots:                # partial declares other slots in each run
+            continue
+        to = [a[1] in slots for r in rs for s in r["steps"] for a in s["applied"] if a[0] != "SKIP"]
+        print(f"  {cond:8} {sum(to)} of {len(to)} ({sum(to) / len(to):.3f})")
 
 
 def baselines(rows, vectors=None, at_least=1.0, boots=2000):
