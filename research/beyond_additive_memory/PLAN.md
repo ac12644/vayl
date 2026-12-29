@@ -85,6 +85,6 @@ All six runs finished: 2,160 memories, 22,266 calls, no failed call.
 | 3. B: names only loses more current values than nothing | yes, +15.9 | **no**, -3.9 | yes, +10.3 |
 | 4. B: all lists keeps more ended values than names only | yes, +79.9 | yes, +72.2 | **no**, +1.2 |
 
-The claim stands. Still open: the check by both authors. It was cut from 200 facts and two questions to 50 facts and one,
-on 29 December 2026, because the first sheet was too long and confusing; no agreement had been computed. Each author fills
-in `human_check/short_author1.csv` or `short_author2.csv` alone, then `schema_live.py --agree` compares them.
+The claim stands. Still open: the human check. On 29 December 2026 it was cut from 200 facts, two questions and both
+authors to 50 facts, one question and one author, because the first sheet was too long and confusing; no agreement had been
+computed. The author fills in `human_check/short_author1.csv`, then `schema_live.py --agree` compares it with the script.

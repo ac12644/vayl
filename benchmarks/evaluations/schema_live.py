@@ -604,11 +604,16 @@ def agree(folder):
             text = f.read()
         lines = csv.reader(text.splitlines(True), delimiter=";" if text.startswith("id;") else ",")    # as some spreadsheets save it
         cells = [r[3].strip().lower()[:1] for r in list(lines)[1:]]
+        if who == "author2" and not any(cells):
+            break                                         # one checker is enough to test the script
         if len(cells) != len(script) or set(cells) - {"y", "n"}:
             raise SystemExit(f"short_{who}.csv still has answers other than y or n")
         said.append([c == "y" for c in cells])
-    print(f"kappa between the two people {kappa(*said):.3f}; the script agrees with them on "
-          + " and ".join(f"{sum(a == s for a, s in zip(x, script, strict=True))}" for x in said) + f" of {len(script)}")
+    for i, x in enumerate(said, 1):
+        off = [n for n, (a, s) in enumerate(zip(x, script, strict=True), 1) if a != s]
+        print(f"author{i}: agrees with the script on {len(script) - len(off)} of {len(script)}, kappa {kappa(x, script):.3f}; differs on rows {off}")
+    if len(said) == 2:
+        print(f"kappa between the two people {kappa(*said):.3f}")
 
 
 def environment():

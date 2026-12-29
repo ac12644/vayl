@@ -177,5 +177,10 @@ def test_sheet_hides_the_key_and_agreement_is_computed(run, tmp_path, capsys):
             line[3] = "ny"[k["held"]]
         csv.writer(f.open("w", newline="")).writerows(table)
     X.agree(str(tmp_path))
-    assert "kappa between the two people 1.000; the script agrees with them on 20 and 20 of 20" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "author1: agrees with the script on 20 of 20, kappa 1.000" in out and "between the two people 1.000" in out
+    second = tmp_path / "short_author2.csv"
+    second.write_text(second.read_text().replace(",y", ",").replace(",n", ","))        # only one person checked
+    X.agree(str(tmp_path))
+    assert "two people" not in capsys.readouterr().out
     assert X.kappa([True, False, True, False], [True, False, False, True]) == 0.0
