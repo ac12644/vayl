@@ -165,16 +165,17 @@ def test_similar_takes_the_closest_name_above_the_threshold():
     assert X.similar("database", ["db", "office"], v, 0.85) == "database"
 
 
-def test_sheet_hides_the_key_and_agreement_is_computed(run, tmp_path):
+def test_sheet_hides_the_key_and_agreement_is_computed(run, tmp_path, capsys):
     rows = run(_extractor(), ["free"])
     X.sheet(str(tmp_path), rows, n=20)
     for who in ("author1", "author2"):
-        f = tmp_path / f"check_{who}.csv"
+        f = tmp_path / f"short_{who}.csv"
         table = list(csv.reader(f.open(newline="")))
         assert len(table) == 21 and "free" not in table[0]
-        key = json.loads((tmp_path / "check_key.json").read_text())
+        key = json.loads((tmp_path / "short_key.json").read_text())
         for line, k in zip(table[1:], key, strict=True):
-            line[4], line[5] = "ny"[k["true"]], "ny"[k["held"]]
+            line[3] = "ny"[k["held"]]
         csv.writer(f.open("w", newline="")).writerows(table)
     X.agree(str(tmp_path))
+    assert "kappa between the two people 1.000; the script agrees with them on 20 and 20 of 20" in capsys.readouterr().out
     assert X.kappa([True, False, True, False], [True, False, False, True]) == 0.0

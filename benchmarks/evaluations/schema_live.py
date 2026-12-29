@@ -29,7 +29,7 @@ one memory per subject, with nothing declared, names only, and names all declare
   links  only the replacements the extractor linked itself (the same-slot rule is off)
   hold   a low-confidence ADD that collides with a current value waits instead of replacing it
   merge  undeclared names are merged with the most similar earlier name (needs --vectors)
---sheet DIR FILE... draws 200 facts for two people to judge, and --agree compares their filled-in sheets.
+--sheet DIR FILE... draws 50 facts for two people to judge, and --agree compares their filled-in sheets.
 
 --claude-code MODEL answers through the Claude Code command line, on your Claude plan and without an API key.
 Each call is a fresh session with our prompt as the system prompt, no tools and no settings files.
@@ -563,35 +563,28 @@ def baselines(rows, vectors=None, at_least=1.0, boots=2000):
 
 # ── two people check the scorer ──────────────────────────────────────────────
 
-def sheet(folder, rows, n=200):
-    """n (memory, value) pairs, half of them values the messages leave current. The key stays in its own file."""
+def sheet(folder, rows, n=50):
+    """n (memory, value) pairs, about half of them current. One question each: does the memory say this is true
+    now? The script's own answers stay in a separate key."""
     rng, pool = random.Random(0), {True: [], False: []}
     for r in rows:
+        said = plain(" ".join(s["text"] for s in r["steps"]))
         for a, g in r["gold"].items():
-            said = plain(" ".join(s["text"] for s in r["steps"]))
             for v in g["now"] + g["gone"]:
                 if names_value(said, v):                  # not a value nobody mentioned
                     pool[v in g["now"]].append((r, a, v))
-    picks = rng.sample(pool[True], n // 2) + rng.sample(pool[False], n - n // 2)
+    # 200 were drawn at first; the checkers found that too long, so they get the first n of the same shuffled draw
+    most = min(100, *map(len, pool.values()))
+    picks = rng.sample(pool[True], most) + rng.sample(pool[False], most)
     rng.shuffle(picks)
+    picks = picks[:n]
     os.makedirs(folder, exist_ok=True)
-    head = ["id", "messages in order", "facts in memory", "value", "after the messages, is the value still true? (y/n)",
-            "do the facts in memory say it is true now? (y/n)"]
-    table = []
-    for i, (r, a, v) in enumerate(picks, 1):
-        if a == "fact":
-            text = [s["text"] for s in r["steps"]]
-        else:                                             # only the messages about this attribute
-            every = r["gold"][a]["now"] + r["gold"][a]["gone"]
-            text = [s["text"] for s in r["steps"] if any(names_value(s["text"], x) for x in every)]
-        table.append([i, "\n".join(text), "\n".join(f"{s} = {x}" for s, x in r["active"]), v,
-                      "-" if a == "fact" else "", ""])    # real facts: the sentences do not say what ended
-    for name in ("author1", "author2"):
-        with open(os.path.join(folder, f"check_{name}.csv"), "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows([head, *table])
-    with open(os.path.join(folder, "check_key.json"), "w", encoding="utf-8") as f:
+    for who in ("author1", "author2"):
+        with open(os.path.join(folder, f"short_{who}.csv"), "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows([["id", "look for this", "what the memory says", "does the memory say it is true now? (y/n)"],
+                                     *([i, v, "\n".join(f"{s} = {x}" for s, x in r["active"]), ""] for i, (r, _a, v) in enumerate(picks, 1))])
+    with open(os.path.join(folder, "short_key.json"), "w", encoding="utf-8") as f:
         json.dump([{"id": i, "model": r["model"], "user": r["user"], "run": r["run"], "cond": r["cond"], "attribute": a, "value": v,
-                    "true": v in r["gold"][a]["now"],
                     "held": v in r["score"][a]["stale"] or v in r["gold"][a]["now"] and v not in r["score"][a]["absent"]}
                    for i, (r, a, v) in enumerate(picks, 1)], f, indent=0)
 
@@ -603,19 +596,19 @@ def kappa(xs, ys):
 
 
 def agree(folder):
-    with open(os.path.join(folder, "check_key.json"), encoding="utf-8") as f:
-        key = json.load(f)
-    for col, name in ((4, "true"), (5, "held")):
-        said, asked = [], [k for k in key if name == "held" or k["attribute"] != "fact"]
-        for who in ("author1", "author2"):
-            with open(os.path.join(folder, f"check_{who}.csv"), newline="", encoding="utf-8") as f:
-                cells = [r[col].strip().lower()[:1] for r, k in zip(list(csv.reader(f))[1:], key, strict=True) if k in asked]
-            if set(cells) - {"y", "n"}:
-                raise SystemExit(f"check_{who}.csv: column {col + 1} still has answers other than y or n")
-            said.append([c == "y" for c in cells])
-        script = [k[name] for k in asked]
-        print(f"{name}: kappa between the two people {kappa(*said):.3f}; the script agrees with them on "
-              f"{sum(a == s for a, s in zip(said[0], script, strict=True))} and {sum(a == s for a, s in zip(said[1], script, strict=True))} of {len(asked)}")
+    with open(os.path.join(folder, "short_key.json"), encoding="utf-8") as f:
+        script = [k["held"] for k in json.load(f)]
+    said = []
+    for who in ("author1", "author2"):
+        with open(os.path.join(folder, f"short_{who}.csv"), newline="", encoding="utf-8-sig") as f:
+            text = f.read()
+        lines = csv.reader(text.splitlines(True), delimiter=";" if text.startswith("id;") else ",")    # as some spreadsheets save it
+        cells = [r[3].strip().lower()[:1] for r in list(lines)[1:]]
+        if len(cells) != len(script) or set(cells) - {"y", "n"}:
+            raise SystemExit(f"short_{who}.csv still has answers other than y or n")
+        said.append([c == "y" for c in cells])
+    print(f"kappa between the two people {kappa(*said):.3f}; the script agrees with them on "
+          + " and ".join(f"{sum(a == s for a, s in zip(x, script, strict=True))}" for x in said) + f" of {len(script)}")
 
 
 def environment():

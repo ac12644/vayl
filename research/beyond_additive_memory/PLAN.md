@@ -85,5 +85,6 @@ All six runs finished: 2,160 memories, 22,266 calls, no failed call.
 | 3. B: names only loses more current values than nothing | yes, +15.9 | **no**, -3.9 | yes, +10.3 |
 | 4. B: all lists keeps more ended values than names only | yes, +79.9 | yes, +72.2 | **no**, +1.2 |
 
-The claim stands. Still open: the check of 200 facts by both authors (`human_check/`): fill in the last two columns of your
-own sheet with y or n, do not open `check_key.json`, then run `schema_live.py --agree` on the folder.
+The claim stands. Still open: the check by both authors. It was cut from 200 facts and two questions to 50 facts and one,
+on 29 December 2026, because the first sheet was too long and confusing; no agreement had been computed. Each author fills
+in `human_check/short_author1.csv` or `short_author2.csv` alone, then `schema_live.py --agree` compares them.
