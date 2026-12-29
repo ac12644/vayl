@@ -1,0 +1,14 @@
+# Pages that were merged into others in 0.12.0: their old addresses still work.
+redirects:
+  why-vayl/memory-for-ai-agents-that-cant-be-wrong: why-vayl/README.md
+  why-vayl/why-your-agents-memory-returns-stale-facts: why-vayl/README.md
+  why-vayl/auditable-gated-memory-for-high-stakes-ai-agents: why-vayl/README.md
+  integrations/vs-code: integrations/other-clients.md
+  integrations/windsurf: integrations/other-clients.md
+  integrations/zed: integrations/other-clients.md
+  integrations/cline: integrations/other-clients.md
+  integrations/continue: integrations/other-clients.md
+  integrations/codex: integrations/other-clients.md
+  integrations/gemini-cli: integrations/other-clients.md
+  guides/guides: README.md
+  reference/reference: README.md

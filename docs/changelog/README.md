@@ -29,7 +29,8 @@ What changed in each Vayl release, newest first. Upgrade notes are under each re
 
 | Release              | Date        | Highlights                                                                                                             |
 | -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **v0.11.0** (current) | 11 Nov 2026 | Automatic mode for gated changes, constraints in the schema, safer medication changes |
+| **v0.12.0** (current) | 29 Dec 2026 | The newer plain statement wins, erasure covers source sentences, several processes on one SQLite file |
+| v0.11.0 | 11 Nov 2026 | Automatic mode for gated changes, constraints in the schema, safer medication changes |
 | v0.10.0 | 22 Oct 2026 | REST routes and generated API reference; memory backends for Google ADK, LlamaIndex and AutoGen |
 | v0.9.1 | 22 Oct 2026 | gpt-6 support, server instructions for MCP clients, clearer model errors |
 | v0.9.0 | 22 Oct 2026 | Python 3.11 minimum; listed in the official MCP Registry |
@@ -46,6 +47,41 @@ What changed in each Vayl release, newest first. Upgrade notes are under each re
 {% hint style="info" %}
 Vayl is open source (Apache-2.0). The complete history is in [CHANGELOG.md](https://github.com/ac12644/vayl/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/ac12644/vayl/releases).
 {% endhint %}
+
+## v0.12.0 — The newer plain statement wins
+
+_29 December 2026_
+
+### Changed
+
+* **The newer plain statement wins.** "X is the coach", then "Y is the coach", used to be flagged, and X stayed current until someone reviewed it. Now Y replaces X, and X stays in history. Hedged, second-hand, low-confidence and pasted statements still wait, and so do gated and `critical` slots.
+* **No built-in preset waits for a person.** `code_status`, `kyc_status` and `risk_tolerance` are now `"auto"`. A clear change applies; an uncertain one applies only if the second model agrees, and otherwise expires after `VAYL_FLAG_TTL_DAYS` (14).
+* **An owner's name in front of a slot is recognised.** `mohamed_salah_sports_team` is the slot `sports_team` when the record belongs to Mohamed Salah.
+* **Vayl warns about slots that don't say whether they hold a list.** Such a slot keeps one value.
+
+### Security
+
+* **Erasing a fact also erases the sentence it came from** on other facts taken from the same message. Erasures made by earlier versions are not revisited.
+* An agent can no longer make its own proposal current through `update_memory`, or hide one through `metadata`.
+
+### Fixed
+
+* **Several processes can share one SQLite file** (macOS and Linux). They used to give different facts the same id.
+* A source that may not replace a fact can no longer remove it.
+* Proposals that can no longer apply are closed instead of blocking `check_before_act`.
+* With no API key and no local model, Vayl says so at once instead of retrying for minutes.
+* The Docker image includes the Postgres and Neo4j drivers.
+
+### Upgrading
+
+* **To keep flagging plain contradictions,** set `VAYL_CONTRADICTION=hold`.
+* **To keep a person in the loop on gated slots,** set `VAYL_CONFIRM_MODE=review`. Without `ANTHROPIC_API_KEY` there is no second model, so clear changes to gated slots apply unchecked, and Vayl warns at startup.
+* **Add `"multi": true` or `"multi": false` to every slot** in your schema file.
+* **Where a complete erasure matters,** check erasures made with an earlier version: other facts taken from the same message may still hold the sentence. Delete those facts too, or use `delete_all`.
+
+On 200 facts from a public benchmark that were not used to choose the new rule, a single current value was missed in 3% of cases instead of 47% (Claude Haiku 5.5, nothing declared). Subjects with several current values are still handled poorly when no slot says it is a list. Vayl is not certified for clinical use.
+
+[Full notes on GitHub](https://github.com/ac12644/vayl/releases/tag/v0.12.0)
 
 ## v0.11.0 — Automatic mode for gated changes
 

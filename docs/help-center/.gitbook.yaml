@@ -1,0 +1,9 @@
+# Pages that were merged into others in 0.12.0: their old addresses still work.
+redirects:
+  getting-started/getting-started-checklist: README.md
+  getting-started/whats-the-difference-between-forget-and-delete: README.md
+  getting-started/how-do-i-use-a-local-model-instead-of-openai: README.md
+  admin/how-do-roles-and-permissions-work: README.md
+  admin/sso-configuration-guide: README.md
+  admin/managing-api-keys: README.md
+  community/contributing-to-vayl: README.md
