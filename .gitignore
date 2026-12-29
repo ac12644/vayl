@@ -32,3 +32,4 @@ htmlcov/
 # raw benchmark runs: large, kept locally, never committed
 benchmarks/results/episodes*-*.json
 benchmarks/results/high_stakes*-*.json
+benchmarks/results/schema_live-*.jsonl

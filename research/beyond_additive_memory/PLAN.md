@@ -73,3 +73,17 @@ Intervals are 95% bootstraps over users (A) and facts (B). We report all four wh
 - Published with the paper: every reply, the scripts, the versions and this plan.
 - The July 2026 comparisons with Mem0 and Graphiti move to an appendix as a pilot. The paper says that the constructed
   messages are ours, that only small or hosted models were tested, and that Colab does not let us set Gemini's temperature.
+
+## Outcome (29 December 2026)
+
+All six runs finished: 2,160 memories, 22,266 calls, no failed call.
+
+| Prediction | Haiku 5.5 | Sonnet 5.6 | Qwen3.5-9B |
+|---|---|---|---|
+| 1. A: names only loses more list items than nothing | yes, +10.6 points | yes, +37.8 | yes, +50.6 |
+| 2. A: the full schema loses fewer than names only | yes | yes | yes |
+| 3. B: names only loses more current values than nothing | yes, +15.9 | **no**, -3.9 | yes, +10.3 |
+| 4. B: all lists keeps more ended values than names only | yes, +79.9 | yes, +72.2 | **no**, +1.2 |
+
+The claim stands. Still open: the check of 200 facts by both authors (`human_check/`): fill in the last two columns of your
+own sheet with y or n, do not open `check_key.json`, then run `schema_live.py --agree` on the folder.
