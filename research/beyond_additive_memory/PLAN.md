@@ -85,6 +85,11 @@ All six runs finished: 2,160 memories, 22,266 calls, no failed call.
 | 3. B: names only loses more current values than nothing | yes, +15.9 | **no**, -3.9 | yes, +10.3 |
 | 4. B: all lists keeps more ended values than names only | yes, +79.9 | yes, +72.2 | **no**, +1.2 |
 
+**The repair** (branch `feat/newest-wins`, predictions in the message of `b048ac4`), 200 new facts, old engine against new:
+Haiku misses single current values 44 points less often with nothing declared and 65 with names; several current values are
+lost less often too; Qwen's list declaration now works (58 to 18% lost, 3 to 81% ended kept). No clear harm on new
+conversations. **The paper is frozen from here**, except for the human check and the authors' corrections.
+
 The claim stands. Still open: the human check. On 29 December 2026 it was cut from 200 facts, two questions and both
 authors to 50 facts, one question and one author, because the first sheet was too long and confusing; no agreement had been
 computed. The author fills in `human_check/short_author1.csv`, then `schema_live.py --agree` compares it with the script.
