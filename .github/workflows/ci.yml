@@ -46,7 +46,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pip-audit==2.10.1
-          pip-audit --progress-spinner off
+          # CVE-2026-137940 (pillow, ImageMath crash): no fixed version on 2026-12-29. Vayl does not use pillow;
+          # only the dev tools llama-index and autogen pull it in. Remove this once pillow ships a fix.
+          pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940
 
   integration:
     # Postgres and Neo4j backends against real servers. These suites skip when their database is
