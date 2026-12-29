@@ -5,6 +5,59 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Changed
+- **The newer plain statement wins.** "X is the coach", then "Y is the coach", used to be flagged and X stayed
+  current until someone reviewed it. Now Y replaces X, and X stays in history. Hedged, second-hand,
+  low-confidence and pasted statements still wait, and so do gated and `critical` slots. Set
+  `VAYL_CONTRADICTION=hold` for the old behaviour.
+- **A slot name with the owner's name in front is the slot**: `mohamed_salah_sports_team` is `sports_team` when
+  the owner is Mohamed Salah. Another person's name still makes a separate fact, and gated slots are unchanged.
+- **Vayl warns when a slot schema doesn't say whether a slot is a list**, since such a slot keeps one value.
+- **No preset waits for a person.** `code_status`, `kyc_status` and `risk_tolerance` are now `"auto"`, and
+  `"removal"` slots (allergies) handle removals and changes like `"auto"`. A clear change applies; an
+  uncertain one applies only if the second model agrees. **Without `ANTHROPIC_API_KEY` there is no
+  second model**, so clear changes to these slots apply unchecked, and Vayl warns at startup. Set
+  `VAYL_CONFIRM_MODE=review` to keep a person in the loop.
+- **Undecided proposals expire** after `VAYL_FLAG_TTL_DAYS` (14) and stop blocking `check_before_act`.
+  "May" and "wants to" now count as uncertain ("she may want DNR" applied as a change).
+  Proposals on `review` slots, and under a `REVIEW` source policy, still wait.
+- **`review` means a person.** The second model no longer approves changes on `review` slots.
+- **`update_memory` needs `approve` on a gated slot**, since it skips the checks. Agents call `remember`.
+
+### Security
+- **`delete` also erases the sentence a fact came from.** It stayed on other facts taken from the same
+  message, where recall and the database could still surface it, after a signed erasure receipt was issued.
+  Those facts now lose their source sentence and keep their value. Erasures made by earlier versions
+  are not revisited: use `delete_all`, or delete the remaining facts, where that matters.
+- `update_memory` refuses to edit a proposal. It used to make it current beside the value it was meant
+  to replace, which let an agent push its own proposal through.
+- `remember(metadata=…)` can't set the keys Vayl uses itself, which could hide a proposal from the queue,
+  or replace a declared slot's `category`, which could stop a critical fact from always being recalled.
+
+### Fixed
+- **Checks about the past work in the server.** `load()` leaves retired facts on disk, and three checks
+  only looked at the loaded ones. A repeated message is extracted again when one of its facts has since
+  changed; a repeated past fact is stored once; `"confirm": "earned"` counts rejections, reversals and
+  approvals that were later replaced.
+- **Several processes can share one SQLite file.** Two `vayl-mcp` processes on one `VAYL_DB` gave
+  different facts the same id and broke the audit chain. The space lock is now also a file lock, in
+  `<VAYL_DB>.locks/` (macOS and Linux). Ids that already collided are not repaired.
+- **A source policy covers removals.** Under `AUTHORITY` or `REVIEW`, a source that may not replace a fact
+  can no longer remove it, and `forget`, which carries no source, is held too. Held changes now show in
+  `pending_changes` and can be approved.
+- **Proposals that can no longer apply are closed** instead of staying in the queue and blocking
+  `check_before_act`. A proposed removal follows its item through a dose change.
+- An expired flag no longer blocks `safe_recall`.
+- The second-model check covers automatic refinements, and a refined fact is embedded again.
+- Above `VAYL_RECONCILE_CONTEXT` facts, the extractor's context is ranked with embeddings as documented,
+  not by keywords alone. This adds one embedding call per write in a space that large.
+- The graph follows `update_memory`, approvals and `purge_expired`, and removing one item of a list keeps
+  the other items' edges.
+- `export_memory` includes each fact's source, original sentence, time and graph triple.
+- An empty `VAYL_ESCALATE_MODEL` means unset, not off.
+- The Docker image includes the Postgres and Neo4j drivers, `.env` stays out of the build context, and
+  the compose files pass the Anthropic, Groq, schema, proxy, graph and logging settings.
+
 ## [0.11.0] — 2026-11-11
 
 Gated changes can now be decided without a person. A second model reads the message without seeing

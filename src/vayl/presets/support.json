@@ -1,5 +1,5 @@
 {
-  "_note": "Built-in customer-support preset. Enable with VAYL_SLOT_SCHEMA=preset:support. Plan, account status and entitlements are confirm \"auto\": a clear change applies at once and is marked in history, and an uncertain one waits for a person. Issues and preferences apply immediately; a new preference that contradicts one on record (\"call me\" against \"no calls\") is checked first. Issues, preferences, and entitlements are lists.",
+  "_note": "Built-in customer-support preset. Enable with VAYL_SLOT_SCHEMA=preset:support. Plan, account status and entitlements are confirm \"auto\": a clear change applies at once and is marked in history, and an uncertain one applies only if the second model agrees. Issues and preferences apply immediately; a new preference that contradicts one on record (\"call me\" against \"no calls\") is checked first. Issues, preferences, and entitlements are lists.",
   "slots": [
     {
       "name": "plan",

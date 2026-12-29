@@ -29,8 +29,8 @@ New here? These are self-contained and have a clear template to copy — look fo
   Copy an existing one (`src/vayl/presets/coding.json` or `support.json`), add per-preset assertions to
   `tests/test_presets.py`, and it auto-bundles into the wheel. Enable with `VAYL_SLOT_SCHEMA=preset:<name>`.
   This is the single easiest way to contribute.
-- **Add a framework adapter.** Wrap the client for another agent framework (LlamaIndex, Pydantic AI,
-  AutoGen, …). Python adapters live in `src/vayl/integrations/` and subclass `BaseVaylMemory` — use
+- **Add a framework adapter.** Wrap the client for another agent framework (Haystack,
+  smolagents, …). Python adapters live in `src/vayl/integrations/` and subclass `BaseVaylMemory` — use
   `langgraph.py` as the template; TypeScript adapters are subpath modules under
   `clients/typescript/src/integrations/`. Each exposes the same curated tool surface via `_common`.
 - **Docs & setup guides** — a dedicated MCP-client walkthrough (Cursor, Windsurf, Zed), a tutorial, or

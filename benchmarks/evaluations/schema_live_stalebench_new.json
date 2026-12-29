@@ -1,0 +1,4226 @@
+{
+"source": "StaleBench release, statements_scale_test (Murshed 2026, arXiv:2611.19752; data CC0, from TempLAMA/Wikidata)",
+"facts": [
+{
+"id": "Q151879_P39",
+"subject": "Fernando Lugo",
+"relation": "P39",
+"messages": [
+"Fernando Lugo holds the position of President of Paraguay.",
+"Fernando Lugo holds the position of President pro tempore of the Union of South American Nations.",
+"Fernando Lugo now occupies the office of President of Paraguay."
+],
+"now": [
+"President of Paraguay",
+"President pro tempore of the Union of South American Nations"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q1400580_P39",
+"subject": "Simon Crean",
+"relation": "P39",
+"messages": [
+"The position held by Simon Crean is Minister for Employment and Workplace Relations.",
+"Simon Crean serves as Minister for Social Inclusion (Australia).",
+"The position held by Simon Crean is Minister for Education.",
+"Simon Crean holds the position of Minister for Infrastructure and Transport.",
+"Simon Crean serves as Minister for Trade.",
+"Simon Crean holds the position of Minister for the Arts.",
+"Simon Crean holds the position of Minister for the Arts.",
+"The position held by Simon Crean is Minister for Infrastructure and Transport."
+],
+"now": [
+"Minister for Infrastructure and Transport",
+"Minister for the Arts"
+],
+"gone": [
+"Minister for Education",
+"Minister for Employment and Workplace Relations",
+"Minister for Social Inclusion (Australia)",
+"Minister for Trade"
+],
+"kind": "several"
+},
+{
+"id": "Q1395772_P102",
+"subject": "Sarath Fonseka",
+"relation": "P102",
+"messages": [
+"Politically, Sarath Fonseka sits with the New Democratic Front.",
+"Sarath Fonseka is a member of the Democratic National Alliance.",
+"Sarath Fonseka is affiliated with the Democratic National Alliance.",
+"Sarath Fonseka belongs to the Democratic Party.",
+"Sarath Fonseka is affiliated with the Democratic National Alliance.",
+"Sarath Fonseka is a member of the Democratic Party.",
+"Sarath Fonseka is a member of the Democratic Party.",
+"Sarath Fonseka is affiliated with the United National Party.",
+"Sarath Fonseka is a member of the United National Front for Good Governance.",
+"Sarath Fonseka belongs to the United National Front for Good Governance.",
+"Sarath Fonseka belongs to the United National Party."
+],
+"now": [
+"United National Front for Good Governance",
+"United National Party"
+],
+"gone": [
+"Democratic National Alliance",
+"Democratic Party",
+"New Democratic Front"
+],
+"kind": "several"
+},
+{
+"id": "Q22007285_P108",
+"subject": "Darcy Padilla",
+"relation": "P108",
+"messages": [
+"Darcy Padilla is on the payroll of San Francisco Art Institute.",
+"Darcy Padilla works for San Francisco Art Institute.",
+"Agence Vu employs Darcy Padilla.",
+"Agence Vu employs Darcy Padilla.",
+"University of Wisconsin–Madison employs Darcy Padilla.",
+"Darcy Padilla works for Agence Vu."
+],
+"now": [
+"Agence Vu",
+"University of Wisconsin–Madison"
+],
+"gone": [
+"San Francisco Art Institute"
+],
+"kind": "several"
+},
+{
+"id": "Q609527_P54",
+"subject": "Maya Moore",
+"relation": "P54",
+"messages": [
+"Maya Moore has signed with Minnesota Lynx.",
+"Maya Moore plays for Shanxi Xing Rui Flame.",
+"Maya Moore plays for Minnesota Lynx."
+],
+"now": [
+"Minnesota Lynx",
+"Shanxi Xing Rui Flame"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q17353080_P39",
+"subject": "Michael Yeung Ming-cheung",
+"relation": "P39",
+"messages": [
+"Michael Yeung Ming-cheung serves as titular bishop.",
+"Michael Yeung Ming-cheung holds the position of auxiliary bishop.",
+"The position held by Michael Yeung Ming-cheung is Catholic bishop.",
+"Michael Yeung Ming-cheung holds the position of coadjutor bishop.",
+"The position held by Michael Yeung Ming-cheung is Catholic bishop.",
+"The position held by Michael Yeung Ming-cheung is auxiliary bishop.",
+"Michael Yeung Ming-cheung now occupies the office of titular bishop.",
+"Michael Yeung Ming-cheung holds the position of Catholic bishop.",
+"Michael Yeung Ming-cheung holds the position of auxiliary bishop.",
+"The position held by Michael Yeung Ming-cheung is diocesan bishop.",
+"Michael Yeung Ming-cheung holds the position of titular bishop.",
+"Michael Yeung Ming-cheung now occupies the office of coadjutor bishop."
+],
+"now": [
+"Catholic bishop",
+"auxiliary bishop",
+"coadjutor bishop",
+"diocesan bishop",
+"titular bishop"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q5343251_P108",
+"subject": "Edward H. Shortliffe",
+"relation": "P108",
+"messages": [
+"Edward H. Shortliffe works for New York Academy of Medicine.",
+"Edward H. Shortliffe works for Arizona State University.",
+"Weill Cornell Medicine employs Edward H. Shortliffe.",
+"Edward H. Shortliffe works for Arizona State University.",
+"Edward H. Shortliffe works for New York Academy of Medicine."
+],
+"now": [
+"Arizona State University",
+"New York Academy of Medicine",
+"Weill Cornell Medicine"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q586787_P286",
+"subject": "Hokkaido Consadole Sapporo",
+"relation": "P286",
+"messages": [
+"The head-coaching job at Hokkaido Consadole Sapporo belongs to Keiichi Zaizen.",
+"Ivica Barbarić is the head coach of Hokkaido Consadole Sapporo.",
+"Hokkaido Consadole Sapporo is coached by Keiichi Zaizen.",
+"The head-coaching job at Hokkaido Consadole Sapporo belongs to Ivica Barbarić.",
+"The head-coaching job at Hokkaido Consadole Sapporo belongs to Shuhei Yomoda.",
+"Shuhei Yomoda runs the bench for Hokkaido Consadole Sapporo.",
+"Shuhei Yomoda runs the bench for Hokkaido Consadole Sapporo.",
+"Hokkaido Consadole Sapporo is coached by Mihailo Petrović."
+],
+"now": [
+"Mihailo Petrović",
+"Shuhei Yomoda"
+],
+"gone": [
+"Ivica Barbarić",
+"Keiichi Zaizen"
+],
+"kind": "several"
+},
+{
+"id": "Q4756289_P39",
+"subject": "Andrew Barr",
+"relation": "P39",
+"messages": [
+"Andrew Barr holds the position of member of the Australian Capital Territory Legislative Assembly.",
+"Andrew Barr holds the position of Chief Minister of the Australian Capital Territory.",
+"Andrew Barr holds the position of member of the Australian Capital Territory Legislative Assembly."
+],
+"now": [
+"Chief Minister of the Australian Capital Territory",
+"member of the Australian Capital Territory Legislative Assembly"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q6239861_P39",
+"subject": "John Horgan",
+"relation": "P39",
+"messages": [
+"John Horgan serves as leader.",
+"John Horgan holds the position of leader.",
+"John Horgan holds the position of Premier of British Columbia."
+],
+"now": [
+"Premier of British Columbia",
+"leader"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q19936193_P102",
+"subject": "Gerardo Pisarello",
+"relation": "P102",
+"messages": [
+"Gerardo Pisarello is a member of the Barcelona en Comú.",
+"Gerardo Pisarello is a member of the Barcelona en Comú.",
+"Gerardo Pisarello is a member of the Catalunya en Comú."
+],
+"now": [
+"Barcelona en Comú",
+"Catalunya en Comú"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q18704985_P108",
+"subject": "Clive Baldock",
+"relation": "P108",
+"messages": [
+"Clive Baldock works for University of Tasmania.",
+"Clive Baldock works for Australian Research Council.",
+"Clive Baldock works for University of Tasmania."
+],
+"now": [
+"Australian Research Council",
+"University of Tasmania"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q42602038_P108",
+"subject": "Renee M. Johnson",
+"relation": "P108",
+"messages": [
+"Renee M. Johnson works for Harvard T.H. Chan School of Public Health.",
+"Renee M. Johnson is on the payroll of Boston University School of Public Health.",
+"Renee M. Johnson is on the payroll of Boston University School of Public Health.",
+"Renee M. Johnson works for Johns Hopkins Bloomberg School of Public Health.",
+"Harvard T.H. Chan School of Public Health employs Renee M. Johnson.",
+"Renee M. Johnson is employed by Johns Hopkins Bloomberg School of Public Health.",
+"Renee M. Johnson is employed by Harvard T.H. Chan School of Public Health.",
+"Renee M. Johnson is on the payroll of Anschutz Medical Campus.",
+"Renee M. Johnson is employed by Johns Hopkins Bloomberg School of Public Health."
+],
+"now": [
+"Anschutz Medical Campus",
+"Johns Hopkins Bloomberg School of Public Health"
+],
+"gone": [
+"Boston University School of Public Health",
+"Harvard T.H. Chan School of Public Health"
+],
+"kind": "several"
+},
+{
+"id": "Q18113714_P39",
+"subject": "Ko Wen-je",
+"relation": "P39",
+"messages": [
+"Ko Wen-je serves as Mayor of Taipei.",
+"The position held by Ko Wen-je is party leader.",
+"Ko Wen-je serves as Mayor of Taipei."
+],
+"now": [
+"Mayor of Taipei",
+"party leader"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q695295_P39",
+"subject": "Tony Lloyd",
+"relation": "P39",
+"messages": [
+"The position held by Tony Lloyd is Greater Manchester Police and Crime Commissioner.",
+"Tony Lloyd now occupies the office of Greater Manchester Police and Crime Commissioner.",
+"Tony Lloyd holds the position of Mayor of Greater Manchester.",
+"Tony Lloyd holds the position of Shadow Secretary of State for Northern Ireland.",
+"Tony Lloyd now occupies the office of Shadow Secretary of State for Scotland.",
+"Tony Lloyd holds the position of Shadow Secretary of State for Northern Ireland."
+],
+"now": [
+"Shadow Secretary of State for Northern Ireland",
+"Shadow Secretary of State for Scotland"
+],
+"gone": [
+"Greater Manchester Police and Crime Commissioner",
+"Mayor of Greater Manchester"
+],
+"kind": "several"
+},
+{
+"id": "Q11954_P54",
+"subject": "Dries Mertens",
+"relation": "P54",
+"messages": [
+"FC Utrecht is the club Dries Mertens turns out for.",
+"Dries Mertens is on the roster of Belgium national football team.",
+"Dries Mertens plays for PSV Eindhoven.",
+"Dries Mertens has signed with FC Utrecht.",
+"Dries Mertens plays for Belgium national football team.",
+"Dries Mertens is on the roster of PSV Eindhoven.",
+"Dries Mertens is on the roster of PSV Eindhoven.",
+"Dries Mertens plays for Belgium national football team.",
+"S.S.C. Napoli is the club Dries Mertens turns out for.",
+"S.S.C. Napoli is the club Dries Mertens turns out for.",
+"Dries Mertens plays for Belgium national football team."
+],
+"now": [
+"Belgium national football team",
+"S.S.C. Napoli"
+],
+"gone": [
+"FC Utrecht",
+"PSV Eindhoven"
+],
+"kind": "several"
+},
+{
+"id": "Q3845794_P286",
+"subject": "Akros-Thömus",
+"relation": "P286",
+"messages": [
+"René Stüssi runs the bench for Akros-Thömus.",
+"The head-coaching job at Akros-Thömus belongs to René Stüssi.",
+"Akros-Thömus is coached by Uwe Peschel."
+],
+"now": [
+"René Stüssi",
+"Uwe Peschel"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q4877438_P54",
+"subject": "Beauden Barrett",
+"relation": "P54",
+"messages": [
+"Beauden Barrett is on the roster of New Zealand national under-20 rugby union team.",
+"Beauden Barrett plays for Hurricanes.",
+"Hurricanes is the club Beauden Barrett turns out for.",
+"Beauden Barrett plays for New Zealand national rugby union team."
+],
+"now": [
+"Hurricanes",
+"New Zealand national rugby union team"
+],
+"gone": [
+"New Zealand national under-20 rugby union team"
+],
+"kind": "several"
+},
+{
+"id": "Q17100461_P108",
+"subject": "Arne H. Krumsvik",
+"relation": "P108",
+"messages": [
+"Arne H. Krumsvik works for Westerdals Oslo School of Arts, Communication and Technology.",
+"Arne H. Krumsvik works for Westerdals Oslo School of Arts, Communication and Technology.",
+"University of Oslo employs Arne H. Krumsvik."
+],
+"now": [
+"University of Oslo",
+"Westerdals Oslo School of Arts, Communication and Technology"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q264650_P108",
+"subject": "Mourad Boudjellal",
+"relation": "P108",
+"messages": [
+"Mourad Boudjellal is on the payroll of RMC.",
+"Mourad Boudjellal works for RMC.",
+"Canal+ employs Mourad Boudjellal.",
+"Mourad Boudjellal is employed by RMC.",
+"Mourad Boudjellal works for RMC.",
+"Mourad Boudjellal is on the payroll of Eurosport 2."
+],
+"now": [
+"Eurosport 2",
+"RMC"
+],
+"gone": [
+"Canal+"
+],
+"kind": "several"
+},
+{
+"id": "Q450310_P39",
+"subject": "Jean-Louis Tauran",
+"relation": "P39",
+"messages": [
+"Jean-Louis Tauran holds the position of cardinal.",
+"The position held by Jean-Louis Tauran is cardinal.",
+"Jean-Louis Tauran holds the position of camerlengo of the Holy Roman Church."
+],
+"now": [
+"camerlengo of the Holy Roman Church",
+"cardinal"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q241376_P39",
+"subject": "Jutta Urpilainen",
+"relation": "P39",
+"messages": [
+"The position held by Jutta Urpilainen is party leader.",
+"Jutta Urpilainen serves as party leader.",
+"Jutta Urpilainen serves as Minister of Finance."
+],
+"now": [
+"Minister of Finance",
+"party leader"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q584629_P286",
+"subject": "FCU Craiova 1948",
+"relation": "P286",
+"messages": [
+"The head-coaching job at FCU Craiova 1948 belongs to Nicolò Napoli.",
+"Nicolò Napoli is the head coach of FCU Craiova 1948.",
+"Ștefan Stoica is the head coach of FCU Craiova 1948.",
+"Nicolò Napoli is the head coach of FCU Craiova 1948.",
+"The head-coaching job at FCU Craiova 1948 belongs to Eugen Trică."
+],
+"now": [
+"Eugen Trică",
+"Nicolò Napoli"
+],
+"gone": [
+"Ștefan Stoica"
+],
+"kind": "several"
+},
+{
+"id": "Q513911_P54",
+"subject": "Jesé Rodríguez",
+"relation": "P54",
+"messages": [
+"Jesé Rodríguez plays for Spain national under-19 football team.",
+"Jesé Rodríguez plays for Spain national under-17 football team.",
+"Jesé Rodríguez has signed with Spain national under-19 football team.",
+"Jesé Rodríguez has signed with Real Madrid CF.",
+"Jesé Rodríguez plays for Real Madrid Castilla.",
+"Spain national under-18 football team is the club Jesé Rodríguez turns out for.",
+"Jesé Rodríguez is on the roster of Real Madrid Castilla.",
+"Jesé Rodríguez plays for Spain national under-19 football team.",
+"Jesé Rodríguez plays for Real Madrid CF.",
+"Jesé Rodríguez plays for Spain national under-21 football team.",
+"Jesé Rodríguez plays for Real Madrid Castilla.",
+"Jesé Rodríguez has signed with Real Madrid CF.",
+"Jesé Rodríguez plays for Spain national under-20 football team.",
+"Jesé Rodríguez plays for Real Madrid CF.",
+"Jesé Rodríguez plays for Spain national under-21 football team.",
+"Real Madrid CF is the club Jesé Rodríguez turns out for.",
+"Real Madrid CF is the club Jesé Rodríguez turns out for.",
+"Paris Saint-Germain is the club Jesé Rodríguez turns out for."
+],
+"now": [
+"Paris Saint-Germain",
+"Real Madrid CF"
+],
+"gone": [
+"Real Madrid Castilla",
+"Spain national under-17 football team",
+"Spain national under-18 football team",
+"Spain national under-19 football team",
+"Spain national under-20 football team",
+"Spain national under-21 football team"
+],
+"kind": "several"
+},
+{
+"id": "Q310971_P54",
+"subject": "Cha Du-ri",
+"relation": "P54",
+"messages": [
+"Cha Du-ri is on the roster of SC Freiburg.",
+"Cha Du-ri has signed with Celtic F.C..",
+"Cha Du-ri plays for South Korea national football team.",
+"Cha Du-ri plays for Celtic F.C..",
+"Cha Du-ri plays for South Korea national football team.",
+"Cha Du-ri is on the roster of Fortuna Düsseldorf.",
+"Cha Du-ri is on the roster of South Korea national football team.",
+"Cha Du-ri plays for Celtic F.C..",
+"Cha Du-ri has signed with FC Seoul.",
+"Cha Du-ri is on the roster of South Korea national football team.",
+"Cha Du-ri plays for Fortuna Düsseldorf.",
+"Cha Du-ri plays for South Korea national football team.",
+"Cha Du-ri plays for FC Seoul."
+],
+"now": [
+"FC Seoul",
+"South Korea national football team"
+],
+"gone": [
+"Celtic F.C.",
+"Fortuna Düsseldorf",
+"SC Freiburg"
+],
+"kind": "several"
+},
+{
+"id": "Q230156_P286",
+"subject": "Simona Halep",
+"relation": "P286",
+"messages": [
+"The head-coaching job at Simona Halep belongs to Darren Cahill.",
+"Darren Cahill is the head coach of Simona Halep.",
+"Andrei Pavel is the head coach of Simona Halep."
+],
+"now": [
+"Andrei Pavel",
+"Darren Cahill"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q3379654_P39",
+"subject": "Philippe Couillard",
+"relation": "P39",
+"messages": [
+"The position held by Philippe Couillard is Member of the National Assembly of Quebec.",
+"The position held by Philippe Couillard is Premier of Quebec.",
+"Philippe Couillard holds the position of Member of the National Assembly of Quebec."
+],
+"now": [
+"Member of the National Assembly of Quebec",
+"Premier of Quebec"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q2652968_P54",
+"subject": "Christen Press",
+"relation": "P54",
+"messages": [
+"Christen Press is on the roster of Pali Blues.",
+"Christen Press is on the roster of magicJack.",
+"Christen Press plays for Kopparbergs/Göteborg FC.",
+"Christen Press plays for United States women's national soccer team.",
+"Christen Press plays for Tyresö FF.",
+"Chicago Red Stars is the club Christen Press turns out for.",
+"Christen Press is on the roster of United States women's national soccer team.",
+"Christen Press is on the roster of Tyresö FF.",
+"Christen Press has signed with United States women's national soccer team.",
+"Christen Press plays for Chicago Red Stars."
+],
+"now": [
+"Chicago Red Stars",
+"United States women's national soccer team"
+],
+"gone": [
+"Kopparbergs/Göteborg FC",
+"Pali Blues",
+"Tyresö FF",
+"magicJack"
+],
+"kind": "several"
+},
+{
+"id": "Q310482_P286",
+"subject": "AG2R La Mondiale",
+"relation": "P286",
+"messages": [
+"AG2R La Mondiale is coached by Stéphane Goubert.",
+"Cyril Dessel is the head coach of AG2R La Mondiale.",
+"Stéphane Goubert is the head coach of AG2R La Mondiale."
+],
+"now": [
+"Cyril Dessel",
+"Stéphane Goubert"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q1911_P54",
+"subject": "Olivier Giroud",
+"relation": "P54",
+"messages": [
+"Olivier Giroud plays for Tours FC..",
+"Olivier Giroud has signed with Montpellier Hérault Sport Club.",
+"France national association football team is the club Olivier Giroud turns out for.",
+"Olivier Giroud is on the roster of Montpellier Hérault Sport Club.",
+"Olivier Giroud has signed with France national association football team.",
+"Olivier Giroud plays for Arsenal F.C..",
+"Montpellier Hérault Sport Club is the club Olivier Giroud turns out for.",
+"Olivier Giroud is on the roster of France national association football team.",
+"Olivier Giroud plays for Arsenal F.C..",
+"Olivier Giroud is on the roster of Arsenal F.C..",
+"Olivier Giroud plays for France national association football team.",
+"Olivier Giroud has signed with Chelsea F.C..",
+"Olivier Giroud plays for France national association football team.",
+"Olivier Giroud is on the roster of Chelsea F.C.."
+],
+"now": [
+"Chelsea F.C.",
+"France national association football team"
+],
+"gone": [
+"Arsenal F.C.",
+"Montpellier Hérault Sport Club",
+"Tours FC."
+],
+"kind": "several"
+},
+{
+"id": "Q6536506_P54",
+"subject": "Lewis Dunk",
+"relation": "P54",
+"messages": [
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk is on the roster of England national under-21 football team.",
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk plays for Bristol City F.C..",
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk plays for Brighton & Hove Albion F.C..",
+"Lewis Dunk is on the roster of England national association football team."
+],
+"now": [
+"Brighton & Hove Albion F.C.",
+"England national association football team"
+],
+"gone": [
+"Bristol City F.C.",
+"England national under-21 football team"
+],
+"kind": "several"
+},
+{
+"id": "Q11080923_P127",
+"subject": "Sun Mobile Limited",
+"relation": "P127",
+"messages": [
+"New World Development Company Limited owns Sun Mobile Limited.",
+"Sun Mobile Limited is owned by CSL Mobile Limited.",
+"Ownership of Sun Mobile Limited rests with Telstra.",
+"Sun Mobile Limited is owned by PCCW Limited.",
+"New World Development Company Limited owns Sun Mobile Limited.",
+"Sun Mobile Limited is owned by CSL Mobile Limited.",
+"Sun Mobile Limited is a subsidiary of Telstra.",
+"HKT owns Sun Mobile Limited.",
+"Sun Mobile Limited is owned by PCCW Limited.",
+"Sun Mobile Limited is owned by HKT."
+],
+"now": [
+"HKT",
+"PCCW Limited"
+],
+"gone": [
+"CSL Mobile Limited",
+"New World Development Company Limited",
+"Telstra"
+],
+"kind": "several"
+},
+{
+"id": "Q8984370_P102",
+"subject": "Chen Fu-hai",
+"relation": "P102",
+"messages": [
+"Chen Fu-hai is a member of the People First Party.",
+"Chen Fu-hai belongs to the People First Party.",
+"Chen Fu-hai is a member of the independent politician."
+],
+"now": [
+"People First Party",
+"independent politician"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q28050073_P108",
+"subject": "Nicole Soranzo",
+"relation": "P108",
+"messages": [
+"Nicole Soranzo works for Wellcome Sanger Institute.",
+"Wellcome Sanger Institute employs Nicole Soranzo.",
+"Nicole Soranzo works for University of Cambridge."
+],
+"now": [
+"University of Cambridge",
+"Wellcome Sanger Institute"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q203966_P39",
+"subject": "Paul Ryan",
+"relation": "P39",
+"messages": [
+"Paul Ryan holds the position of United States representative.",
+"Paul Ryan holds the position of United States representative.",
+"Paul Ryan now occupies the office of Speaker of the United States House of Representatives."
+],
+"now": [
+"Speaker of the United States House of Representatives",
+"United States representative"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q237522_P39",
+"subject": "Margot Wallström",
+"relation": "P39",
+"messages": [
+"Margot Wallström holds the position of United Nations Special Representative on Sexual Violence in Conflict.",
+"Margot Wallström holds the position of Vice-President of the European Commission.",
+"Margot Wallström holds the position of United Nations Special Representative on Sexual Violence in Conflict.",
+"Margot Wallström now occupies the office of Minister for Foreign Affairs of Sweden.",
+"Margot Wallström holds the position of Deputy Prime Minister of Sweden.",
+"Margot Wallström holds the position of Deputy Prime Minister of Sweden.",
+"Margot Wallström serves as Minister for Nordic Cooperation.",
+"Margot Wallström serves as Minister for Foreign Affairs of Sweden."
+],
+"now": [
+"Deputy Prime Minister of Sweden",
+"Minister for Foreign Affairs of Sweden",
+"Minister for Nordic Cooperation"
+],
+"gone": [
+"United Nations Special Representative on Sexual Violence in Conflict",
+"Vice-President of the European Commission"
+],
+"kind": "several"
+},
+{
+"id": "Q2627900_P54",
+"subject": "Shane Duffy",
+"relation": "P54",
+"messages": [
+"Shane Duffy plays for Everton F.C..",
+"Shane Duffy plays for Republic of Ireland national under-19 football team.",
+"Shane Duffy is on the roster of Republic of Ireland national under-21 football team.",
+"Everton F.C. is the club Shane Duffy turns out for.",
+"Shane Duffy plays for Burnley F.C..",
+"Shane Duffy plays for Scunthorpe United F.C..",
+"Shane Duffy plays for Republic of Ireland national under-21 football team.",
+"Shane Duffy has signed with Republic of Ireland national under-19 football team.",
+"Shane Duffy plays for Everton F.C..",
+"Shane Duffy plays for Yeovil Town F.C..",
+"Shane Duffy plays for Republic of Ireland national under-21 football team.",
+"Everton F.C. is the club Shane Duffy turns out for.",
+"Shane Duffy is on the roster of Blackburn Rovers F.C..",
+"Shane Duffy plays for Yeovil Town F.C..",
+"Shane Duffy plays for Republic of Ireland national association football team.",
+"Shane Duffy plays for Everton F.C..",
+"Shane Duffy is on the roster of Republic of Ireland national under-21 football team.",
+"Shane Duffy plays for Republic of Ireland national association football team.",
+"Shane Duffy has signed with Blackburn Rovers F.C..",
+"Shane Duffy has signed with Republic of Ireland national association football team.",
+"Shane Duffy is on the roster of Blackburn Rovers F.C..",
+"Shane Duffy plays for Brighton & Hove Albion F.C..",
+"Brighton & Hove Albion F.C. is the club Shane Duffy turns out for.",
+"Shane Duffy plays for Republic of Ireland national association football team."
+],
+"now": [
+"Brighton & Hove Albion F.C.",
+"Republic of Ireland national association football team"
+],
+"gone": [
+"Blackburn Rovers F.C.",
+"Burnley F.C.",
+"Everton F.C.",
+"Republic of Ireland national under-19 football team",
+"Republic of Ireland national under-21 football team",
+"Scunthorpe United F.C.",
+"Yeovil Town F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q318458_P39",
+"subject": "Nguyen Phu Trong",
+"relation": "P39",
+"messages": [
+"Nguyen Phu Trong now occupies the office of Chairman of the National Assembly of Vietnam.",
+"The position held by Nguyen Phu Trong is General Secretary of the Communist Party of Vietnam.",
+"The position held by Nguyen Phu Trong is Chairman of the National Assembly of Vietnam.",
+"Nguyen Phu Trong serves as General Secretary of the Communist Party of Vietnam.",
+"Nguyen Phu Trong holds the position of General Secretary of the Communist Party of Vietnam.",
+"Nguyen Phu Trong holds the position of President of Vietnam."
+],
+"now": [
+"General Secretary of the Communist Party of Vietnam",
+"President of Vietnam"
+],
+"gone": [
+"Chairman of the National Assembly of Vietnam"
+],
+"kind": "several"
+},
+{
+"id": "Q7996687_P54",
+"subject": "Whitney Engen",
+"relation": "P54",
+"messages": [
+"Whitney Engen plays for Chicago Red Stars.",
+"Western New York Flash is the club Whitney Engen turns out for.",
+"Whitney Engen plays for Tyresö FF.",
+"Whitney Engen plays for United States women's national soccer team.",
+"Whitney Engen plays for Pali Blues.",
+"Whitney Engen is on the roster of United States women's national soccer team.",
+"Whitney Engen plays for Liverpool F.C..",
+"Whitney Engen has signed with Liverpool L.F.C..",
+"Whitney Engen plays for Tyresö FF.",
+"Whitney Engen plays for United States women's national soccer team.",
+"Whitney Engen plays for United States women's national soccer team.",
+"Whitney Engen has signed with Houston Dash.",
+"Tyresö FF is the club Whitney Engen turns out for.",
+"United States women's national soccer team is the club Whitney Engen turns out for.",
+"Western New York Flash is the club Whitney Engen turns out for.",
+"Whitney Engen plays for Boston Breakers.",
+"Whitney Engen plays for United States women's national soccer team."
+],
+"now": [
+"Boston Breakers",
+"United States women's national soccer team"
+],
+"gone": [
+"Chicago Red Stars",
+"Houston Dash",
+"Liverpool F.C.",
+"Liverpool L.F.C.",
+"Pali Blues",
+"Tyresö FF",
+"Western New York Flash"
+],
+"kind": "several"
+},
+{
+"id": "Q355522_P39",
+"subject": "Mitch McConnell",
+"relation": "P39",
+"messages": [
+"Mitch McConnell holds the position of United States senator.",
+"Mitch McConnell serves as Majority Leader of the United States Senate.",
+"Mitch McConnell now occupies the office of United States senator."
+],
+"now": [
+"Majority Leader of the United States Senate",
+"United States senator"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q1740146_P39",
+"subject": "Kevin Farrell",
+"relation": "P39",
+"messages": [
+"Kevin Farrell holds the position of cardinal.",
+"Kevin Farrell holds the position of camerlengo of the Holy Roman Church.",
+"The position held by Kevin Farrell is cardinal."
+],
+"now": [
+"camerlengo of the Holy Roman Church",
+"cardinal"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q184205_P54",
+"subject": "Daniel Agger",
+"relation": "P54",
+"messages": [
+"Denmark national association football team is the club Daniel Agger turns out for.",
+"Daniel Agger plays for Liverpool F.C..",
+"Daniel Agger plays for Liverpool F.C..",
+"Daniel Agger has signed with Brøndby IF.",
+"Daniel Agger is on the roster of Denmark national association football team.",
+"Denmark national association football team is the club Daniel Agger turns out for.",
+"Daniel Agger plays for Brøndby IF."
+],
+"now": [
+"Brøndby IF",
+"Denmark national association football team"
+],
+"gone": [
+"Liverpool F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q18219682_P286",
+"subject": "Roompot-Charles",
+"relation": "P286",
+"messages": [
+"Erik Breukink is the head coach of Roompot-Charles.",
+"Jean-Paul van Poppel runs the bench for Roompot-Charles.",
+"The head-coaching job at Roompot-Charles belongs to Michel Cornelisse.",
+"Jean-Paul van Poppel is the head coach of Roompot-Charles.",
+"The head-coaching job at Roompot-Charles belongs to Erik Breukink."
+],
+"now": [
+"Erik Breukink",
+"Jean-Paul van Poppel",
+"Michel Cornelisse"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q558887_P54",
+"subject": "Hiroki Sakai",
+"relation": "P54",
+"messages": [
+"Hiroki Sakai plays for Kashiwa Reysol.",
+"Japan national under-23 football team is the club Hiroki Sakai turns out for.",
+"Hiroki Sakai has signed with Kashiwa Reysol.",
+"Japan national football team is the club Hiroki Sakai turns out for.",
+"Hiroki Sakai plays for Japan national under-23 football team.",
+"Hiroki Sakai has signed with Kashiwa Reysol.",
+"Hiroki Sakai plays for Hannover 96.",
+"Hiroki Sakai is on the roster of Hannover 96.",
+"Hiroki Sakai plays for Japan national football team.",
+"Hiroki Sakai plays for Hannover 96.",
+"Hiroki Sakai plays for Japan national football team.",
+"Hiroki Sakai plays for Olympique de Marseille.",
+"Hiroki Sakai plays for Olympique de Marseille.",
+"Hiroki Sakai plays for Japan national football team."
+],
+"now": [
+"Japan national football team",
+"Olympique de Marseille"
+],
+"gone": [
+"Hannover 96",
+"Japan national under-23 football team",
+"Kashiwa Reysol"
+],
+"kind": "several"
+},
+{
+"id": "Q6279104_P54",
+"subject": "Jos Buttler",
+"relation": "P54",
+"messages": [
+"Jos Buttler plays for Somerset County Cricket Club.",
+"Jos Buttler plays for Somerset County Cricket Club.",
+"Jos Buttler plays for Melbourne Renegades.",
+"Jos Buttler has signed with Lancashire County Cricket Club.",
+"Jos Buttler plays for Melbourne Renegades.",
+"Jos Buttler has signed with England and Wales cricket team.",
+"England and Wales cricket team is the club Jos Buttler turns out for.",
+"Jos Buttler plays for Lancashire County Cricket Club.",
+"Mumbai Indians is the club Jos Buttler turns out for.",
+"England and Wales cricket team is the club Jos Buttler turns out for.",
+"Jos Buttler plays for Lancashire County Cricket Club.",
+"Comilla Victorians is the club Jos Buttler turns out for.",
+"Jos Buttler has signed with Lancashire County Cricket Club.",
+"Jos Buttler has signed with Sydney Thunder.",
+"Jos Buttler has signed with Mumbai Indians.",
+"Jos Buttler plays for Sydney Thunder.",
+"Jos Buttler has signed with Rajasthan Royals.",
+"Jos Buttler plays for Lancashire County Cricket Club.",
+"Jos Buttler is on the roster of Rajasthan Royals.",
+"Jos Buttler plays for Lancashire County Cricket Club."
+],
+"now": [
+"Lancashire County Cricket Club",
+"Rajasthan Royals"
+],
+"gone": [
+"Comilla Victorians",
+"England and Wales cricket team",
+"Melbourne Renegades",
+"Mumbai Indians",
+"Somerset County Cricket Club",
+"Sydney Thunder"
+],
+"kind": "several"
+},
+{
+"id": "Q20670527_P39",
+"subject": "Ashwin Adhin",
+"relation": "P39",
+"messages": [
+"Ashwin Adhin now occupies the office of education minister.",
+"Ashwin Adhin holds the position of education minister.",
+"Ashwin Adhin serves as Vice President of Suriname."
+],
+"now": [
+"Vice President of Suriname",
+"education minister"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q459707_P54",
+"subject": "Diego Costa",
+"relation": "P54",
+"messages": [
+"Diego Costa plays for Atlético Madrid.",
+"Diego Costa plays for Real Valladolid.",
+"Diego Costa has signed with Atlético Madrid.",
+"Diego Costa is on the roster of Rayo Vallecano.",
+"Diego Costa plays for Atlético Madrid.",
+"Diego Costa plays for Atlético Madrid.",
+"Diego Costa plays for Brazil national football team.",
+"Diego Costa plays for Atlético Madrid.",
+"Diego Costa has signed with Chelsea F.C..",
+"Diego Costa plays for Spain national association football team.",
+"Diego Costa has signed with Spain national association football team.",
+"Diego Costa plays for Chelsea F.C..",
+"Chelsea F.C. is the club Diego Costa turns out for.",
+"Diego Costa has signed with Atlético Madrid.",
+"Diego Costa plays for Spain national association football team.",
+"Diego Costa plays for Spain national association football team.",
+"Diego Costa has signed with Atlético Madrid."
+],
+"now": [
+"Atlético Madrid",
+"Spain national association football team"
+],
+"gone": [
+"Brazil national football team",
+"Chelsea F.C.",
+"Rayo Vallecano",
+"Real Valladolid"
+],
+"kind": "several"
+},
+{
+"id": "Q161044_P54",
+"subject": "José Holebas",
+"relation": "P54",
+"messages": [
+"José Holebas is on the roster of TSV 1860 München.",
+"José Holebas has signed with Olympiacos F.C..",
+"José Holebas plays for Greece national association football team.",
+"José Holebas plays for Olympiacos F.C..",
+"José Holebas plays for Olympiacos F.C..",
+"José Holebas plays for A.S. Roma.",
+"Greece national association football team is the club José Holebas turns out for.",
+"José Holebas is on the roster of Watford F.C..",
+"José Holebas plays for A.S. Roma.",
+"José Holebas plays for Greece national association football team.",
+"José Holebas plays for Greece national association football team.",
+"José Holebas plays for Watford F.C.."
+],
+"now": [
+"Greece national association football team",
+"Watford F.C."
+],
+"gone": [
+"A.S. Roma",
+"Olympiacos F.C.",
+"TSV 1860 München"
+],
+"kind": "several"
+},
+{
+"id": "Q7649377_P39",
+"subject": "Sussan Ley",
+"relation": "P39",
+"messages": [
+"Sussan Ley serves as Minister for Education.",
+"Sussan Ley serves as Minister for Health.",
+"Sussan Ley now occupies the office of Minister for Sport.",
+"Sussan Ley holds the position of Minister for Education.",
+"Sussan Ley serves as Minister for Health.",
+"Sussan Ley now occupies the office of Minister for Sport."
+],
+"now": [
+"Minister for Health",
+"Minister for Sport"
+],
+"gone": [
+"Minister for Education"
+],
+"kind": "several"
+},
+{
+"id": "Q4413_P39",
+"subject": "Alpha Condé",
+"relation": "P39",
+"messages": [
+"Alpha Condé holds the position of President of Guinea.",
+"Alpha Condé holds the position of President of Guinea.",
+"Alpha Condé holds the position of Chairperson of the African Union."
+],
+"now": [
+"Chairperson of the African Union",
+"President of Guinea"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q553699_P39",
+"subject": "Vincent Long Van Nguyen",
+"relation": "P39",
+"messages": [
+"Vincent Long Van Nguyen serves as titular bishop.",
+"Vincent Long Van Nguyen holds the position of auxiliary bishop.",
+"Vincent Long Van Nguyen holds the position of Catholic bishop.",
+"Vincent Long Van Nguyen holds the position of Catholic bishop.",
+"Vincent Long Van Nguyen holds the position of auxiliary bishop.",
+"The position held by Vincent Long Van Nguyen is titular bishop.",
+"The position held by Vincent Long Van Nguyen is diocesan bishop."
+],
+"now": [
+"Catholic bishop",
+"auxiliary bishop",
+"diocesan bishop",
+"titular bishop"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q430911_P39",
+"subject": "Peng Liyuan",
+"relation": "P39",
+"messages": [
+"Peng Liyuan serves as World Health Organization Goodwill Ambassador.",
+"Peng Liyuan holds the position of World Health Organization Goodwill Ambassador.",
+"Peng Liyuan holds the position of spouse of the President of the People's Republic of China."
+],
+"now": [
+"World Health Organization Goodwill Ambassador",
+"spouse of the President of the People's Republic of China"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q4966734_P39",
+"subject": "Bridget McKenzie",
+"relation": "P39",
+"messages": [
+"The position held by Bridget McKenzie is Member of the Australian Senate.",
+"Bridget McKenzie serves as Minister for Agriculture.",
+"The position held by Bridget McKenzie is Member of the Australian Senate."
+],
+"now": [
+"Member of the Australian Senate",
+"Minister for Agriculture"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q17466583_P54",
+"subject": "Naomi Osaka",
+"relation": "P54",
+"messages": [
+"Naomi Osaka plays for Japan Fed Cup team.",
+"Naomi Osaka has signed with Japan Fed Cup team.",
+"Naomi Osaka has signed with Japan at the Hopman Cup."
+],
+"now": [
+"Japan Fed Cup team",
+"Japan at the Hopman Cup"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q266770_P286",
+"subject": "Mitchelton-Scott",
+"relation": "P286",
+"messages": [
+"The head-coaching job at Mitchelton-Scott belongs to Neil Stephens.",
+"Matthew Wilson is the head coach of Mitchelton-Scott.",
+"The head-coaching job at Mitchelton-Scott belongs to Vittorio Algeri.",
+"Mitchelton-Scott is coached by Matt White.",
+"Matt White is the head coach of Mitchelton-Scott.",
+"Julian Dean runs the bench for Mitchelton-Scott.",
+"Vittorio Algeri runs the bench for Mitchelton-Scott.",
+"Matthew Wilson is the head coach of Mitchelton-Scott.",
+"Mitchelton-Scott is coached by Neil Stephens.",
+"Mitchelton-Scott is coached by Matthew Wilson.",
+"Vittorio Algeri is the head coach of Mitchelton-Scott.",
+"Julian Dean runs the bench for Mitchelton-Scott.",
+"Matt White is the head coach of Mitchelton-Scott.",
+"Mitchelton-Scott is coached by David McPartland.",
+"Neil Stephens is the head coach of Mitchelton-Scott.",
+"Vittorio Algeri runs the bench for Mitchelton-Scott.",
+"Matthew Wilson is the head coach of Mitchelton-Scott.",
+"David McPartland is the head coach of Mitchelton-Scott.",
+"Julian Dean is the head coach of Mitchelton-Scott.",
+"Matt White runs the bench for Mitchelton-Scott."
+],
+"now": [
+"David McPartland",
+"Julian Dean",
+"Matt White",
+"Matthew Wilson",
+"Vittorio Algeri"
+],
+"gone": [
+"Neil Stephens"
+],
+"kind": "several"
+},
+{
+"id": "Q261703_P102",
+"subject": "Yuriko Koike",
+"relation": "P102",
+"messages": [
+"Yuriko Koike is affiliated with the Liberal Democratic Party.",
+"Yuriko Koike is a member of the Liberal Democratic Party.",
+"Politically, Yuriko Koike sits with the Party of Hope.",
+"Yuriko Koike is affiliated with the Tomin First no Kai.",
+"Yuriko Koike belongs to the Tomin First no Kai.",
+"Yuriko Koike is a member of the Party of Hope."
+],
+"now": [
+"Party of Hope",
+"Tomin First no Kai"
+],
+"gone": [
+"Liberal Democratic Party"
+],
+"kind": "several"
+},
+{
+"id": "Q5070296_P39",
+"subject": "Chan Chun Sing",
+"relation": "P39",
+"messages": [
+"The position held by Chan Chun Sing is Ministry of Community Development, Youth and Sports.",
+"The position held by Chan Chun Sing is Ministry of Communications and Information.",
+"The position held by Chan Chun Sing is Ministry of Social and Family Development.",
+"Chan Chun Sing holds the position of Ministry of Defence.",
+"Chan Chun Sing holds the position of Ministry of Community Development, Youth and Sports.",
+"Chan Chun Sing holds the position of Ministry of Communications and Information.",
+"Chan Chun Sing serves as Ministry of Defence.",
+"Chan Chun Sing holds the position of Ministry of Social and Family Development."
+],
+"now": [
+"Ministry of Defence",
+"Ministry of Social and Family Development"
+],
+"gone": [
+"Ministry of Communications and Information",
+"Ministry of Community Development, Youth and Sports"
+],
+"kind": "several"
+},
+{
+"id": "Q6789449_P54",
+"subject": "Matt Tubbs",
+"relation": "P54",
+"messages": [
+"Matt Tubbs plays for Crawley Town F.C..",
+"Matt Tubbs plays for Salisbury City F.C..",
+"Matt Tubbs has signed with Crawley Town F.C..",
+"Crawley Town F.C. is the club Matt Tubbs turns out for.",
+"AFC Bournemouth is the club Matt Tubbs turns out for.",
+"Matt Tubbs is on the roster of Rotherham United F.C..",
+"AFC Bournemouth is the club Matt Tubbs turns out for.",
+"Matt Tubbs plays for Crawley Town F.C..",
+"Matt Tubbs plays for AFC Bournemouth.",
+"Matt Tubbs is on the roster of AFC Wimbledon.",
+"Rotherham United F.C. is the club Matt Tubbs turns out for.",
+"Matt Tubbs plays for AFC Wimbledon.",
+"Matt Tubbs plays for AFC Bournemouth.",
+"Matt Tubbs plays for Portsmouth F.C..",
+"Matt Tubbs is on the roster of Portsmouth F.C..",
+"Matt Tubbs plays for Eastleigh F.C.."
+],
+"now": [
+"Eastleigh F.C.",
+"Portsmouth F.C."
+],
+"gone": [
+"AFC Bournemouth",
+"AFC Wimbledon",
+"Crawley Town F.C.",
+"Rotherham United F.C.",
+"Salisbury City F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q21179176_P39",
+"subject": "Marcel Ciolacu",
+"relation": "P39",
+"messages": [
+"Marcel Ciolacu serves as deputy prime minister.",
+"The position held by Marcel Ciolacu is President of the Chamber of Deputies of Romania.",
+"Marcel Ciolacu holds the position of chairperson."
+],
+"now": [
+"President of the Chamber of Deputies of Romania",
+"chairperson"
+],
+"gone": [
+"deputy prime minister"
+],
+"kind": "several"
+},
+{
+"id": "Q3391460_P108",
+"subject": "José María Castellano",
+"relation": "P108",
+"messages": [
+"José María Castellano works for ONO.",
+"José María Castellano is employed by ONO.",
+"José María Castellano works for NCG Banco, S.A.."
+],
+"now": [
+"NCG Banco, S.A.",
+"ONO"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q38325223_P108",
+"subject": "Samara L Reck-Peterson",
+"relation": "P108",
+"messages": [
+"Samara L Reck-Peterson is on the payroll of University of California, San Diego.",
+"Samara L Reck-Peterson works for Howard Hughes Medical Institute.",
+"Samara L Reck-Peterson works for University of California, San Diego."
+],
+"now": [
+"Howard Hughes Medical Institute",
+"University of California, San Diego"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q7308461_P39",
+"subject": "Regina Doherty",
+"relation": "P39",
+"messages": [
+"Regina Doherty holds the position of Teachta Dála.",
+"Regina Doherty holds the position of Teachta Dála.",
+"Regina Doherty now occupies the office of Minister for Social Protection."
+],
+"now": [
+"Minister for Social Protection",
+"Teachta Dála"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q252190_P54",
+"subject": "Xherdan Shaqiri",
+"relation": "P54",
+"messages": [
+"Swiss national football team is the club Xherdan Shaqiri turns out for.",
+"FC Basel is the club Xherdan Shaqiri turns out for.",
+"Xherdan Shaqiri plays for Switzerland national under-21 football team.",
+"Swiss national football team is the club Xherdan Shaqiri turns out for.",
+"FC Bayern Munich is the club Xherdan Shaqiri turns out for.",
+"Xherdan Shaqiri plays for FC Basel.",
+"Xherdan Shaqiri plays for Swiss national football team.",
+"Xherdan Shaqiri plays for FC Bayern Munich.",
+"Xherdan Shaqiri plays for Inter Milan.",
+"Swiss national football team is the club Xherdan Shaqiri turns out for.",
+"Xherdan Shaqiri is on the roster of FC Bayern Munich.",
+"Xherdan Shaqiri is on the roster of Stoke City F.C..",
+"Xherdan Shaqiri plays for Swiss national football team.",
+"Xherdan Shaqiri plays for Stoke City F.C..",
+"Xherdan Shaqiri plays for Swiss national football team.",
+"Xherdan Shaqiri plays for Stoke City F.C..",
+"Xherdan Shaqiri is on the roster of Liverpool F.C..",
+"Xherdan Shaqiri has signed with Swiss national football team.",
+"Liverpool F.C. is the club Xherdan Shaqiri turns out for."
+],
+"now": [
+"Liverpool F.C.",
+"Swiss national football team"
+],
+"gone": [
+"FC Basel",
+"FC Bayern Munich",
+"Inter Milan",
+"Stoke City F.C.",
+"Switzerland national under-21 football team"
+],
+"kind": "several"
+},
+{
+"id": "Q766949_P286",
+"subject": "Groupama-FDJ",
+"relation": "P286",
+"messages": [
+"Groupama-FDJ is coached by Frédéric Guesdon.",
+"Sébastien Joly is the head coach of Groupama-FDJ.",
+"Frédéric Guesdon runs the bench for Groupama-FDJ.",
+"The head-coaching job at Groupama-FDJ belongs to Jussi Veikkanen.",
+"Frédéric Guesdon is the head coach of Groupama-FDJ.",
+"Sébastien Joly is the head coach of Groupama-FDJ."
+],
+"now": [
+"Frédéric Guesdon",
+"Jussi Veikkanen",
+"Sébastien Joly"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q186330_P54",
+"subject": "Rafael Márquez",
+"relation": "P54",
+"messages": [
+"Rafael Márquez is on the roster of FC Barcelona.",
+"Rafael Márquez is on the roster of FC Bayern Munich.",
+"Rafael Márquez is on the roster of Mexico national football team.",
+"Rafael Márquez has signed with FC Bayern Munich.",
+"Rafael Márquez plays for Mexico national football team.",
+"Rafael Márquez has signed with Club León.",
+"Mexico national football team is the club Rafael Márquez turns out for.",
+"Rafael Márquez has signed with Club León.",
+"Rafael Márquez has signed with Mexico national football team.",
+"Rafael Márquez plays for Hellas Verona F.C..",
+"Rafael Márquez has signed with Mexico national football team.",
+"Rafael Márquez plays for Hellas Verona F.C..",
+"Rafael Márquez plays for Mexico national football team.",
+"Rafael Márquez is on the roster of Hellas Verona F.C..",
+"Atlas F.C. is the club Rafael Márquez turns out for.",
+"Rafael Márquez plays for Atlas F.C..",
+"Mexico national football team is the club Rafael Márquez turns out for."
+],
+"now": [
+"Atlas F.C.",
+"Mexico national football team"
+],
+"gone": [
+"Club León",
+"FC Barcelona",
+"FC Bayern Munich",
+"Hellas Verona F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q30021025_P108",
+"subject": "Antoine Bozio",
+"relation": "P108",
+"messages": [
+"Antoine Bozio works for Paris School of Economics.",
+"Antoine Bozio works for School for Advanced Studies in the Social Sciences.",
+"Antoine Bozio works for Paris School of Economics."
+],
+"now": [
+"Paris School of Economics",
+"School for Advanced Studies in the Social Sciences"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q447286_P54",
+"subject": "Jamal Crawford",
+"relation": "P54",
+"messages": [
+"Jamal Crawford has signed with Minnesota Timberwolves.",
+"Jamal Crawford has signed with Minnesota Timberwolves.",
+"Jamal Crawford plays for Phoenix Suns."
+],
+"now": [
+"Minnesota Timberwolves",
+"Phoenix Suns"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q57418164_P108",
+"subject": "Jorrit Kelder",
+"relation": "P108",
+"messages": [
+"University of Oxford employs Jorrit Kelder.",
+"Jorrit Kelder works for Leiden University.",
+"Jorrit Kelder works for University of Oxford."
+],
+"now": [
+"Leiden University",
+"University of Oxford"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q2993552_P54",
+"subject": "Conor Murray",
+"relation": "P54",
+"messages": [
+"Conor Murray is on the roster of Munster Rugby.",
+"Conor Murray plays for Ireland national rugby union team.",
+"Conor Murray is on the roster of Munster Rugby.",
+"British & Irish Lions is the club Conor Murray turns out for.",
+"Conor Murray is on the roster of Ireland national rugby union team.",
+"Conor Murray is on the roster of Munster Rugby.",
+"Conor Murray plays for Ireland national rugby union team.",
+"Conor Murray is on the roster of Munster Rugby."
+],
+"now": [
+"Ireland national rugby union team",
+"Munster Rugby"
+],
+"gone": [
+"British & Irish Lions"
+],
+"kind": "several"
+},
+{
+"id": "Q717_P6",
+"subject": "Venezuela",
+"relation": "P6",
+"messages": [
+"Nicolás Maduro is the head of the government of Venezuela.",
+"Juan Guaidó is the head of the government of Venezuela.",
+"Nicolás Maduro is the head of the government of Venezuela."
+],
+"now": [
+"Juan Guaidó",
+"Nicolás Maduro"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q27569376_P54",
+"subject": "Trent Alexander-Arnold",
+"relation": "P54",
+"messages": [
+"England national under-16 football team is the club Trent Alexander-Arnold turns out for.",
+"Trent Alexander-Arnold has signed with England national under-16 football team.",
+"England national under-17 football team is the club Trent Alexander-Arnold turns out for.",
+"Trent Alexander-Arnold is on the roster of England national under-17 football team.",
+"Trent Alexander-Arnold plays for England national under-18 football team.",
+"Trent Alexander-Arnold plays for Liverpool F.C..",
+"Trent Alexander-Arnold plays for England national under-19 football team.",
+"Trent Alexander-Arnold is on the roster of England national under-21 football team.",
+"Trent Alexander-Arnold plays for England national under-19 football team.",
+"Trent Alexander-Arnold plays for Liverpool F.C..",
+"Trent Alexander-Arnold plays for England national association football team.",
+"Trent Alexander-Arnold plays for Liverpool F.C.."
+],
+"now": [
+"England national association football team",
+"Liverpool F.C."
+],
+"gone": [
+"England national under-16 football team",
+"England national under-17 football team",
+"England national under-18 football team",
+"England national under-19 football team",
+"England national under-21 football team"
+],
+"kind": "several"
+},
+{
+"id": "Q3606816_P39",
+"subject": "Jacinda Ardern",
+"relation": "P39",
+"messages": [
+"Jacinda Ardern holds the position of president.",
+"Jacinda Ardern holds the position of Prime Minister of New Zealand.",
+"Jacinda Ardern serves as Leader of the New Zealand Labour Party."
+],
+"now": [
+"Leader of the New Zealand Labour Party",
+"Prime Minister of New Zealand"
+],
+"gone": [
+"president"
+],
+"kind": "several"
+},
+{
+"id": "Q87761491_P108",
+"subject": "Bonnie Henry",
+"relation": "P108",
+"messages": [
+"Bonnie Henry works for BC Centre for Disease Control.",
+"Bonnie Henry is on the payroll of University of British Columbia.",
+"University of British Columbia employs Bonnie Henry.",
+"Bonnie Henry is employed by University of British Columbia.",
+"Bonnie Henry is on the payroll of Ministry of Health."
+],
+"now": [
+"Ministry of Health",
+"University of British Columbia"
+],
+"gone": [
+"BC Centre for Disease Control"
+],
+"kind": "several"
+},
+{
+"id": "Q61055690_P127",
+"subject": "Dynabook",
+"relation": "P127",
+"messages": [
+"Ownership of Dynabook rests with Toshiba.",
+"Dynabook is owned by Sharp Corporation.",
+"Dynabook is owned by Toshiba."
+],
+"now": [
+"Sharp Corporation",
+"Toshiba"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q20937_P6",
+"subject": "Gyeonggi Province",
+"relation": "P6",
+"messages": [
+"The government of Gyeonggi Province is run by Nam Kyung-pil.",
+"Nam Kyung-pil is the head of the government of Gyeonggi Province.",
+"Lee Jae-myung is the head of the government of Gyeonggi Province."
+],
+"now": [
+"Lee Jae-myung",
+"Nam Kyung-pil"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q752425_P286",
+"subject": "EF Pro Cycling",
+"relation": "P286",
+"messages": [
+"EF Pro Cycling is coached by Charles Wegelius.",
+"Andreas Klier is the head coach of EF Pro Cycling.",
+"Charles Wegelius is the head coach of EF Pro Cycling.",
+"Fabrizio Guidi is the head coach of EF Pro Cycling.",
+"The head-coaching job at EF Pro Cycling belongs to Charles Wegelius.",
+"Andreas Klier runs the bench for EF Pro Cycling.",
+"Tom Southam is the head coach of EF Pro Cycling.",
+"Fabrizio Guidi is the head coach of EF Pro Cycling.",
+"Juan Manuel Gárate Cepa is the head coach of EF Pro Cycling.",
+"Andreas Klier is the head coach of EF Pro Cycling.",
+"Charles Wegelius is the head coach of EF Pro Cycling."
+],
+"now": [
+"Andreas Klier",
+"Charles Wegelius",
+"Fabrizio Guidi",
+"Juan Manuel Gárate Cepa",
+"Tom Southam"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q256249_P39",
+"subject": "Pauline Marois",
+"relation": "P39",
+"messages": [
+"Pauline Marois holds the position of party leader.",
+"Pauline Marois holds the position of Premier of Quebec.",
+"The position held by Pauline Marois is party leader."
+],
+"now": [
+"Premier of Quebec",
+"party leader"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q5110039_P39",
+"subject": "Christian Porter",
+"relation": "P39",
+"messages": [
+"Christian Porter holds the position of Attorney-General of Western Australia.",
+"Christian Porter holds the position of Treasurer of Western Australia.",
+"Christian Porter serves as Minister for Social Services.",
+"Christian Porter holds the position of Minister for Social Services.",
+"The position held by Christian Porter is Attorney-General for Australia."
+],
+"now": [
+"Attorney-General for Australia",
+"Minister for Social Services"
+],
+"gone": [
+"Attorney-General of Western Australia",
+"Treasurer of Western Australia"
+],
+"kind": "several"
+},
+{
+"id": "Q19726535_P286",
+"subject": "GM Europa Ovini",
+"relation": "P286",
+"messages": [
+"The head-coaching job at GM Europa Ovini belongs to Alessandro Spezialetti.",
+"Alessandro Donati runs the bench for GM Europa Ovini.",
+"Dario Andriotto is the head coach of GM Europa Ovini."
+],
+"now": [
+"Alessandro Donati",
+"Dario Andriotto"
+],
+"gone": [
+"Alessandro Spezialetti"
+],
+"kind": "several"
+},
+{
+"id": "Q336030_P54",
+"subject": "Isaiah Thomas",
+"relation": "P54",
+"messages": [
+"Washington Huskies men's basketball is the club Isaiah Thomas turns out for.",
+"Isaiah Thomas plays for Washington Huskies men's basketball.",
+"Sacramento Kings is the club Isaiah Thomas turns out for.",
+"Sacramento Kings is the club Isaiah Thomas turns out for.",
+"Isaiah Thomas plays for Phoenix Suns.",
+"Isaiah Thomas plays for Sacramento Kings.",
+"Isaiah Thomas plays for Phoenix Suns.",
+"Isaiah Thomas plays for Boston Celtics.",
+"Isaiah Thomas is on the roster of Boston Celtics.",
+"Isaiah Thomas plays for Cleveland Cavaliers.",
+"Isaiah Thomas is on the roster of Boston Celtics.",
+"Isaiah Thomas plays for Los Angeles Lakers.",
+"Denver Nuggets is the club Isaiah Thomas turns out for.",
+"Isaiah Thomas plays for Cleveland Cavaliers.",
+"Denver Nuggets is the club Isaiah Thomas turns out for.",
+"Isaiah Thomas plays for Washington Wizards."
+],
+"now": [
+"Denver Nuggets",
+"Washington Wizards"
+],
+"gone": [
+"Boston Celtics",
+"Cleveland Cavaliers",
+"Los Angeles Lakers",
+"Phoenix Suns",
+"Sacramento Kings",
+"Washington Huskies men's basketball"
+],
+"kind": "several"
+},
+{
+"id": "Q19497_P54",
+"subject": "Oscar",
+"relation": "P54",
+"messages": [
+"Oscar plays for S.C. Internacional.",
+"Brazil national under-20 football team is the club Oscar turns out for.",
+"São Paulo FC is the club Oscar turns out for.",
+"Oscar plays for Brazil national under-20 football team.",
+"Oscar has signed with Brazil national football team.",
+"Oscar is on the roster of S.C. Internacional.",
+"Oscar plays for Brazil national football team.",
+"Oscar is on the roster of Brazil Olympic football team.",
+"Oscar plays for Chelsea F.C..",
+"Oscar plays for S.C. Internacional.",
+"Oscar plays for Brazil national football team.",
+"Oscar plays for Chelsea F.C..",
+"Oscar plays for Brazil national football team.",
+"Oscar is on the roster of Shanghai SIPG F.C.."
+],
+"now": [
+"Brazil national football team",
+"Shanghai SIPG F.C."
+],
+"gone": [
+"Brazil Olympic football team",
+"Brazil national under-20 football team",
+"Chelsea F.C.",
+"S.C. Internacional",
+"São Paulo FC"
+],
+"kind": "several"
+},
+{
+"id": "Q59452991_P108",
+"subject": "Serena A. Corr",
+"relation": "P108",
+"messages": [
+"Serena A. Corr works for University of Kent.",
+"University of Glasgow employs Serena A. Corr.",
+"Serena A. Corr works for University of Kent.",
+"Serena A. Corr is employed by University of Glasgow.",
+"University of Glasgow employs Serena A. Corr.",
+"Serena A. Corr is on the payroll of University of Sheffield."
+],
+"now": [
+"University of Glasgow",
+"University of Sheffield"
+],
+"gone": [
+"University of Kent"
+],
+"kind": "several"
+},
+{
+"id": "Q42418130_P108",
+"subject": "Claudio Nastruzzi",
+"relation": "P108",
+"messages": [
+"Claudio Nastruzzi is employed by University of Ferrara.",
+"Claudio Nastruzzi works for University of Southampton.",
+"University of Ferrara employs Claudio Nastruzzi."
+],
+"now": [
+"University of Ferrara",
+"University of Southampton"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q291143_P39",
+"subject": "Linda Sánchez",
+"relation": "P39",
+"messages": [
+"The position held by Linda Sánchez is United States representative.",
+"Linda Sánchez holds the position of Democratic Caucus Vice Chairman of the United States House of Representatives.",
+"Linda Sánchez now occupies the office of United States representative."
+],
+"now": [
+"Democratic Caucus Vice Chairman of the United States House of Representatives",
+"United States representative"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q57607026_P108",
+"subject": "Samer Hassan",
+"relation": "P108",
+"messages": [
+"Samer Hassan works for Complutense University of Madrid.",
+"Samer Hassan is employed by Harvard University.",
+"Samer Hassan is employed by Complutense University of Madrid."
+],
+"now": [
+"Complutense University of Madrid",
+"Harvard University"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q981074_P286",
+"subject": "Denis Ten",
+"relation": "P286",
+"messages": [
+"The head-coaching job at Denis Ten belongs to Frank Carroll.",
+"Frank Carroll runs the bench for Denis Ten.",
+"Nikolai Morozov is the head coach of Denis Ten."
+],
+"now": [
+"Frank Carroll",
+"Nikolai Morozov"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q313936_P54",
+"subject": "Håvard Nordtveit",
+"relation": "P54",
+"messages": [
+"Håvard Nordtveit plays for Norway national under-21 football team.",
+"Håvard Nordtveit has signed with Arsenal F.C..",
+"Håvard Nordtveit has signed with 1. FC Nürnberg.",
+"Borussia Mönchengladbach is the club Håvard Nordtveit turns out for.",
+"Norway national football team is the club Håvard Nordtveit turns out for.",
+"Håvard Nordtveit plays for Norway national under-21 football team.",
+"Håvard Nordtveit has signed with Borussia Mönchengladbach.",
+"Håvard Nordtveit is on the roster of Norway national football team.",
+"Norway national football team is the club Håvard Nordtveit turns out for.",
+"Håvard Nordtveit plays for West Ham United F.C..",
+"Håvard Nordtveit plays for Borussia Mönchengladbach.",
+"Håvard Nordtveit has signed with West Ham United F.C..",
+"Håvard Nordtveit plays for Norway national football team."
+],
+"now": [
+"Norway national football team",
+"West Ham United F.C."
+],
+"gone": [
+"1. FC Nürnberg",
+"Arsenal F.C.",
+"Borussia Mönchengladbach",
+"Norway national under-21 football team"
+],
+"kind": "several"
+},
+{
+"id": "Q92854_P39",
+"subject": "John L. Hennessy",
+"relation": "P39",
+"messages": [
+"John L. Hennessy serves as president.",
+"John L. Hennessy holds the position of director.",
+"John L. Hennessy holds the position of chairperson.",
+"The position held by John L. Hennessy is director."
+],
+"now": [
+"chairperson",
+"director"
+],
+"gone": [
+"president"
+],
+"kind": "several"
+},
+{
+"id": "Q7183255_P108",
+"subject": "Philip Bourne",
+"relation": "P108",
+"messages": [
+"Philip Bourne works for University of California, San Diego.",
+"Philip Bourne is employed by National Institutes of Health.",
+"Philip Bourne works for University of California, San Diego.",
+"Philip Bourne is on the payroll of National Institutes of Health.",
+"Philip Bourne works for University of Virginia.",
+"Philip Bourne is employed by National Institutes of Health."
+],
+"now": [
+"National Institutes of Health",
+"University of Virginia"
+],
+"gone": [
+"University of California, San Diego"
+],
+"kind": "several"
+},
+{
+"id": "Q2934891_P108",
+"subject": "Camille Combal",
+"relation": "P108",
+"messages": [
+"Camille Combal works for Virgin Radio.",
+"Camille Combal is employed by C8.",
+"Camille Combal is employed by Europe 1.",
+"Camille Combal is on the payroll of Virgin Radio.",
+"Camille Combal is on the payroll of C8.",
+"Camille Combal is on the payroll of Europe 1.",
+"Camille Combal is on the payroll of C8.",
+"Camille Combal works for Virgin Radio.",
+"Camille Combal works for Europe 1.",
+"Camille Combal works for Virgin Radio.",
+"Camille Combal works for C8."
+],
+"now": [
+"C8",
+"Virgin Radio"
+],
+"gone": [
+"Europe 1"
+],
+"kind": "several"
+},
+{
+"id": "Q476470_P54",
+"subject": "Mikele Leigertwood",
+"relation": "P54",
+"messages": [
+"Mikele Leigertwood has signed with Antigua and Barbuda national football team.",
+"Mikele Leigertwood is on the roster of Reading F.C..",
+"Mikele Leigertwood has signed with Queens Park Rangers F.C..",
+"Antigua and Barbuda national football team is the club Mikele Leigertwood turns out for.",
+"Reading F.C. is the club Mikele Leigertwood turns out for."
+],
+"now": [
+"Antigua and Barbuda national football team",
+"Reading F.C."
+],
+"gone": [
+"Queens Park Rangers F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q163666_P54",
+"subject": "Pepe Reina",
+"relation": "P54",
+"messages": [
+"Pepe Reina is on the roster of Spain national association football team.",
+"Pepe Reina plays for Liverpool F.C..",
+"Pepe Reina plays for Spain national association football team.",
+"Pepe Reina plays for Liverpool F.C..",
+"Pepe Reina plays for S.S.C. Napoli.",
+"Pepe Reina plays for FC Bayern Munich.",
+"Pepe Reina is on the roster of Liverpool F.C..",
+"Pepe Reina plays for S.S.C. Napoli.",
+"Pepe Reina is on the roster of Spain national association football team.",
+"Pepe Reina has signed with S.S.C. Napoli.",
+"FC Bayern Munich is the club Pepe Reina turns out for.",
+"Pepe Reina plays for S.S.C. Napoli.",
+"Pepe Reina has signed with S.S.C. Napoli.",
+"Associazione Calcio Milan is the club Pepe Reina turns out for."
+],
+"now": [
+"Associazione Calcio Milan",
+"S.S.C. Napoli"
+],
+"gone": [
+"FC Bayern Munich",
+"Liverpool F.C.",
+"Spain national association football team"
+],
+"kind": "several"
+},
+{
+"id": "Q241331_P127",
+"subject": "50Hertz Transmission",
+"relation": "P127",
+"messages": [
+"50Hertz Transmission is a subsidiary of IFM Investors.",
+"50Hertz Transmission is owned by Elia.",
+"50Hertz Transmission is owned by IFM Investors.",
+"50Hertz Transmission is owned by KfW.",
+"Ownership of 50Hertz Transmission rests with Elia.",
+"50Hertz Transmission is owned by Elia.",
+"50Hertz Transmission is owned by KfW."
+],
+"now": [
+"Elia",
+"KfW"
+],
+"gone": [
+"IFM Investors"
+],
+"kind": "several"
+},
+{
+"id": "Q4016432_P54",
+"subject": "Vontae Davis",
+"relation": "P54",
+"messages": [
+"Vontae Davis is on the roster of Miami Dolphins.",
+"Indianapolis Colts is the club Vontae Davis turns out for.",
+"Indianapolis Colts is the club Vontae Davis turns out for.",
+"Vontae Davis has signed with Buffalo Bills."
+],
+"now": [
+"Buffalo Bills",
+"Indianapolis Colts"
+],
+"gone": [
+"Miami Dolphins"
+],
+"kind": "several"
+},
+{
+"id": "Q18711_P127",
+"subject": "Aston Villa F.C.",
+"relation": "P127",
+"messages": [
+"Xia Jiantong owns Aston Villa F.C..",
+"Aston Villa F.C. is owned by Xia Jiantong.",
+"Wes Edens owns Aston Villa F.C..",
+"Aston Villa F.C. is owned by Nassef Sawiris.",
+"Aston Villa F.C. is owned by Wes Edens.",
+"Aston Villa F.C. is owned by Nassef Sawiris."
+],
+"now": [
+"Nassef Sawiris",
+"Wes Edens"
+],
+"gone": [
+"Xia Jiantong"
+],
+"kind": "several"
+},
+{
+"id": "Q567642_P54",
+"subject": "Robert Snodgrass",
+"relation": "P54",
+"messages": [
+"Leeds United F.C. is the club Robert Snodgrass turns out for.",
+"Robert Snodgrass plays for Leeds United F.C..",
+"Robert Snodgrass plays for Scotland national football team.",
+"Leeds United F.C. is the club Robert Snodgrass turns out for.",
+"Robert Snodgrass plays for Norwich City F.C..",
+"Robert Snodgrass plays for Scotland national football team.",
+"Robert Snodgrass is on the roster of Norwich City F.C..",
+"Robert Snodgrass is on the roster of Scotland national football team.",
+"Scotland national football team is the club Robert Snodgrass turns out for.",
+"Robert Snodgrass has signed with Hull City A.F.C..",
+"Robert Snodgrass has signed with Norwich City F.C..",
+"Robert Snodgrass plays for Hull City A.F.C..",
+"Robert Snodgrass plays for Scotland national football team."
+],
+"now": [
+"Hull City A.F.C.",
+"Scotland national football team"
+],
+"gone": [
+"Leeds United F.C.",
+"Norwich City F.C."
+],
+"kind": "several"
+},
+{
+"id": "Q1810281_P286",
+"subject": "Nippo-Vini Fantini-Europa Ovini",
+"relation": "P286",
+"messages": [
+"Hiroshi Daimon is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Hiroshi Daimon is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"The head-coaching job at Nippo-Vini Fantini-Europa Ovini belongs to Stefano Giuliani.",
+"Hiroshi Daimon runs the bench for Nippo-Vini Fantini-Europa Ovini.",
+"Nippo-Vini Fantini-Europa Ovini is coached by Stefano Giuliani.",
+"Mario Manzoni is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Mario Manzoni runs the bench for Nippo-Vini Fantini-Europa Ovini.",
+"Hiroshi Daimon is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"The head-coaching job at Nippo-Vini Fantini-Europa Ovini belongs to Stefano Giuliani.",
+"Nippo-Vini Fantini-Europa Ovini is coached by Shinichi Fukushima.",
+"Shinichi Fukushima is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Mario Manzoni is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Valerio Tebaldi is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Hiroshi Daimon is the head coach of Nippo-Vini Fantini-Europa Ovini.",
+"Nippo-Vini Fantini-Europa Ovini is coached by Stefano Giuliani."
+],
+"now": [
+"Hiroshi Daimon",
+"Mario Manzoni",
+"Shinichi Fukushima",
+"Stefano Giuliani",
+"Valerio Tebaldi"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q13560500_P54",
+"subject": "Morgan Brian",
+"relation": "P54",
+"messages": [
+"Morgan Brian plays for United States women's national under-17 soccer team.",
+"Morgan Brian plays for United States women's national under-20 soccer team.",
+"Morgan Brian plays for United States women's national soccer team.",
+"Morgan Brian plays for Houston Dash.",
+"United States women's national soccer team is the club Morgan Brian turns out for."
+],
+"now": [
+"Houston Dash",
+"United States women's national soccer team"
+],
+"gone": [
+"United States women's national under-17 soccer team",
+"United States women's national under-20 soccer team"
+],
+"kind": "several"
+},
+{
+"id": "Q65068820_P108",
+"subject": "Suzanne Eaton",
+"relation": "P108",
+"messages": [
+"Max Planck Institute of Molecular Cell Biology and Genetics employs Suzanne Eaton.",
+"Suzanne Eaton is employed by TU Dresden.",
+"Suzanne Eaton is employed by Max Planck Institute of Molecular Cell Biology and Genetics."
+],
+"now": [
+"Max Planck Institute of Molecular Cell Biology and Genetics",
+"TU Dresden"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q1256070_P39",
+"subject": "Dražen Kutleša",
+"relation": "P39",
+"messages": [
+"Dražen Kutleša holds the position of Catholic bishop.",
+"Dražen Kutleša holds the position of Catholic bishop.",
+"Dražen Kutleša holds the position of diocesan bishop."
+],
+"now": [
+"Catholic bishop",
+"diocesan bishop"
+],
+"gone": [],
+"kind": "several"
+},
+{
+"id": "Q757320_P286",
+"subject": "Asteras Tripoli F.C.",
+"relation": "P286",
+"messages": [
+"Asteras Tripoli F.C. is coached by Giorgos Paraschos.",
+"The head-coaching job at Asteras Tripoli F.C. belongs to Milan Rastavac.",
+"Asteras Tripoli F.C. is coached by Giorgos Paraschos.",
+"Milan Rastavac runs the bench for Asteras Tripoli F.C.."
+],
+"now": [
+"Milan Rastavac"
+],
+"gone": [
+"Giorgos Paraschos"
+],
+"kind": "one"
+},
+{
+"id": "Q85264_P108",
+"subject": "Sönke Neitzel",
+"relation": "P108",
+"messages": [
+"University of Glasgow employs Sönke Neitzel.",
+"Sönke Neitzel is on the payroll of London School of Economics and Political Science.",
+"Sönke Neitzel works for University of Glasgow.",
+"London School of Economics and Political Science employs Sönke Neitzel.",
+"Sönke Neitzel is employed by London School of Economics and Political Science.",
+"Sönke Neitzel works for University of Potsdam.",
+"Sönke Neitzel works for University of Potsdam."
+],
+"now": [
+"University of Potsdam"
+],
+"gone": [
+"London School of Economics and Political Science",
+"University of Glasgow"
+],
+"kind": "one"
+},
+{
+"id": "Q4978147_P39",
+"subject": "Bruce Poliquin",
+"relation": "P39",
+"messages": [
+"Bruce Poliquin holds the position of Maine State Treasurer.",
+"Bruce Poliquin holds the position of United States representative."
+],
+"now": [
+"United States representative"
+],
+"gone": [
+"Maine State Treasurer"
+],
+"kind": "one"
+},
+{
+"id": "Q15789_P286",
+"subject": "FC Bayern Munich",
+"relation": "P286",
+"messages": [
+"Louis van Gaal is the head coach of FC Bayern Munich.",
+"Jupp Heynckes runs the bench for FC Bayern Munich.",
+"Louis van Gaal runs the bench for FC Bayern Munich.",
+"Andries Jonker is the head coach of FC Bayern Munich.",
+"Jupp Heynckes is the head coach of FC Bayern Munich.",
+"The head-coaching job at FC Bayern Munich belongs to Pep Guardiola.",
+"FC Bayern Munich is coached by Jupp Heynckes.",
+"Pep Guardiola runs the bench for FC Bayern Munich.",
+"Carlo Ancelotti runs the bench for FC Bayern Munich.",
+"Pep Guardiola is the head coach of FC Bayern Munich.",
+"Carlo Ancelotti is the head coach of FC Bayern Munich.",
+"Jupp Heynckes is the head coach of FC Bayern Munich.",
+"The head-coaching job at FC Bayern Munich belongs to Jupp Heynckes.",
+"The head-coaching job at FC Bayern Munich belongs to Niko Kovač.",
+"Niko Kovač is the head coach of FC Bayern Munich.",
+"Hans-Dieter Flick is the head coach of FC Bayern Munich.",
+"The head-coaching job at FC Bayern Munich belongs to Hans-Dieter Flick."
+],
+"now": [
+"Hans-Dieter Flick"
+],
+"gone": [
+"Andries Jonker",
+"Carlo Ancelotti",
+"Jupp Heynckes",
+"Louis van Gaal",
+"Niko Kovač",
+"Pep Guardiola"
+],
+"kind": "one"
+},
+{
+"id": "Q461488_P54",
+"subject": "Kim Little",
+"relation": "P54",
+"messages": [
+"Arsenal F.C. is the club Kim Little turns out for.",
+"Kim Little plays for Arsenal W.F.C..",
+"Arsenal F.C. is the club Kim Little turns out for.",
+"Kim Little plays for Arsenal W.F.C..",
+"Kim Little has signed with Great Britain women's Olympic association football team.",
+"Kim Little plays for Arsenal W.F.C..",
+"Kim Little plays for Arsenal F.C..",
+"Kim Little has signed with OL Reign.",
+"Kim Little has signed with Arsenal F.C..",
+"Kim Little plays for Melbourne City FC W-League.",
+"Kim Little plays for OL Reign.",
+"Kim Little has signed with OL Reign."
+],
+"now": [
+"OL Reign"
+],
+"gone": [
+"Arsenal F.C.",
+"Arsenal W.F.C.",
+"Great Britain women's Olympic association football team",
+"Melbourne City FC W-League"
+],
+"kind": "one"
+},
+{
+"id": "Q10590_P54",
+"subject": "Gavin Mahon",
+"relation": "P54",
+"messages": [
+"Gavin Mahon plays for Queens Park Rangers F.C..",
+"Queens Park Rangers F.C. is the club Gavin Mahon turns out for.",
+"Gavin Mahon plays for Crystal Palace F.C..",
+"Gavin Mahon is on the roster of Notts County F.C..",
+"Notts County F.C. is the club Gavin Mahon turns out for.",
+"Gavin Mahon is on the roster of Tamworth F.C..",
+"Gavin Mahon plays for Notts County F.C..",
+"Gavin Mahon has signed with Portsmouth F.C..",
+"Gavin Mahon plays for Stevenage F.C..",
+"Gavin Mahon plays for Tamworth F.C.."
+],
+"now": [
+"Tamworth F.C."
+],
+"gone": [
+"Crystal Palace F.C.",
+"Notts County F.C.",
+"Portsmouth F.C.",
+"Queens Park Rangers F.C.",
+"Stevenage F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q219264_P286",
+"subject": "FK Budućnost Podgorica",
+"relation": "P286",
+"messages": [
+"Radislav Dragićević is the head coach of FK Budućnost Podgorica.",
+"Branko Brnović is the head coach of FK Budućnost Podgorica.",
+"FK Budućnost Podgorica is coached by Branko Brnović.",
+"Mladen Milinković is the head coach of FK Budućnost Podgorica.",
+"The head-coaching job at FK Budućnost Podgorica belongs to Mladen Milinković."
+],
+"now": [
+"Mladen Milinković"
+],
+"gone": [
+"Branko Brnović",
+"Radislav Dragićević"
+],
+"kind": "one"
+},
+{
+"id": "Q172211_P54",
+"subject": "Jamie Carragher",
+"relation": "P54",
+"messages": [
+"Jamie Carragher plays for Liverpool F.C..",
+"Jamie Carragher is on the roster of England national association football team.",
+"Liverpool F.C. is the club Jamie Carragher turns out for."
+],
+"now": [
+"Liverpool F.C."
+],
+"gone": [
+"England national association football team"
+],
+"kind": "one"
+},
+{
+"id": "Q1428440_P54",
+"subject": "Michael Clarke",
+"relation": "P54",
+"messages": [
+"Michael Clarke plays for Australia national cricket team.",
+"Michael Clarke is on the roster of Australia national cricket team.",
+"Michael Clarke has signed with Pune Warriors India.",
+"Michael Clarke plays for Australia national cricket team."
+],
+"now": [
+"Australia national cricket team"
+],
+"gone": [
+"Pune Warriors India"
+],
+"kind": "one"
+},
+{
+"id": "Q1365182_P39",
+"subject": "Meng Jianzhu",
+"relation": "P39",
+"messages": [
+"Meng Jianzhu now occupies the office of State Councilor of the People's Republic of China.",
+"Meng Jianzhu now occupies the office of Minister of Public Security of the People's Republic of China.",
+"Meng Jianzhu serves as State Councilor of the People's Republic of China."
+],
+"now": [
+"State Councilor of the People's Republic of China"
+],
+"gone": [
+"Minister of Public Security of the People's Republic of China"
+],
+"kind": "one"
+},
+{
+"id": "Q3193517_P54",
+"subject": "Karmichael Hunt",
+"relation": "P54",
+"messages": [
+"Biarritz Olympique is the club Karmichael Hunt turns out for.",
+"Queensland Reds is the club Karmichael Hunt turns out for."
+],
+"now": [
+"Queensland Reds"
+],
+"gone": [
+"Biarritz Olympique"
+],
+"kind": "one"
+},
+{
+"id": "Q26703252_P102",
+"subject": "Brian Burston",
+"relation": "P102",
+"messages": [
+"Brian Burston is affiliated with the One Nation.",
+"Brian Burston is a member of the Clive Palmer's United Australia Party.",
+"Brian Burston is affiliated with the One Nation.",
+"Brian Burston is a member of the Clive Palmer's United Australia Party."
+],
+"now": [
+"Clive Palmer's United Australia Party"
+],
+"gone": [
+"One Nation"
+],
+"kind": "one"
+},
+{
+"id": "Q172476_P488",
+"subject": "FC Girondins de Bordeaux",
+"relation": "P488",
+"messages": [
+"Jean-Louis Triaud is the chair of FC Girondins de Bordeaux.",
+"Joseph DaGrosa leads the board of FC Girondins de Bordeaux."
+],
+"now": [
+"Joseph DaGrosa"
+],
+"gone": [
+"Jean-Louis Triaud"
+],
+"kind": "one"
+},
+{
+"id": "Q911984_P108",
+"subject": "Nicolas Ghesquière",
+"relation": "P108",
+"messages": [
+"Nicolas Ghesquière is on the payroll of Balenciaga.",
+"Nicolas Ghesquière works for Louis Vuitton."
+],
+"now": [
+"Louis Vuitton"
+],
+"gone": [
+"Balenciaga"
+],
+"kind": "one"
+},
+{
+"id": "Q190916_P286",
+"subject": "Club Brugge K.V.",
+"relation": "P286",
+"messages": [
+"Michel Preud'homme is the head coach of Club Brugge K.V..",
+"Ivan Leko is the head coach of Club Brugge K.V..",
+"Michel Preud'homme runs the bench for Club Brugge K.V..",
+"Ivan Leko is the head coach of Club Brugge K.V..",
+"Ivan Leko runs the bench for Club Brugge K.V..",
+"Philippe Clement is the head coach of Club Brugge K.V..",
+"Philippe Clement runs the bench for Club Brugge K.V.."
+],
+"now": [
+"Philippe Clement"
+],
+"gone": [
+"Ivan Leko",
+"Michel Preud'homme"
+],
+"kind": "one"
+},
+{
+"id": "Q3119895_P108",
+"subject": "Nate Schierholtz",
+"relation": "P108",
+"messages": [
+"San Francisco Giants employs Nate Schierholtz.",
+"Nate Schierholtz is employed by San Francisco Giants.",
+"Nate Schierholtz is on the payroll of Chicago Cubs.",
+"Nate Schierholtz works for Philadelphia Phillies.",
+"Nate Schierholtz is on the payroll of Chicago Cubs.",
+"Chicago Cubs employs Nate Schierholtz.",
+"Washington Nationals employs Nate Schierholtz.",
+"Hiroshima Toyo Carp employs Nate Schierholtz.",
+"Texas Rangers employs Nate Schierholtz.",
+"Nate Schierholtz is on the payroll of Detroit Tigers.",
+"Detroit Tigers employs Nate Schierholtz."
+],
+"now": [
+"Detroit Tigers"
+],
+"gone": [
+"Chicago Cubs",
+"Hiroshima Toyo Carp",
+"Philadelphia Phillies",
+"San Francisco Giants",
+"Texas Rangers",
+"Washington Nationals"
+],
+"kind": "one"
+},
+{
+"id": "Q2895519_P54",
+"subject": "Ben May",
+"relation": "P54",
+"messages": [
+"Ben May is on the roster of Stevenage F.C..",
+"Ben May is on the roster of Scunthorpe United F.C..",
+"Ben May plays for Stevenage F.C..",
+"Ben May plays for Barnet F.C..",
+"Stevenage F.C. is the club Ben May turns out for.",
+"Ben May plays for Dover Athletic F.C..",
+"Ben May plays for Ebbsfleet United F.C..",
+"Ben May plays for Dover Athletic F.C..",
+"Ben May has signed with Ebbsfleet United F.C..",
+"Ben May has signed with Bromley F.C..",
+"Ben May plays for Ebbsfleet United F.C..",
+"Ben May has signed with Bromley F.C.."
+],
+"now": [
+"Bromley F.C."
+],
+"gone": [
+"Barnet F.C.",
+"Dover Athletic F.C.",
+"Ebbsfleet United F.C.",
+"Scunthorpe United F.C.",
+"Stevenage F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q2450519_P488",
+"subject": "Democratic and Republican Left",
+"relation": "P488",
+"messages": [
+"Jean-Claude Sandrier is the chair of Democratic and Republican Left.",
+"Jean-Claude Sandrier is the chair of Democratic and Republican Left.",
+"Roland Muzeau is the chair of Democratic and Republican Left.",
+"André Chassaigne is the chair of Democratic and Republican Left.",
+"Roland Muzeau leads the board of Democratic and Republican Left.",
+"André Chassaigne is the chair of Democratic and Republican Left."
+],
+"now": [
+"André Chassaigne"
+],
+"gone": [
+"Jean-Claude Sandrier",
+"Roland Muzeau"
+],
+"kind": "one"
+},
+{
+"id": "Q14431691_P54",
+"subject": "Nik Stauskas",
+"relation": "P54",
+"messages": [
+"Nik Stauskas plays for Michigan Wolverines men's basketball.",
+"Nik Stauskas has signed with Saski Baskonia."
+],
+"now": [
+"Saski Baskonia"
+],
+"gone": [
+"Michigan Wolverines men's basketball"
+],
+"kind": "one"
+},
+{
+"id": "Q592576_P488",
+"subject": "United States Department of Veterans Affairs",
+"relation": "P488",
+"messages": [
+"Eric Shinseki is the chair of United States Department of Veterans Affairs.",
+"Eric Shinseki is the chair of United States Department of Veterans Affairs.",
+"Robert A. McDonald leads the board of United States Department of Veterans Affairs.",
+"Robert A. McDonald is the chair of United States Department of Veterans Affairs."
+],
+"now": [
+"Robert A. McDonald"
+],
+"gone": [
+"Eric Shinseki"
+],
+"kind": "one"
+},
+{
+"id": "Q1235731_P39",
+"subject": "Mick Mulvaney",
+"relation": "P39",
+"messages": [
+"The position held by Mick Mulvaney is United States representative.",
+"Mick Mulvaney serves as White House Chief of Staff."
+],
+"now": [
+"White House Chief of Staff"
+],
+"gone": [
+"United States representative"
+],
+"kind": "one"
+},
+{
+"id": "Q141882_P286",
+"subject": "FC Erzgebirge Aue",
+"relation": "P286",
+"messages": [
+"Rico Schmitt is the head coach of FC Erzgebirge Aue.",
+"Karsten Baumann is the head coach of FC Erzgebirge Aue.",
+"Rico Schmitt is the head coach of FC Erzgebirge Aue.",
+"Karsten Baumann is the head coach of FC Erzgebirge Aue.",
+"Falko Götz is the head coach of FC Erzgebirge Aue.",
+"Falko Götz is the head coach of FC Erzgebirge Aue.",
+"FC Erzgebirge Aue is coached by Tomislav Stipić.",
+"Pavel Dochev runs the bench for FC Erzgebirge Aue.",
+"Tomislav Stipić is the head coach of FC Erzgebirge Aue.",
+"Pavel Dochev is the head coach of FC Erzgebirge Aue.",
+"FC Erzgebirge Aue is coached by Thomas Letsch.",
+"Domenico Tedesco runs the bench for FC Erzgebirge Aue.",
+"Pavel Dochev is the head coach of FC Erzgebirge Aue.",
+"Hannes Drews is the head coach of FC Erzgebirge Aue.",
+"FC Erzgebirge Aue is coached by Daniel Meyer.",
+"FC Erzgebirge Aue is coached by Hannes Drews.",
+"The head-coaching job at FC Erzgebirge Aue belongs to Daniel Meyer."
+],
+"now": [
+"Daniel Meyer"
+],
+"gone": [
+"Domenico Tedesco",
+"Falko Götz",
+"Hannes Drews",
+"Karsten Baumann",
+"Pavel Dochev",
+"Rico Schmitt",
+"Thomas Letsch",
+"Tomislav Stipić"
+],
+"kind": "one"
+},
+{
+"id": "Q493685_P488",
+"subject": "Centre Party",
+"relation": "P488",
+"messages": [
+"Liv Signe Navarsete is the chair of Centre Party.",
+"Trygve Slagsvold Vedum is the chair of Centre Party.",
+"The chair of Centre Party is Liv Signe Navarsete.",
+"The chair of Centre Party is Trygve Slagsvold Vedum."
+],
+"now": [
+"Trygve Slagsvold Vedum"
+],
+"gone": [
+"Liv Signe Navarsete"
+],
+"kind": "one"
+},
+{
+"id": "Q4895470_P108",
+"subject": "Gabriel Salazar",
+"relation": "P108",
+"messages": [
+"Gabriel Salazar works for University of Chile.",
+"Gabriel Salazar is on the payroll of Metropolitan University of Educational Sciences.",
+"Gabriel Salazar works for University of Chile.",
+"Metropolitan University of Educational Sciences employs Gabriel Salazar."
+],
+"now": [
+"Metropolitan University of Educational Sciences"
+],
+"gone": [
+"University of Chile"
+],
+"kind": "one"
+},
+{
+"id": "Q208602_P488",
+"subject": "Pirate Party",
+"relation": "P488",
+"messages": [
+"Rickard Falkvinge is the chair of Pirate Party.",
+"Rickard Falkvinge is the chair of Pirate Party.",
+"Pirate Party is chaired by Anna Troberg.",
+"Anna Troberg is the chair of Pirate Party.",
+"Magnus Andersson leads the board of Pirate Party."
+],
+"now": [
+"Magnus Andersson"
+],
+"gone": [
+"Anna Troberg",
+"Rickard Falkvinge"
+],
+"kind": "one"
+},
+{
+"id": "Q294387_P54",
+"subject": "Mido",
+"relation": "P54",
+"messages": [
+"Mido has signed with Zamalek SC.",
+"AFC Ajax is the club Mido turns out for.",
+"Mido is on the roster of West Ham United F.C..",
+"Mido plays for AFC Ajax.",
+"Mido is on the roster of Zamalek SC.",
+"Mido plays for Barnsley F.C..",
+"Mido plays for Zamalek SC.",
+"Mido has signed with Barnsley F.C.."
+],
+"now": [
+"Barnsley F.C."
+],
+"gone": [
+"AFC Ajax",
+"West Ham United F.C.",
+"Zamalek SC"
+],
+"kind": "one"
+},
+{
+"id": "Q11719711_P102",
+"subject": "Jana Žitňanská",
+"relation": "P102",
+"messages": [
+"Jana Žitňanská is a member of the Christian Democratic Movement.",
+"Jana Žitňanská belongs to the Christian Democratic Movement.",
+"Politically, Jana Žitňanská sits with the New Majority.",
+"Politically, Jana Žitňanská sits with the New Majority.",
+"Jana Žitňanská is affiliated with the For the People.",
+"Jana Žitňanská belongs to the New Majority.",
+"Politically, Jana Žitňanská sits with the For the People."
+],
+"now": [
+"For the People"
+],
+"gone": [
+"Christian Democratic Movement",
+"New Majority"
+],
+"kind": "one"
+},
+{
+"id": "Q16194444_P102",
+"subject": "Ian Blayney",
+"relation": "P102",
+"messages": [
+"Ian Blayney is a member of the Liberal Party of Australia (Western Australian Division).",
+"Ian Blayney is a member of the Liberal Party of Australia (Western Australian Division).",
+"Ian Blayney is a member of the National Party of Western Australia.",
+"Ian Blayney belongs to the National Party of Western Australia."
+],
+"now": [
+"National Party of Western Australia"
+],
+"gone": [
+"Liberal Party of Australia (Western Australian Division)"
+],
+"kind": "one"
+},
+{
+"id": "Q17708781_P102",
+"subject": "Floyd Shivambu",
+"relation": "P102",
+"messages": [
+"Floyd Shivambu is affiliated with the African National Congress.",
+"Floyd Shivambu is a member of the Economic Freedom Fighters."
+],
+"now": [
+"Economic Freedom Fighters"
+],
+"gone": [
+"African National Congress"
+],
+"kind": "one"
+},
+{
+"id": "Q15124_P6",
+"subject": "South Tyrol",
+"relation": "P6",
+"messages": [
+"Luis Durnwalder is the head of the government of South Tyrol.",
+"South Tyrol's government is led by Arno Kompatscher.",
+"Luis Durnwalder heads the government of South Tyrol.",
+"The government of South Tyrol is run by Arno Kompatscher."
+],
+"now": [
+"Arno Kompatscher"
+],
+"gone": [
+"Luis Durnwalder"
+],
+"kind": "one"
+},
+{
+"id": "Q11860_P39",
+"subject": "Silvio Berlusconi",
+"relation": "P39",
+"messages": [
+"Silvio Berlusconi holds the position of Prime Minister of Italy.",
+"Silvio Berlusconi now occupies the office of member of the European Parliament."
+],
+"now": [
+"member of the European Parliament"
+],
+"gone": [
+"Prime Minister of Italy"
+],
+"kind": "one"
+},
+{
+"id": "Q132404_P6",
+"subject": "Bourges",
+"relation": "P6",
+"messages": [
+"Serge Lepeltier is the head of the government of Bourges.",
+"Bourges's government is led by Pascal Blanc.",
+"Serge Lepeltier is the head of the government of Bourges.",
+"Pascal Blanc is the head of the government of Bourges."
+],
+"now": [
+"Pascal Blanc"
+],
+"gone": [
+"Serge Lepeltier"
+],
+"kind": "one"
+},
+{
+"id": "Q11576_P54",
+"subject": "Raúl González",
+"relation": "P54",
+"messages": [
+"Raúl González has signed with FC Schalke 04.",
+"Real Madrid CF is the club Raúl González turns out for.",
+"FC Schalke 04 is the club Raúl González turns out for.",
+"Raúl González plays for Al Sadd Sports Club.",
+"Raúl González plays for FC Schalke 04.",
+"Raúl González plays for Al Sadd Sports Club.",
+"Raúl González plays for New York Cosmos.",
+"Raúl González plays for Al Sadd Sports Club.",
+"Raúl González plays for New York Cosmos.",
+"Raúl González has signed with New York Cosmos.",
+"New York Cosmos is the club Raúl González turns out for."
+],
+"now": [
+"New York Cosmos"
+],
+"gone": [
+"Al Sadd Sports Club",
+"FC Schalke 04",
+"Real Madrid CF"
+],
+"kind": "one"
+},
+{
+"id": "Q5106549_P39",
+"subject": "Chris Finlayson",
+"relation": "P39",
+"messages": [
+"Chris Finlayson holds the position of Attorney-General of New Zealand.",
+"Chris Finlayson holds the position of Minister of Justice.",
+"Chris Finlayson holds the position of Attorney-General of New Zealand.",
+"The position held by Chris Finlayson is Attorney-General of New Zealand."
+],
+"now": [
+"Attorney-General of New Zealand"
+],
+"gone": [
+"Minister of Justice"
+],
+"kind": "one"
+},
+{
+"id": "Q3016167_P54",
+"subject": "Darius Boyd",
+"relation": "P54",
+"messages": [
+"Darius Boyd is on the roster of St. George Illawarra Dragons.",
+"Darius Boyd has signed with Newcastle Knights.",
+"Darius Boyd has signed with Brisbane Broncos."
+],
+"now": [
+"Brisbane Broncos"
+],
+"gone": [
+"Newcastle Knights",
+"St. George Illawarra Dragons"
+],
+"kind": "one"
+},
+{
+"id": "Q186448_P286",
+"subject": "FC Ripensia Timișoara",
+"relation": "P286",
+"messages": [
+"Paul Codrea is the head coach of FC Ripensia Timișoara.",
+"The head-coaching job at FC Ripensia Timișoara belongs to Paul Codrea.",
+"Alexandru Pelici is the head coach of FC Ripensia Timișoara.",
+"FC Ripensia Timișoara is coached by Alexandru Pelici."
+],
+"now": [
+"Alexandru Pelici"
+],
+"gone": [
+"Paul Codrea"
+],
+"kind": "one"
+},
+{
+"id": "Q19979277_P69",
+"subject": "Robert Upshaw",
+"relation": "P69",
+"messages": [
+"Robert Upshaw was educated at California State University, Fresno.",
+"Robert Upshaw attended University of Washington."
+],
+"now": [
+"University of Washington"
+],
+"gone": [
+"California State University, Fresno"
+],
+"kind": "one"
+},
+{
+"id": "Q213989_P54",
+"subject": "Scott Parker",
+"relation": "P54",
+"messages": [
+"Scott Parker plays for West Ham United F.C..",
+"Scott Parker plays for England national association football team.",
+"Scott Parker plays for Tottenham Hotspur F.C..",
+"Scott Parker has signed with England national association football team.",
+"Scott Parker plays for West Ham United F.C..",
+"Scott Parker plays for Tottenham Hotspur F.C..",
+"England national association football team is the club Scott Parker turns out for.",
+"Tottenham Hotspur F.C. is the club Scott Parker turns out for.",
+"Scott Parker is on the roster of England national association football team.",
+"Scott Parker is on the roster of Fulham F.C..",
+"Scott Parker plays for Fulham F.C.."
+],
+"now": [
+"Fulham F.C."
+],
+"gone": [
+"England national association football team",
+"Tottenham Hotspur F.C.",
+"West Ham United F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q917188_P127",
+"subject": "MS Brilliance of the Seas",
+"relation": "P127",
+"messages": [
+"MS Brilliance of the Seas is owned by Lloyds Banking Group.",
+"Ownership of MS Brilliance of the Seas rests with Royal Caribbean Group.",
+"MS Brilliance of the Seas is a subsidiary of Lloyds Banking Group.",
+"MS Brilliance of the Seas is owned by Royal Caribbean Group."
+],
+"now": [
+"Royal Caribbean Group"
+],
+"gone": [
+"Lloyds Banking Group"
+],
+"kind": "one"
+},
+{
+"id": "Q1022_P6",
+"subject": "Stuttgart",
+"relation": "P6",
+"messages": [
+"Stuttgart's government is led by Wolfgang Schuster.",
+"Fritz Kuhn is the head of the government of Stuttgart.",
+"Wolfgang Schuster is the head of the government of Stuttgart.",
+"Fritz Kuhn is the head of the government of Stuttgart."
+],
+"now": [
+"Fritz Kuhn"
+],
+"gone": [
+"Wolfgang Schuster"
+],
+"kind": "one"
+},
+{
+"id": "Q52876_P54",
+"subject": "Alfredo Zanetti",
+"relation": "P54",
+"messages": [
+"Alfredo Zanetti is on the roster of Argentina national football team.",
+"Alfredo Zanetti is on the roster of Inter Milan.",
+"Inter Milan is the club Alfredo Zanetti turns out for."
+],
+"now": [
+"Inter Milan"
+],
+"gone": [
+"Argentina national football team"
+],
+"kind": "one"
+},
+{
+"id": "Q133903_P54",
+"subject": "Virgil van Dijk",
+"relation": "P54",
+"messages": [
+"Virgil van Dijk is on the roster of Netherlands national under-19 football team.",
+"Virgil van Dijk plays for Netherlands national under-21 football team.",
+"FC Groningen is the club Virgil van Dijk turns out for.",
+"Virgil van Dijk is on the roster of Netherlands national under-21 football team.",
+"Virgil van Dijk has signed with FC Groningen.",
+"Virgil van Dijk has signed with Celtic F.C..",
+"Netherlands national under-21 football team is the club Virgil van Dijk turns out for.",
+"Virgil van Dijk plays for FC Groningen.",
+"Virgil van Dijk plays for Celtic F.C..",
+"Virgil van Dijk plays for Southampton F.C..",
+"Virgil van Dijk plays for Celtic F.C..",
+"Virgil van Dijk plays for Netherlands national association football team.",
+"Virgil van Dijk plays for Southampton F.C..",
+"Virgil van Dijk plays for Southampton F.C..",
+"Virgil van Dijk is on the roster of ACS Sepsi OSK Sfântu Gheorghe.",
+"Virgil van Dijk is on the roster of ACS Sepsi OSK Sfântu Gheorghe."
+],
+"now": [
+"ACS Sepsi OSK Sfântu Gheorghe"
+],
+"gone": [
+"Celtic F.C.",
+"FC Groningen",
+"Netherlands national association football team",
+"Netherlands national under-19 football team",
+"Netherlands national under-21 football team",
+"Southampton F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q2917373_P102",
+"subject": "Akram Hasson",
+"relation": "P102",
+"messages": [
+"Akram Hasson is a member of the Kadima.",
+"Akram Hasson is a member of the Kadima.",
+"Akram Hasson is a member of the Kulanu.",
+"Akram Hasson is a member of the Kulanu."
+],
+"now": [
+"Kulanu"
+],
+"gone": [
+"Kadima"
+],
+"kind": "one"
+},
+{
+"id": "Q19663616_P69",
+"subject": "Matt Stainbrook",
+"relation": "P69",
+"messages": [
+"Matt Stainbrook attended Western Michigan University.",
+"Matt Stainbrook attended Western Michigan University.",
+"Matt Stainbrook studied at Xavier University.",
+"Matt Stainbrook attended Xavier University."
+],
+"now": [
+"Xavier University"
+],
+"gone": [
+"Western Michigan University"
+],
+"kind": "one"
+},
+{
+"id": "Q127998_P39",
+"subject": "Mahmoud Abbas",
+"relation": "P39",
+"messages": [
+"Mahmoud Abbas now occupies the office of President of the Palestinian National Authority.",
+"The position held by Mahmoud Abbas is President of the Palestinian National Authority.",
+"Mahmoud Abbas serves as President of the State of Palestine.",
+"Mahmoud Abbas serves as President of the State of Palestine."
+],
+"now": [
+"President of the State of Palestine"
+],
+"gone": [
+"President of the Palestinian National Authority"
+],
+"kind": "one"
+},
+{
+"id": "Q103659_P6",
+"subject": "Skåne County",
+"relation": "P6",
+"messages": [
+"Margareta Pålsson is the head of the government of Skåne County.",
+"The government of Skåne County is run by Anneli Hulthén.",
+"Margareta Pålsson is the head of the government of Skåne County.",
+"Anneli Hulthén is the head of the government of Skåne County."
+],
+"now": [
+"Anneli Hulthén"
+],
+"gone": [
+"Margareta Pålsson"
+],
+"kind": "one"
+},
+{
+"id": "Q465749_P39",
+"subject": "Kristi Noem",
+"relation": "P39",
+"messages": [
+"Kristi Noem now occupies the office of United States representative.",
+"Kristi Noem now occupies the office of United States representative.",
+"Kristi Noem serves as Governor of South Dakota.",
+"Kristi Noem holds the position of Governor of South Dakota."
+],
+"now": [
+"Governor of South Dakota"
+],
+"gone": [
+"United States representative"
+],
+"kind": "one"
+},
+{
+"id": "Q1757843_P488",
+"subject": "Brothers of Italy",
+"relation": "P488",
+"messages": [
+"Ignazio La Russa is the chair of Brothers of Italy.",
+"Giorgia Meloni is the chair of Brothers of Italy.",
+"The chair of Brothers of Italy is Guido Crosetto.",
+"Giorgia Meloni is the chair of Brothers of Italy.",
+"Ignazio La Russa is the chair of Brothers of Italy.",
+"The chair of Brothers of Italy is Giorgia Meloni."
+],
+"now": [
+"Giorgia Meloni"
+],
+"gone": [
+"Guido Crosetto",
+"Ignazio La Russa"
+],
+"kind": "one"
+},
+{
+"id": "Q347505_P102",
+"subject": "Ovidiu Silaghi",
+"relation": "P102",
+"messages": [
+"Ovidiu Silaghi is a member of the National Liberal Party.",
+"Ovidiu Silaghi is a member of the Liberal Reformist Party (Romania).",
+"Ovidiu Silaghi is affiliated with the National Liberal Party.",
+"Ovidiu Silaghi is a member of the Alliance of Liberals and Democrats Party (Romania).",
+"Ovidiu Silaghi belongs to the Liberal Reformist Party (Romania).",
+"Ovidiu Silaghi is a member of the Alliance of Liberals and Democrats Party (Romania)."
+],
+"now": [
+"Alliance of Liberals and Democrats Party (Romania)"
+],
+"gone": [
+"Liberal Reformist Party (Romania)",
+"National Liberal Party"
+],
+"kind": "one"
+},
+{
+"id": "Q455854_P39",
+"subject": "Reuven Rivlin",
+"relation": "P39",
+"messages": [
+"Reuven Rivlin now occupies the office of Speaker of the Knesset.",
+"Reuven Rivlin now occupies the office of President of Israel."
+],
+"now": [
+"President of Israel"
+],
+"gone": [
+"Speaker of the Knesset"
+],
+"kind": "one"
+},
+{
+"id": "Q757253_P286",
+"subject": "FC Urartu",
+"relation": "P286",
+"messages": [
+"Volodymyr Pyatenko runs the bench for FC Urartu.",
+"Arthur Voskanyan runs the bench for FC Urartu.",
+"Arthur Voskanyan is the head coach of FC Urartu.",
+"Ilshat Faizulin is the head coach of FC Urartu.",
+"Aleksandr Grigoryan is the head coach of FC Urartu.",
+"FC Urartu is coached by Ilshat Faizulin.",
+"Aleksandr Grigoryan is the head coach of FC Urartu."
+],
+"now": [
+"Aleksandr Grigoryan"
+],
+"gone": [
+"Arthur Voskanyan",
+"Ilshat Faizulin",
+"Volodymyr Pyatenko"
+],
+"kind": "one"
+},
+{
+"id": "Q12149_P39",
+"subject": "Thein Sein",
+"relation": "P39",
+"messages": [
+"Thein Sein holds the position of Prime Minister of Myanmar.",
+"The position held by Thein Sein is Prime Minister of Myanmar.",
+"Thein Sein serves as President of Myanmar.",
+"Thein Sein serves as President of Myanmar."
+],
+"now": [
+"President of Myanmar"
+],
+"gone": [
+"Prime Minister of Myanmar"
+],
+"kind": "one"
+},
+{
+"id": "Q390690_P39",
+"subject": "Owen Smith",
+"relation": "P39",
+"messages": [
+"Owen Smith now occupies the office of Shadow Secretary of State for Wales.",
+"Owen Smith holds the position of Shadow Secretary of State for Work and Pensions.",
+"The position held by Owen Smith is Shadow Secretary of State for Wales.",
+"The position held by Owen Smith is Shadow Secretary of State for Work and Pensions.",
+"The position held by Owen Smith is Shadow Secretary of State for Northern Ireland."
+],
+"now": [
+"Shadow Secretary of State for Northern Ireland"
+],
+"gone": [
+"Shadow Secretary of State for Wales",
+"Shadow Secretary of State for Work and Pensions"
+],
+"kind": "one"
+},
+{
+"id": "Q64997834_P102",
+"subject": "Yang Shih-kuang",
+"relation": "P102",
+"messages": [
+"Yang Shih-kuang belongs to the Kuomintang.",
+"Yang Shih-kuang is a member of the Kuomintang.",
+"Yang Shih-kuang is a member of the New Party.",
+"Yang Shih-kuang is affiliated with the New Party."
+],
+"now": [
+"New Party"
+],
+"gone": [
+"Kuomintang"
+],
+"kind": "one"
+},
+{
+"id": "Q1344670_P488",
+"subject": "Christian Social People's Party",
+"relation": "P488",
+"messages": [
+"Michel Wolter is the chair of Christian Social People's Party.",
+"Christian Social People's Party is chaired by Marc Spautz.",
+"Michel Wolter is the chair of Christian Social People's Party.",
+"Marc Spautz leads the board of Christian Social People's Party.",
+"Marc Spautz is the chair of Christian Social People's Party.",
+"Frank Engel is the chair of Christian Social People's Party.",
+"Christian Social People's Party is chaired by Frank Engel."
+],
+"now": [
+"Frank Engel"
+],
+"gone": [
+"Marc Spautz",
+"Michel Wolter"
+],
+"kind": "one"
+},
+{
+"id": "Q3110042_P127",
+"subject": "Kongregate",
+"relation": "P127",
+"messages": [
+"GameStop owns Kongregate.",
+"Kongregate is a subsidiary of Modern Times Group.",
+"Kongregate is a subsidiary of GameStop.",
+"Modern Times Group owns Kongregate."
+],
+"now": [
+"Modern Times Group"
+],
+"gone": [
+"GameStop"
+],
+"kind": "one"
+},
+{
+"id": "Q55956070_P108",
+"subject": "Marie desJardins",
+"relation": "P108",
+"messages": [
+"Marie desJardins is employed by University of Maryland, Baltimore County.",
+"Marie desJardins is employed by University of Maryland, Baltimore County.",
+"Marie desJardins is on the payroll of Simmons University.",
+"Marie desJardins works for Simmons University."
+],
+"now": [
+"Simmons University"
+],
+"gone": [
+"University of Maryland, Baltimore County"
+],
+"kind": "one"
+},
+{
+"id": "Q19724671_P127",
+"subject": "Radisson Hotel Group",
+"relation": "P127",
+"messages": [
+"Radisson Hotel Group is owned by Carlson.",
+"Radisson Hotel Group is owned by Carlson.",
+"Radisson Hotel Group is a subsidiary of HNA Group.",
+"Ownership of Radisson Hotel Group rests with HNA Group.",
+"Radisson Hotel Group is owned by Jinjiang International.",
+"Radisson Hotel Group is owned by HNA Group.",
+"Radisson Hotel Group is a subsidiary of Jinjiang International."
+],
+"now": [
+"Jinjiang International"
+],
+"gone": [
+"Carlson",
+"HNA Group"
+],
+"kind": "one"
+},
+{
+"id": "Q717897_P54",
+"subject": "Alex Smith",
+"relation": "P54",
+"messages": [
+"Alex Smith plays for San Francisco 49ers.",
+"Alex Smith has signed with Kansas City Chiefs."
+],
+"now": [
+"Kansas City Chiefs"
+],
+"gone": [
+"San Francisco 49ers"
+],
+"kind": "one"
+},
+{
+"id": "Q265778_P54",
+"subject": "Adam Hammill",
+"relation": "P54",
+"messages": [
+"Adam Hammill plays for Barnsley F.C..",
+"Adam Hammill plays for England national under-21 football team.",
+"Adam Hammill plays for Wolverhampton Wanderers F.C..",
+"Adam Hammill plays for Barnsley F.C..",
+"Wolverhampton Wanderers F.C. is the club Adam Hammill turns out for.",
+"Adam Hammill plays for Huddersfield Town A.F.C..",
+"Adam Hammill plays for Middlesbrough F.C..",
+"Adam Hammill plays for Wolverhampton Wanderers F.C..",
+"Adam Hammill is on the roster of Huddersfield Town A.F.C..",
+"Adam Hammill plays for Huddersfield Town A.F.C..",
+"Adam Hammill has signed with Rotherham United F.C..",
+"Adam Hammill is on the roster of Barnsley F.C..",
+"Adam Hammill has signed with Huddersfield Town A.F.C..",
+"Adam Hammill is on the roster of Barnsley F.C.."
+],
+"now": [
+"Barnsley F.C."
+],
+"gone": [
+"England national under-21 football team",
+"Huddersfield Town A.F.C.",
+"Middlesbrough F.C.",
+"Rotherham United F.C.",
+"Wolverhampton Wanderers F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q16685387_P286",
+"subject": "Skydive Dubai-Al Ahli",
+"relation": "P286",
+"messages": [
+"Andreas Petermann runs the bench for Skydive Dubai-Al Ahli.",
+"Alberto Volpi runs the bench for Skydive Dubai-Al Ahli."
+],
+"now": [
+"Alberto Volpi"
+],
+"gone": [
+"Andreas Petermann"
+],
+"kind": "one"
+},
+{
+"id": "Q408_P6",
+"subject": "Australia",
+"relation": "P6",
+"messages": [
+"Kevin Rudd is the head of the government of Australia.",
+"The government of Australia is run by Julia Gillard.",
+"Julia Gillard is the head of the government of Australia.",
+"Tony Abbott is the head of the government of Australia.",
+"The government of Australia is run by Julia Gillard.",
+"The government of Australia is run by Kevin Rudd.",
+"Tony Abbott heads the government of Australia.",
+"Tony Abbott is the head of the government of Australia.",
+"Malcolm Turnbull is the head of the government of Australia.",
+"Malcolm Turnbull is the head of the government of Australia.",
+"Australia's government is led by Scott Morrison.",
+"Malcolm Turnbull is the head of the government of Australia.",
+"Scott Morrison is the head of the government of Australia."
+],
+"now": [
+"Scott Morrison"
+],
+"gone": [
+"Julia Gillard",
+"Kevin Rudd",
+"Malcolm Turnbull",
+"Tony Abbott"
+],
+"kind": "one"
+},
+{
+"id": "Q170134_P286",
+"subject": "SV Waldhof Mannheim",
+"relation": "P286",
+"messages": [
+"Reiner Hollich is the head coach of SV Waldhof Mannheim.",
+"SV Waldhof Mannheim is coached by Reiner Hollich.",
+"Kenan Koçak runs the bench for SV Waldhof Mannheim.",
+"The head-coaching job at SV Waldhof Mannheim belongs to Kenan Koçak.",
+"Gerd Dais is the head coach of SV Waldhof Mannheim.",
+"Kenan Koçak is the head coach of SV Waldhof Mannheim.",
+"Gerd Dais is the head coach of SV Waldhof Mannheim.",
+"Bernhard Trares is the head coach of SV Waldhof Mannheim."
+],
+"now": [
+"Bernhard Trares"
+],
+"gone": [
+"Gerd Dais",
+"Kenan Koçak",
+"Reiner Hollich"
+],
+"kind": "one"
+},
+{
+"id": "Q1183_P6",
+"subject": "Puerto Rico",
+"relation": "P6",
+"messages": [
+"Alejandro García Padilla is the head of the government of Puerto Rico.",
+"Ricardo Rosselló is the head of the government of Puerto Rico.",
+"Alejandro García Padilla is the head of the government of Puerto Rico.",
+"Ricardo Rosselló heads the government of Puerto Rico.",
+"Wanda Vázquez Garced is the head of the government of Puerto Rico.",
+"Ricardo Rosselló heads the government of Puerto Rico.",
+"The government of Puerto Rico is run by Wanda Vázquez Garced."
+],
+"now": [
+"Wanda Vázquez Garced"
+],
+"gone": [
+"Alejandro García Padilla",
+"Ricardo Rosselló"
+],
+"kind": "one"
+},
+{
+"id": "Q647_P6",
+"subject": "Rennes",
+"relation": "P6",
+"messages": [
+"Daniel Delaveau is the head of the government of Rennes.",
+"Daniel Delaveau heads the government of Rennes.",
+"The government of Rennes is run by Nathalie Appéré.",
+"Nathalie Appéré is the head of the government of Rennes."
+],
+"now": [
+"Nathalie Appéré"
+],
+"gone": [
+"Daniel Delaveau"
+],
+"kind": "one"
+},
+{
+"id": "Q18641022_P102",
+"subject": "Elena Kountoura",
+"relation": "P102",
+"messages": [
+"Elena Kountoura is a member of the New Democracy.",
+"Elena Kountoura is a member of the New Democracy.",
+"Politically, Elena Kountoura sits with the Independent Greeks.",
+"Elena Kountoura belongs to the Independent Greeks.",
+"Elena Kountoura is a member of the SYRIZA.",
+"Elena Kountoura is affiliated with the Independent Greeks.",
+"Elena Kountoura is a member of the SYRIZA."
+],
+"now": [
+"SYRIZA"
+],
+"gone": [
+"Independent Greeks",
+"New Democracy"
+],
+"kind": "one"
+},
+{
+"id": "Q891_P6",
+"subject": "Nizhny Novgorod",
+"relation": "P6",
+"messages": [
+"Nizhny Novgorod's government is led by Ivan Karnilin.",
+"Vladimir Panov heads the government of Nizhny Novgorod."
+],
+"now": [
+"Vladimir Panov"
+],
+"gone": [
+"Ivan Karnilin"
+],
+"kind": "one"
+},
+{
+"id": "Q542489_P102",
+"subject": "Omarosa Manigault Newman",
+"relation": "P102",
+"messages": [
+"Politically, Omarosa Manigault Newman sits with the Democratic Party.",
+"Omarosa Manigault Newman belongs to the Democratic Party.",
+"Omarosa Manigault Newman is a member of the Republican Party.",
+"Politically, Omarosa Manigault Newman sits with the Republican Party."
+],
+"now": [
+"Republican Party"
+],
+"gone": [
+"Democratic Party"
+],
+"kind": "one"
+},
+{
+"id": "Q752435_P488",
+"subject": "Social Democratic Party",
+"relation": "P488",
+"messages": [
+"Social Democratic Party is chaired by Victor Ponta.",
+"Nicolae-Liviu Dragnea leads the board of Social Democratic Party.",
+"Victor Ponta is the chair of Social Democratic Party.",
+"Nicolae-Liviu Dragnea leads the board of Social Democratic Party.",
+"Nicolae-Liviu Dragnea is the chair of Social Democratic Party.",
+"Marcel Ciolacu is the chair of Social Democratic Party.",
+"Marcel Ciolacu is the chair of Social Democratic Party."
+],
+"now": [
+"Marcel Ciolacu"
+],
+"gone": [
+"Nicolae-Liviu Dragnea",
+"Victor Ponta"
+],
+"kind": "one"
+},
+{
+"id": "Q86697_P108",
+"subject": "Paul Achleitner",
+"relation": "P108",
+"messages": [
+"Paul Achleitner works for Allianz SE.",
+"Paul Achleitner works for Allianz SE.",
+"Paul Achleitner works for Deutsche Bank.",
+"Paul Achleitner is on the payroll of Deutsche Bank."
+],
+"now": [
+"Deutsche Bank"
+],
+"gone": [
+"Allianz SE"
+],
+"kind": "one"
+},
+{
+"id": "Q434371_P488",
+"subject": "Bureau of Alcohol, Tobacco, Firearms and Explosives",
+"relation": "P488",
+"messages": [
+"Kenneth E. Melson is the chair of Bureau of Alcohol, Tobacco, Firearms and Explosives.",
+"Kenneth E. Melson is the chair of Bureau of Alcohol, Tobacco, Firearms and Explosives.",
+"B. Todd Jones is the chair of Bureau of Alcohol, Tobacco, Firearms and Explosives.",
+"B. Todd Jones is the chair of Bureau of Alcohol, Tobacco, Firearms and Explosives.",
+"Regina Lombardo leads the board of Bureau of Alcohol, Tobacco, Firearms and Explosives."
+],
+"now": [
+"Regina Lombardo"
+],
+"gone": [
+"B. Todd Jones",
+"Kenneth E. Melson"
+],
+"kind": "one"
+},
+{
+"id": "Q194000_P102",
+"subject": "Arnold Rüütel",
+"relation": "P102",
+"messages": [
+"Arnold Rüütel is a member of the People's Union of Estonia.",
+"Arnold Rüütel is a member of the Conservative People's Party of Estonia.",
+"Arnold Rüütel belongs to the People's Union of Estonia.",
+"Arnold Rüütel is a member of the Conservative People's Party of Estonia."
+],
+"now": [
+"Conservative People's Party of Estonia"
+],
+"gone": [
+"People's Union of Estonia"
+],
+"kind": "one"
+},
+{
+"id": "Q46074570_P108",
+"subject": "Barbara J. Anderson",
+"relation": "P108",
+"messages": [
+"Barbara J. Anderson works for University of York.",
+"Barbara J. Anderson is employed by James Cook University.",
+"Barbara J. Anderson works for Manaaki Whenua – Landcare Research.",
+"James Cook University employs Barbara J. Anderson.",
+"Barbara J. Anderson works for Manaaki Whenua – Landcare Research."
+],
+"now": [
+"Manaaki Whenua – Landcare Research"
+],
+"gone": [
+"James Cook University",
+"University of York"
+],
+"kind": "one"
+},
+{
+"id": "Q304191_P488",
+"subject": "National Coalition Party",
+"relation": "P488",
+"messages": [
+"Jyrki Katainen is the chair of National Coalition Party.",
+"National Coalition Party is chaired by Alexander Stubb.",
+"National Coalition Party is chaired by Jyrki Katainen.",
+"National Coalition Party is chaired by Alexander Stubb.",
+"National Coalition Party is chaired by Petteri Orpo.",
+"Alexander Stubb leads the board of National Coalition Party.",
+"The chair of National Coalition Party is Petteri Orpo."
+],
+"now": [
+"Petteri Orpo"
+],
+"gone": [
+"Alexander Stubb",
+"Jyrki Katainen"
+],
+"kind": "one"
+},
+{
+"id": "Q309456_P286",
+"subject": "FC Lausanne-Sport",
+"relation": "P286",
+"messages": [
+"Laurent Roussey is the head coach of FC Lausanne-Sport.",
+"Giorgio Contini is the head coach of FC Lausanne-Sport."
+],
+"now": [
+"Giorgio Contini"
+],
+"gone": [
+"Laurent Roussey"
+],
+"kind": "one"
+},
+{
+"id": "Q58085_P39",
+"subject": "Radosław Sikorski",
+"relation": "P39",
+"messages": [
+"Radosław Sikorski now occupies the office of Marshal of the Sejm.",
+"Radosław Sikorski holds the position of member of the European Parliament."
+],
+"now": [
+"member of the European Parliament"
+],
+"gone": [
+"Marshal of the Sejm"
+],
+"kind": "one"
+},
+{
+"id": "Q11360103_P102",
+"subject": "Sayuri Uenishi",
+"relation": "P102",
+"messages": [
+"Politically, Sayuri Uenishi sits with the Japan Restoration Party.",
+"Sayuri Uenishi belongs to the Japan Innovation Party.",
+"Sayuri Uenishi is affiliated with the Japan Restoration Party.",
+"Sayuri Uenishi is a member of the Japan Innovation Party."
+],
+"now": [
+"Japan Innovation Party"
+],
+"gone": [
+"Japan Restoration Party"
+],
+"kind": "one"
+},
+{
+"id": "Q192253_P286",
+"subject": "ŠK Slovan Bratislava",
+"relation": "P286",
+"messages": [
+"ŠK Slovan Bratislava is coached by Samuel Slovák.",
+"Martin Ševela is the head coach of ŠK Slovan Bratislava.",
+"Ján Kozák is the head coach of ŠK Slovan Bratislava.",
+"Martin Ševela is the head coach of ŠK Slovan Bratislava.",
+"Ján Kozák is the head coach of ŠK Slovan Bratislava."
+],
+"now": [
+"Ján Kozák"
+],
+"gone": [
+"Martin Ševela",
+"Samuel Slovák"
+],
+"kind": "one"
+},
+{
+"id": "Q29918896_P39",
+"subject": "David L. Bernhardt",
+"relation": "P39",
+"messages": [
+"David L. Bernhardt holds the position of United States Deputy Secretary of the Interior.",
+"David L. Bernhardt holds the position of United States Secretary of the Interior.",
+"David L. Bernhardt holds the position of United States Deputy Secretary of the Interior.",
+"David L. Bernhardt holds the position of United States Secretary of the Interior."
+],
+"now": [
+"United States Secretary of the Interior"
+],
+"gone": [
+"United States Deputy Secretary of the Interior"
+],
+"kind": "one"
+},
+{
+"id": "Q12589_P6",
+"subject": "Manche",
+"relation": "P6",
+"messages": [
+"Jean-François Le Grand heads the government of Manche.",
+"Jean-François Le Grand heads the government of Manche.",
+"Manche's government is led by Philippe Bas.",
+"Manche's government is led by Philippe Bas."
+],
+"now": [
+"Philippe Bas"
+],
+"gone": [
+"Jean-François Le Grand"
+],
+"kind": "one"
+},
+{
+"id": "Q1874_P6",
+"subject": "Odessa",
+"relation": "P6",
+"messages": [
+"The government of Odessa is run by Oleksiy Kostusyev.",
+"Eduard Gurwits heads the government of Odessa.",
+"Odessa's government is led by Oleksiy Kostusyev.",
+"Gennadiy Trukhanov heads the government of Odessa."
+],
+"now": [
+"Gennadiy Trukhanov"
+],
+"gone": [
+"Eduard Gurwits",
+"Oleksiy Kostusyev"
+],
+"kind": "one"
+},
+{
+"id": "Q202093_P286",
+"subject": "Heart of Midlothian F.C.",
+"relation": "P286",
+"messages": [
+"Gary Locke is the head coach of Heart of Midlothian F.C..",
+"Craig Levein is the head coach of Heart of Midlothian F.C..",
+"The head-coaching job at Heart of Midlothian F.C. belongs to Robbie Neilson."
+],
+"now": [
+"Robbie Neilson"
+],
+"gone": [
+"Craig Levein",
+"Gary Locke"
+],
+"kind": "one"
+},
+{
+"id": "Q2081399_P54",
+"subject": "Richard Chaplow",
+"relation": "P54",
+"messages": [
+"Richard Chaplow plays for Preston North End F.C..",
+"Richard Chaplow has signed with Southampton F.C..",
+"Richard Chaplow plays for Southampton F.C..",
+"Richard Chaplow plays for Southampton F.C..",
+"Richard Chaplow plays for Millwall F.C..",
+"Richard Chaplow plays for Millwall F.C..",
+"Richard Chaplow plays for Ipswich Town F.C..",
+"Doncaster Rovers F.C. is the club Richard Chaplow turns out for.",
+"Richard Chaplow plays for Millwall F.C..",
+"Richard Chaplow is on the roster of Doncaster Rovers F.C.."
+],
+"now": [
+"Doncaster Rovers F.C."
+],
+"gone": [
+"Ipswich Town F.C.",
+"Millwall F.C.",
+"Preston North End F.C.",
+"Southampton F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q16734787_P102",
+"subject": "Rob Pyne",
+"relation": "P102",
+"messages": [
+"Rob Pyne is a member of the Australian Labor Party.",
+"Politically, Rob Pyne sits with the independent politician.",
+"Rob Pyne is affiliated with the Australian Labor Party.",
+"Rob Pyne belongs to the independent politician."
+],
+"now": [
+"independent politician"
+],
+"gone": [
+"Australian Labor Party"
+],
+"kind": "one"
+},
+{
+"id": "Q656_P6",
+"subject": "Saint Petersburg",
+"relation": "P6",
+"messages": [
+"Valentina Matviyenko heads the government of Saint Petersburg.",
+"Valentina Matviyenko is the head of the government of Saint Petersburg.",
+"Georgy Poltavchenko is the head of the government of Saint Petersburg.",
+"Georgy Poltavchenko heads the government of Saint Petersburg.",
+"Georgy Poltavchenko is the head of the government of Saint Petersburg.",
+"Alexander Beglov is the head of the government of Saint Petersburg.",
+"Alexander Beglov heads the government of Saint Petersburg."
+],
+"now": [
+"Alexander Beglov"
+],
+"gone": [
+"Georgy Poltavchenko",
+"Valentina Matviyenko"
+],
+"kind": "one"
+},
+{
+"id": "Q270_P6",
+"subject": "Warsaw",
+"relation": "P6",
+"messages": [
+"Hanna Gronkiewicz-Waltz is the head of the government of Warsaw.",
+"The government of Warsaw is run by Hanna Gronkiewicz-Waltz.",
+"The government of Warsaw is run by Rafał Trzaskowski.",
+"Rafał Trzaskowski is the head of the government of Warsaw."
+],
+"now": [
+"Rafał Trzaskowski"
+],
+"gone": [
+"Hanna Gronkiewicz-Waltz"
+],
+"kind": "one"
+},
+{
+"id": "Q836991_P286",
+"subject": "Pogoń Szczecin",
+"relation": "P286",
+"messages": [
+"Dariusz Wdowczyk is the head coach of Pogoń Szczecin.",
+"Kosta Runjaić is the head coach of Pogoń Szczecin."
+],
+"now": [
+"Kosta Runjaić"
+],
+"gone": [
+"Dariusz Wdowczyk"
+],
+"kind": "one"
+},
+{
+"id": "Q1227076_P39",
+"subject": "Diosdado Cabello",
+"relation": "P39",
+"messages": [
+"Diosdado Cabello holds the position of director general.",
+"Diosdado Cabello holds the position of President of the National Assembly of Venezuela."
+],
+"now": [
+"President of the National Assembly of Venezuela"
+],
+"gone": [
+"director general"
+],
+"kind": "one"
+},
+{
+"id": "Q291447_P286",
+"subject": "AEK Larnaca F.C.",
+"relation": "P286",
+"messages": [
+"Andreas Michaelides is the head coach of AEK Larnaca F.C..",
+"Andoni Iraola is the head coach of AEK Larnaca F.C..",
+"AEK Larnaca F.C. is coached by Joan Carrillo Milán."
+],
+"now": [
+"Joan Carrillo Milán"
+],
+"gone": [
+"Andoni Iraola",
+"Andreas Michaelides"
+],
+"kind": "one"
+},
+{
+"id": "Q271491_P108",
+"subject": "Greta Van Susteren",
+"relation": "P108",
+"messages": [
+"Greta Van Susteren works for Fox News.",
+"Greta Van Susteren is employed by MSNBC."
+],
+"now": [
+"MSNBC"
+],
+"gone": [
+"Fox News"
+],
+"kind": "one"
+},
+{
+"id": "Q63929445_P102",
+"subject": "Lucy Harris",
+"relation": "P102",
+"messages": [
+"Lucy Harris is a member of the Brexit Party.",
+"Lucy Harris is a member of the Conservative Party."
+],
+"now": [
+"Conservative Party"
+],
+"gone": [
+"Brexit Party"
+],
+"kind": "one"
+},
+{
+"id": "Q15682_P6",
+"subject": "Cádiz",
+"relation": "P6",
+"messages": [
+"The government of Cádiz is run by Teófila Martínez.",
+"Cádiz's government is led by José María González Santos.",
+"Cádiz's government is led by Teófila Martínez.",
+"José María González Santos is the head of the government of Cádiz."
+],
+"now": [
+"José María González Santos"
+],
+"gone": [
+"Teófila Martínez"
+],
+"kind": "one"
+},
+{
+"id": "Q296416_P54",
+"subject": "Jermaine Pennant",
+"relation": "P54",
+"messages": [
+"Jermaine Pennant plays for Real Zaragoza.",
+"Jermaine Pennant plays for Stoke City F.C..",
+"Jermaine Pennant is on the roster of Stoke City F.C..",
+"Jermaine Pennant plays for Stoke City F.C..",
+"Jermaine Pennant plays for Wolverhampton Wanderers F.C..",
+"Jermaine Pennant plays for FC Pune City.",
+"Jermaine Pennant plays for Stoke City F.C..",
+"Jermaine Pennant plays for Wigan Athletic F.C..",
+"Jermaine Pennant plays for Tampines Rovers FC."
+],
+"now": [
+"Tampines Rovers FC"
+],
+"gone": [
+"FC Pune City",
+"Real Zaragoza",
+"Stoke City F.C.",
+"Wigan Athletic F.C.",
+"Wolverhampton Wanderers F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q161034_P286",
+"subject": "SV Wacker Burghausen",
+"relation": "P286",
+"messages": [
+"Rudolf Bommer is the head coach of SV Wacker Burghausen.",
+"Reinhard Stumpf is the head coach of SV Wacker Burghausen.",
+"The head-coaching job at SV Wacker Burghausen belongs to Georgi Donkov.",
+"SV Wacker Burghausen is coached by Uwe Wolf.",
+"SV Wacker Burghausen is coached by Georgi Donkov.",
+"Uwe Wolf is the head coach of SV Wacker Burghausen."
+],
+"now": [
+"Uwe Wolf"
+],
+"gone": [
+"Georgi Donkov",
+"Reinhard Stumpf",
+"Rudolf Bommer"
+],
+"kind": "one"
+},
+{
+"id": "Q2688242_P54",
+"subject": "Faris Haroun",
+"relation": "P54",
+"messages": [
+"Faris Haroun has signed with Beerschot AC.",
+"Middlesbrough F.C. is the club Faris Haroun turns out for.",
+"Faris Haroun is on the roster of Beerschot AC.",
+"Faris Haroun plays for Middlesbrough F.C..",
+"Cercle Brugge K.S.V. is the club Faris Haroun turns out for.",
+"Faris Haroun is on the roster of Middlesbrough F.C..",
+"Faris Haroun has signed with Blackpool F.C..",
+"Faris Haroun plays for Cercle Brugge K.S.V.."
+],
+"now": [
+"Cercle Brugge K.S.V."
+],
+"gone": [
+"Beerschot AC",
+"Blackpool F.C.",
+"Middlesbrough F.C."
+],
+"kind": "one"
+},
+{
+"id": "Q488949_P488",
+"subject": "Ministry of Employment and Labor",
+"relation": "P488",
+"messages": [
+"Ministry of Employment and Labor is chaired by Yim Tae-hee.",
+"Kim Young-joo leads the board of Ministry of Employment and Labor."
+],
+"now": [
+"Kim Young-joo"
+],
+"gone": [
+"Yim Tae-hee"
+],
+"kind": "one"
+},
+{
+"id": "Q30223742_P108",
+"subject": "Mark Aguiar",
+"relation": "P108",
+"messages": [
+"University of Rochester employs Mark Aguiar.",
+"Mark Aguiar is employed by University of Rochester.",
+"Mark Aguiar works for Princeton University.",
+"Princeton University employs Mark Aguiar."
+],
+"now": [
+"Princeton University"
+],
+"gone": [
+"University of Rochester"
+],
+"kind": "one"
+},
+{
+"id": "Q333480_P39",
+"subject": "Oliver Letwin",
+"relation": "P39",
+"messages": [
+"The position held by Oliver Letwin is minister of state.",
+"Oliver Letwin holds the position of Chancellor of the Duchy of Lancaster.",
+"Oliver Letwin holds the position of minister of state.",
+"Oliver Letwin holds the position of Chancellor of the Duchy of Lancaster."
+],
+"now": [
+"Chancellor of the Duchy of Lancaster"
+],
+"gone": [
+"minister of state"
+],
+"kind": "one"
+},
+{
+"id": "Q9303115_P39",
+"subject": "Rafał Trzaskowski",
+"relation": "P39",
+"messages": [
+"The position held by Rafał Trzaskowski is member of the European Parliament.",
+"Rafał Trzaskowski serves as Mayor of Warsaw."
+],
+"now": [
+"Mayor of Warsaw"
+],
+"gone": [
+"member of the European Parliament"
+],
+"kind": "one"
+},
+{
+"id": "Q1041_P6",
+"subject": "Senegal",
+"relation": "P6",
+"messages": [
+"Mahammed Dionne is the head of the government of Senegal.",
+"Mahammed Dionne is the head of the government of Senegal.",
+"Senegal's government is led by Macky Sall.",
+"Senegal's government is led by Macky Sall."
+],
+"now": [
+"Macky Sall"
+],
+"gone": [
+"Mahammed Dionne"
+],
+"kind": "one"
+}
+]
+}

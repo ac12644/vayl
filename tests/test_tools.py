@@ -203,8 +203,9 @@ def test_skip_is_not_reported_as_stored(uid):
 
 
 def test_forget_on_a_gated_slot_reports_the_pending_proposal(uid, monkeypatch):
-    """code_status needs approval to change, so forget PROPOSES the removal. The tool used to reply
-    'Nothing matching to retract' while a proposal sat in the queue."""
+    """In review mode forget PROPOSES the removal. The tool used to reply 'Nothing matching to retract'
+    while a proposal sat in the queue."""
+    monkeypatch.setattr(llm_memory, "_CONFIRM_MODE", "review")
     from vayl.memory.schema import load as load_schema
     monkeypatch.setattr(llm_memory, "SLOT_SCHEMA", load_schema("preset:clinical"))
     s.remember("Patient is full code.", user_id=uid)

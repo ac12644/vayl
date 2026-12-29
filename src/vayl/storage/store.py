@@ -22,12 +22,13 @@ import json
 import logging
 import math
 import os
+import re
 import threading
 import time
 
 from vayl.config import env_bool, env_int
 from vayl.memory.llm_client import _embed
-from vayl.memory.llm_memory import LLMMemory
+from vayl.memory.llm_memory import LLMMemory, _list_identity
 from vayl.memory.reconcile import Statement, Status
 from vayl.security import crypto
 from vayl.storage.db import Database
@@ -69,6 +70,11 @@ def current_tenant():
     receipts, audit), which share the store's database but not a Store instance."""
     return _TENANT.get() or "default"
 _EMBED_RAW_CHARS = 300                  # how much of the source sentence enters the vector
+
+
+def _plain(text):
+    """Text for a whole-word search: values are often stored as slugs ("shellfish_allergy")."""
+    return re.sub(r"[\s_]+", " ", str(text or "").lower()).strip()
 
 
 def _embed_text(s):
@@ -272,7 +278,9 @@ class Store:
             except Exception as e:
                 log.warning("embedding unavailable (%s); recall degrades to lexical ranking", type(e).__name__)
         to_insert = [s for s in m.statements if s.id not in loaded]
-        to_update = [s for s in m.statements if s.id in loaded and (s.status.value, s.value) != loaded[s.id]]
+        to_update = [s for s in m.statements if s.id in loaded and (
+            (s.status.value, s.value) != loaded[s.id]
+            or (any(s is n for n in need) and s._emb is not None))]     # had no vector on disk: write it
         # When a fact stopped being current, so the record can answer "what was true on date X".
         # Kept in metadata: no column, no migration. A row retired before its first save gets the save time.
         now = time.time()
@@ -298,9 +306,10 @@ class Store:
             for s in to_update:
                 # only write the embedding when we actually hold one — otherwise an unloaded vector
                 # would be overwritten with NULL and silently re-embedded on the next save
-                sets = "status=?, value=?, supersedes=?, raw=?, metadata=?"
+                sets = "status=?, value=?, supersedes=?, raw=?, metadata=?, head=?, relation=?, tail=?"
                 params = [s.status.value, self._enc(s.value), s.supersedes, self._enc(s.raw),
-                          self._enc(json.dumps(getattr(s, "metadata", None)))]
+                          self._enc(json.dumps(getattr(s, "metadata", None))), self._enc(s.head or ""),
+                          self._enc(s.relation or ""), self._enc(s.tail or "")]
                 if getattr(s, "_emb", None) is not None:
                     sets += ", embedding=?"
                     params.append(self._enc(self._emb_encode(s._emb)))
@@ -308,6 +317,12 @@ class Store:
                     f"UPDATE statements SET {sets} "
                     "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
                     (*params, self.tenant, user_id, agent_id, run_id, s.id))
+            for s in getattr(m, "_touched", ()):   # retired rows: only their metadata can change
+                self.db.execute(
+                    "UPDATE statements SET metadata=? "
+                    "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
+                    (self._enc(json.dumps(s.metadata)), self.tenant, user_id, agent_id, run_id, s.id))
+        m._touched = []
         # refresh the snapshot so a second save() in the same session diffs correctly (no dup inserts)
         m._loaded = {s.id: (s.status.value, s.value) for s in m.statements}
 
@@ -363,7 +378,9 @@ class Store:
             s = self._row_to_statement(r)
             out.append({"id": s.id, "subject": s.subject, "value": s.value, "scope": s.scope,
                         "status": s.status.value, "supersedes": s.supersedes,
-                        "confidence": s.confidence, "metadata": s.metadata})
+                        "confidence": s.confidence, "metadata": s.metadata,
+                        "source": s.source, "said": s.raw, "created_at": s.created_at,
+                        "triple": [s.head, s.relation, s.tail] if s.head else None})
         return {"space": {"user_id": user_id, "agent_id": agent_id, "run_id": run_id},
                 "count": len(out), "records": out}
 
@@ -372,14 +389,27 @@ class Store:
         `older_than_days` ago. Scope to a space with agent_id/run_id, or a whole user without.
         Returns rows erased."""
         cutoff = time.time() - float(older_than_days) * 86400
-        q = "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND created_at IS NOT NULL AND created_at < ?"
+        q = " FROM statements WHERE tenant_id=? AND user_id=? AND created_at IS NOT NULL AND created_at < ?"
         p = [self.tenant, user_id, cutoff]
         if agent_id is not None:
             q += " AND agent_id=?"; p.append(agent_id)
         if run_id is not None:
             q += " AND run_id=?"; p.append(run_id)
-        cur = self.db.execute(q, p)
+        # Edges carry no date, so purge the affected slots' edges and write back what survives. Purge
+        # first, like the erasures: if the graph is down, nothing is deleted and a retry is clean.
+        slots = (set(self.db.execute("SELECT agent_id, run_id, subject_hmac, MAX(subject)" + q
+                                     + " GROUP BY agent_id, run_id, subject_hmac", p).fetchall())
+                 if self.graph else set())
+        for a, r, _h, subj in slots:
+            self._purge_graph(ns=self._ns(user_id, a or "", r or ""), subject=self._dec(subj))
+        cur = self.db.execute("DELETE" + q, p)
         self.db.commit()
+        for a, r, h, _subj in slots:
+            try:
+                self._replay(" AND user_id=? AND agent_id=? AND run_id=? AND subject_hmac=?", (user_id, a, r, h))
+            except Exception:                    # the expired data is gone from both; only live edges are missing
+                log.warning("graph: could not write back the surviving edges; rebuild with "
+                            "vayl-migrate reproject-graph", exc_info=True)
         self._forget_plaintext()
         return cur.rowcount
 
@@ -394,14 +424,51 @@ class Store:
 
     def delete(self, user_id, subject, agent_id="", run_id=""):
         """HARD-erase every record of one subject in a memory space — including history/tombstones.
-        This is real removal (GDPR erasure), not a RETRACT: nothing is retained. Returns rows erased."""
+        This is real removal (GDPR erasure), not a RETRACT: nothing is retained, including the sentence it
+        came from on other facts. Returns rows erased."""
         self._purge_graph(ns=self._ns(user_id, agent_id, run_id), subject=subject)
-        cur = self.db.execute(
-            "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND subject_hmac=?",
-            (self.tenant, user_id, agent_id, run_id, self._bi(subject)))
-        self.db.commit()
+        space = (self.tenant, user_id, agent_id, run_id)
+        with self.db.transaction():      # the rows and the sentences go together, or not at all
+            self._scrub_sentences(space, self.history_rows(user_id, subject, agent_id, run_id), subject)
+            cur = self.db.execute(
+                "DELETE FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? "
+                "AND subject_hmac=?", (*space, self._bi(subject)))
         self._forget_plaintext()
         return cur.rowcount
+
+    def _scrub_sentences(self, space, erased, subject):
+        """Every fact keeps the sentence it came from, and one sentence can carry several facts. So erasing
+        one must also blank that sentence on the others, along with the embedding built from it (the next
+        save writes a new one). A sentence goes if it is the same message as an erased row, or names an
+        erased value: a message that only repeated the fact left no row of its own. The facts stay.
+        ponytail: decrypts the whole space, which is fine for something as rare as an erasure."""
+        said = {t for s in erased for t in (s.raw, (s.metadata or {}).get("again")) if t}
+        names = set()
+        for s in erased:
+            if s.value.startswith("(retracted"):
+                continue                                    # a tombstone; the row it retired has the value
+            names.add(_plain(s.value))
+            ident = _plain(_list_identity(s.value))         # "Penicillin (rash)" is penicillin
+            if not s.value[:1].isdigit():                   # but "30 days" is not "days"
+                names.add(ident)
+        names = {n for n in names if len(n) > 2}
+        named = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)") if names else None
+
+        def tells(text):
+            return bool(text) and (text in said or (named is not None and named.search(_plain(text)) is not None))
+
+        rows = self.db.execute(
+            "SELECT id, raw, metadata FROM statements WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? "
+            "AND subject_hmac<>?", (*space, self._bi(subject))).fetchall()
+        for sid, raw, meta in rows:
+            md = json.loads(self._dec(meta) or "null") or {}
+            if not (tells(self._dec(raw)) or tells(md.get("again")) or tells(md.get("reason"))):
+                continue
+            md = {k: v for k, v in md.items() if k not in ("again", "reason")}
+            self.db.execute(
+                "UPDATE statements SET raw=?, metadata=?, embedding=NULL "
+                "WHERE tenant_id=? AND user_id=? AND agent_id=? AND run_id=? AND id=?",
+                (self._enc(""), self._enc(json.dumps(md or None)), *space, sid))
 
     def delete_all(self, user_id, agent_id=None, run_id=None):
         """HARD-erase memory. With no agent_id/run_id, erases the ENTIRE user across all spaces
@@ -474,9 +541,14 @@ class Store:
             return 0
         if wipe:
             self.graph.delete_edges(ns_prefix=f"{self.tenant}\x1f")
+        return self._replay()
+
+    def _replay(self, where="", params=()):
+        """Write this tenant's active triples (optionally narrowed by `where`) to the graph."""
         rows = self.db.execute(
             "SELECT user_id, agent_id, run_id, head, relation, tail, subject FROM statements "
-            "WHERE tenant_id=? AND status=? ORDER BY id", (self.tenant, Status.ACTIVE.value))
+            f"WHERE tenant_id=? AND status=?{where} ORDER BY id",
+            (self.tenant, Status.ACTIVE.value, *params)).fetchall()
         written = 0
         for user_id, agent_id, run_id, head, relation, tail, subject in rows:
             head, relation, tail = self._dec(head), self._dec(relation), self._dec(tail)

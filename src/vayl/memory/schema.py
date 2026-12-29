@@ -29,13 +29,14 @@ Declaring a slot also carries two properties the rest of the system reads:
                 `favourite_colour` and unacceptable for a prescription.
     confirm   — changes to this slot are gated. `true` or "review": replacing, removing or adding to
                 a value is PROPOSED, not applied, and the current value stands until a human
-                approves. "auto": a clear change applies at once and is marked as auto-applied;
+                approves. In every other mode nobody has to answer: a proposal the second model does
+                not confirm expires (VAYL_FLAG_TTL_DAYS) and the current value stands. "auto": a clear change applies at once and is marked as auto-applied;
                 only an uncertain one (hedged, negated, future-tense, low confidence, or one that
                 would leave two anticoagulants active) is proposed. "earned": "auto" only while the
                 current extractor has earned it on this slot (enough decided changes, few later
                 corrected); until then, and for any new extractor, clear changes are queued and
-                tagged as ones it would have applied. "removal": a new list item applies at once,
-                and only removing or changing an existing one waits for a person, for a slot like
+                tagged as ones it would have applied. "removal": a new list item always applies at
+                once, and removing or changing an existing one is handled as "auto", for a slot like
                 allergies where a late addition is the hazard. VAYL_CONFIRM_MODE overrides
                 the mode for every gated slot. Reconciliation is driven by an LLM reading
                 conversational text, and "stop the warfarin" appearing in a sentence is not the
@@ -67,10 +68,13 @@ Example (VAYL_SLOT_SCHEMA=/etc/vayl/clinical.json):
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
+log = logging.getLogger(__name__)
 _NORM = re.compile(r"[^a-z0-9]+")
 
 
@@ -146,6 +150,20 @@ class SlotSchema:
         and says nothing about the rest.
         """
         return self._by_key.get(_norm(subject))
+
+    def resolve_owned(self, subject, owner):
+        """An ungated slot with the record owner's own name in front: "mohamed_salah_sports_team" is
+        `sports_team` when the owner is Mohamed Salah. Every word of the prefix must be the owner's, so
+        "john_smith_employer" on Mary Smith's record stays a separate fact."""
+        def words(x):
+            return _norm("".join(c for c in unicodedata.normalize("NFKD", str(x)) if not unicodedata.combining(c)))
+        name, mine = words(subject), set(words(owner).split("_")) - {""}
+        for s in self.slots if mine else ():
+            if not (s.confirm or s.confirm_mode):
+                for key in s.keys:
+                    if name.endswith("_" + key) and set(name[:-len(key) - 1].split("_")) <= mine:
+                        return s
+        return None
 
     def resolve_qualified(self, subject):
         """A gated slot reached through a qualifying name: "whitfield_kyc_status" is `kyc_status`.
@@ -295,4 +313,9 @@ def load(path=None):
     if path.startswith(_PRESET_PREFIX):
         return _load_preset(path[len(_PRESET_PREFIX):])
     with open(os.path.expanduser(path), encoding="utf-8") as f:
-        return from_dict(json.load(f))
+        raw = json.load(f)
+    unsaid = [str(s.get("name")) for s in raw.get("slots", []) if s.get("name") and "multi" not in s]
+    if unsaid:
+        log.warning("slot schema %s does not say whether these slots hold a list: %s. Each will keep ONE value, and a "
+                    "second one replaces the first. Add \"multi\": true for a list, or false to confirm.", path, ", ".join(unsaid))
+    return from_dict(raw)

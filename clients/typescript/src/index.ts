@@ -4,7 +4,7 @@
  * A small TypeScript client so you call the MCP tools as methods instead of hand-writing
  * `tools/call` JSON:
  *
- *   import { Vayl } from "vayl";
+ *   import { Vayl } from "@vayl.dev/client";
  *
  *   const m = await Vayl.connect({ userId: "proj_7" });   // local: spawns `vayl-mcp` over stdio
  *   await m.remember("We moved off Redux to Zustand");

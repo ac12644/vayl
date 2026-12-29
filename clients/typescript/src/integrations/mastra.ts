@@ -2,8 +2,8 @@
  * Mastra adapter — give an agent Vayl's *reconciling* long-term memory as tools.
  *
  *   import { Agent } from "@mastra/core/agent";
- *   import { Vayl } from "vayl";
- *   import { vaylTools } from "vayl/mastra";
+ *   import { Vayl } from "@vayl.dev/client";
+ *   import { vaylTools } from "@vayl.dev/client/mastra";
  *
  *   const m = await Vayl.connect({ userId: "proj_7" });
  *   const agent = new Agent({

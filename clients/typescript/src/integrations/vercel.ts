@@ -3,8 +3,8 @@
  *
  *   import { generateText, stepCountIs } from "ai";
  *   import { openai } from "@ai-sdk/openai";
- *   import { Vayl } from "vayl";
- *   import { vaylTools } from "vayl/vercel";
+ *   import { Vayl } from "@vayl.dev/client";
+ *   import { vaylTools } from "@vayl.dev/client/vercel";
  *
  *   const m = await Vayl.connect({ userId: "proj_7" });
  *   const { text } = await generateText({

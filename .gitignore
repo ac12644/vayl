@@ -3,6 +3,7 @@ __pycache__/
 build/
 dist/
 *.db
+*.db.locks/
 .venv/
 .venv-ft/          # free-threaded (3.14t) dev venv — see CONTRIBUTING
 .pytest_cache/
@@ -31,3 +32,4 @@ htmlcov/
 # raw benchmark runs: large, kept locally, never committed
 benchmarks/results/episodes*-*.json
 benchmarks/results/high_stakes*-*.json
+benchmarks/results/schema_live-*.jsonl

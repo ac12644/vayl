@@ -26,7 +26,7 @@ When a fact changes, most agent memory keeps both versions and lets the model gu
 
 - **Reconciles changes.** A new value supersedes the old one, and "we stopped X" retracts X. A retired fact is never returned as current.
 - **Keeps history.** Ask what is true now or what was true before. Every change goes on a signed, tamper-evident audit chain.
-- **Automatic, and careful about it.** On gated slots such as medications, a clear change applies by itself. An uncertain one (hedged, negated, or one that would leave two anticoagulants active) is checked by a second model that reads the message without seeing the proposed change, and it applies only if the two agree. Otherwise the old value stands and the change waits in `pending_changes`. Set `VAYL_CONFIRM_MODE=review` to have a person approve every change.
+- **Automatic, and careful about it.** On gated slots such as medications, a clear change applies by itself. An uncertain one (hedged, negated, or one that would leave two anticoagulants active) is checked by a second model that reads the message without seeing the proposed change, and it applies only if the two agree. Otherwise the old value stands and the proposal expires. Without an Anthropic key there is no second model, so clear changes apply unchecked. Set `VAYL_CONFIRM_MODE=review` to have a person approve every change.
 - **Fails towards the old value.** Pasted or retrieved text can only propose a change to a declared slot, never apply one. If the checking model can't be reached, nothing is applied unchecked. `check_before_act` blocks an action that depends on a disputed, stale or just-changed fact.
 - **Small and local.** SQLite by default, Postgres for teams. One model call to store a fact and one to answer; with a preset, up to three calls to store (extract, verify, and the second-model check). Any OpenAI-compatible model, Anthropic, Groq or a local Ollama model.
 - **Built-in presets** for clinical, support, finance, sales, coding and assistant memory.
@@ -75,7 +75,7 @@ with Vayl(user_id="cust_5521") as m:
 
 Examples for each are in [Agent frameworks](https://vayl.gitbook.io/vayl-docs/documentation/integrations/agent-frameworks).
 
-**MCP clients.** Install `vayl-mcp`, then add it to your client: [Claude Code](https://vayl.gitbook.io/vayl-docs/documentation/integrations/claude-code) · [Cursor](https://vayl.gitbook.io/vayl-docs/documentation/integrations/cursor) · [VS Code](https://vayl.gitbook.io/vayl-docs/documentation/integrations/vs-code) · [Windsurf](https://vayl.gitbook.io/vayl-docs/documentation/integrations/windsurf) · [Zed](https://vayl.gitbook.io/vayl-docs/documentation/integrations/zed) · [Cline](https://vayl.gitbook.io/vayl-docs/documentation/integrations/cline) · [Continue](https://vayl.gitbook.io/vayl-docs/documentation/integrations/continue) · [Codex CLI](https://vayl.gitbook.io/vayl-docs/documentation/integrations/codex) · [Gemini CLI](https://vayl.gitbook.io/vayl-docs/documentation/integrations/gemini-cli). For a shared team memory, run [`vayl-server`](https://vayl.gitbook.io/vayl-docs/documentation/guides/deploying-vayl-server) and call it over MCP or [REST](https://vayl.gitbook.io/vayl-docs/api-reference).
+**MCP clients.** Install `vayl-mcp`, then add it to your client: [Claude Code](https://vayl.gitbook.io/vayl-docs/documentation/integrations/claude-code) · [Cursor](https://vayl.gitbook.io/vayl-docs/documentation/integrations/cursor) · [VS Code, Windsurf, Zed, Cline, Continue, Codex CLI and Gemini CLI](https://vayl.gitbook.io/vayl-docs/documentation/integrations/other-clients). For a shared team memory, run [`vayl-server`](https://vayl.gitbook.io/vayl-docs/documentation/guides/deploying-vayl-server) and call it over MCP or [REST](https://vayl.gitbook.io/vayl-docs/api-reference).
 
 ## Documentation
 
@@ -88,7 +88,7 @@ Examples for each are in [Agent frameworks](https://vayl.gitbook.io/vayl-docs/do
 | [Safety gates and human approval](https://vayl.gitbook.io/vayl-docs/documentation/guides/safety-gates-and-human-approval) | What applies by itself, what waits, and how to approve |
 | [MCP tools](https://vayl.gitbook.io/vayl-docs/documentation/reference/mcp-tools) | All 30+ tools |
 | [Deploying vayl-server](https://vayl.gitbook.io/vayl-docs/documentation/guides/deploying-vayl-server) | Team server, auth, Docker, Postgres |
-| [Benchmarks](https://vayl.gitbook.io/vayl-docs/documentation/why-vayl/why-your-agents-memory-returns-stale-facts) | Stale-value and retraction results against Mem0 and Graphiti |
+| [Benchmarks](https://vayl.gitbook.io/vayl-docs/documentation/why-vayl) | Stale-value and retraction results against Mem0 and Graphiti |
 
 ## Contributing
 
@@ -101,5 +101,3 @@ Data is encrypted at rest by default, and Vayl sends nothing anywhere except to 
 ## License
 
 [Apache-2.0](LICENSE)
-</content>
-</invoke>

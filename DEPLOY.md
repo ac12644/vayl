@@ -128,6 +128,12 @@ Add to `docker-compose.yml`:
     depends_on: [vayl]
 # and add `caddy-data:` under top-level volumes
 ```
+Then tell Vayl its public name in `.env`. Without it, `/mcp` accepts only `localhost` as the Host and
+rejects every proxied request:
+```bash
+VAYL_ALLOWED_HOSTS=vayl.your-domain.com
+VAYL_TRUSTED_PROXY_HOPS=1
+```
 (nginx/Traefik/your ingress work the same — proxy `https://vayl.your-domain.com` → `vayl:8080`.)
 
 **Rate limiting.** Vayl has a coarse built-in backstop: `VAYL_RATE_PER_MIN` requests per client IP
@@ -156,7 +162,8 @@ principal's role.
 
 **Postgres (scale-out / multiple server processes):**
 ```bash
-# in .env:  VAYL_DATABASE_URL=postgresql://vayl:vayl@postgres:5432/vayl   (change the password!)
+# in .env:  POSTGRES_PASSWORD=<password>
+#           VAYL_DATABASE_URL=postgresql://vayl:<password>@postgres:5432/vayl
 docker compose --profile postgres up -d
 ```
 Same-space writes serialize across processes via an advisory lock; different spaces run in parallel.
@@ -180,7 +187,7 @@ in `.env` (from your vendor). Check with the `license_status` tool. Omit → Com
 `VAYL_OIDC_AUDIENCE`, `VAYL_OIDC_JWKS_URL`. Users then present an IdP JWT as the Bearer token; API keys
 still work alongside.
 
-**Graph recall (Neo4j):** `docker compose --profile graph up -d`, set `NEO4J_PASSWORD` in `.env` and `VAYL_GRAPH=1` + `NEO4J_URI=bolt://neo4j:7687` on the vayl service. Vayl refuses to start the graph without a password.
+**Graph recall (Neo4j):** `docker compose --profile graph up -d`, set `NEO4J_PASSWORD` and `VAYL_GRAPH=1` in `.env`. Vayl refuses to start the graph without a password.
 
 ---
 
@@ -194,11 +201,10 @@ still work alongside.
   them explicitly before starting several server processes, run
   `docker compose run --rm vayl vayl-migrate up`. `vayl-migrate status` shows what is applied and
   what is pending.
-- **Rolling back:** migrations are additive, so the previous release keeps running on an upgraded
-  database. Roll back the image and start it. The CHANGELOG flags any migration that isn't additive;
-  for those, restore the backup you took before upgrading. An older Vayl refuses to start on a schema
-  newer than it knows, and says which version it found, so it never writes to a schema it doesn't
-  understand.
+- **Rolling back:** restore the backup you took before upgrading, then start the previous image. If the
+  upgrade applied no migration (`vayl-migrate status`), the old image starts on the same database as it
+  is. After a migration it refuses to start and says which schema version it found, rather than write
+  to a schema it doesn't understand.
 - **Logs & metrics:** `docker compose logs -f vayl`; scrape `/metrics` (Prometheus) from your monitoring.
 - **Rotation:** rotate principal keys with `revoke_principal` + `create_principal`. For the master key,
   rotate in Vault (`VAYL_KMS=vault`).

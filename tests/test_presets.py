@@ -82,19 +82,21 @@ def test_preset_selected_via_env(monkeypatch):
     assert schema.load().resolve("allergy") is not None
 
 
-def test_only_the_costliest_slots_always_wait_for_a_person():
-    modes = {"clinical": {"code_status": "review", "allergy": "removal", "active_medication": "auto",
+def test_no_preset_slot_waits_for_a_person():
+    modes = {"clinical": {"code_status": "auto", "allergy": "removal", "active_medication": "auto",
                           "primary_diagnosis": "auto"},
-             "finance": {"kyc_status": "review", "risk_tolerance": "review", "investment_holding": "auto",
+             "finance": {"kyc_status": "auto", "risk_tolerance": "auto", "investment_holding": "auto",
                          "account_type": "auto"},
              "support": {"plan": "auto", "account_status": "auto", "entitlement": "auto"}}
     for preset, slots in modes.items():
         sc = schema.load(path=f"preset:{preset}")
         for name, mode in slots.items():
             assert sc.resolve(name).confirm_mode == mode, (preset, name)
+    for preset in schema.list_presets():
+        assert "review" not in {s.confirm_mode for s in schema.load(path=f"preset:{preset}").slots}, preset
 
 
-def test_a_new_allergy_applies_but_removing_one_waits():
+def test_a_new_allergy_applies_but_removing_one_the_text_does_not_name_as_recorded_is_held():
     from vayl.memory import llm_memory
     from vayl.memory.llm_memory import LLMMemory
     from vayl.memory.reconcile import Action

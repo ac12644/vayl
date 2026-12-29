@@ -516,7 +516,9 @@ def llm_verdict(text, rows, owner="", source=""):
 # value stands and check()/safe_recall() report the possible change to the agent.
 # On by default when an Anthropic key is present; VAYL_ESCALATE_MODEL names the model, "off" turns it off
 # (then proposals wait for a person via pending()/confirm()).
-_ESCALATE = os.environ.get("VAYL_ESCALATE_MODEL", "claude-sonnet-5-5" if os.environ.get("ANTHROPIC_API_KEY") else "")
+# An empty value means unset, as for every other setting (docker compose passes unset ones as "").
+_ESCALATE = (os.environ.get("VAYL_ESCALATE_MODEL", "").strip()
+             or ("claude-sonnet-5-5" if os.environ.get("ANTHROPIC_API_KEY") else ""))
 if _ESCALATE.lower() in ("off", "0", "false", "no", "none"):
     _ESCALATE = ""
 ESCALATE_SYS = """You read one message about a person's record and say what some fields of the record are NOW,
@@ -620,6 +622,11 @@ def _agrees(p, cur, values, multi, others=()):
     def has(x):
         return any(same_item(v, x) for v in values)
     kind = (p.metadata or {}).get("pending")
+    if kind == "REFINED":   # more detail on an item already there: the reading must carry the new wording
+        read = [v for v in values if canon(v) != canon(cur) and (not multi or same_item(v, p.value))]
+        if not multi:
+            return any(_restates(v, p.value) for v in read)
+        values = read
     if multi and same_item is _same_phrase:
         def kept(c):   # the old item read again, near word for word
             return any(_restates(v, c) for v in values)
@@ -869,9 +876,38 @@ if _CONFIRM_MODE not in ("", "auto", "review"):
     raise ValueError(f"VAYL_CONFIRM_MODE must be 'auto' or 'review', not {_CONFIRM_MODE!r}")
 
 
+# Two plain statements disagree and neither says anything changed ("X is the coach", later "Y is the coach").
+# Holding the new one for review leaves the old one being served where nobody reviews, so by default the
+# newer statement replaces it and the old value goes to history. "hold" keeps the review.
+_CONTRADICTION = os.environ.get("VAYL_CONTRADICTION", "").strip().lower() or "newest"
+if _CONTRADICTION not in ("newest", "hold"):
+    raise ValueError(f"VAYL_CONTRADICTION must be 'newest' or 'hold', not {_CONTRADICTION!r}")
+# Second-hand or unsure wording never wins that way: "someone said Aurora", "apparently she moved".
+_HEARSAY = re.compile(r"\b(?:(?:someone|somebody|they|he|she|people|rumou?rs?) (?:said|says?|told|mentioned|claims?|thinks?)"
+                      r"|(?:i|we) (?:think|believe|guess|heard|assume)|apparently|supposedly|reportedly|allegedly|rumou?red"
+                      r"|perhaps|possibly|seems?|unclear|unconfirmed)\b", re.I)
+_OWNER_NAMES = True   # "mohamed_salah_sports_team" is the slot sports_team when the owner is Mohamed Salah
+
+
 def _gate_mode(spec):
-    """'auto', 'review' or 'earned' for a gated slot; VAYL_CONFIRM_MODE overrides the slot's own mode."""
-    return _CONFIRM_MODE or getattr(spec, "confirm_mode", "") or "review"
+    """'auto', 'review' or 'earned' for a gated slot; VAYL_CONFIRM_MODE overrides the slot's own mode.
+    "removal" is "auto" for changes and removals; its new items skip the gate altogether."""
+    mode = _CONFIRM_MODE or getattr(spec, "confirm_mode", "") or "review"
+    return "auto" if mode == "removal" else mode
+
+
+def gated(subject):
+    """The slot spec if changes to `subject` are gated, else None."""
+    spec = SLOT_SCHEMA.resolve(subject)
+    return spec if spec is not None and (spec.confirm or spec.confirm_mode) else None
+
+
+# Metadata the engine writes and later trusts. A caller that could set it could hide its own proposal
+# from the queue, or keep a wrong change out of the "earned" evidence.
+ENGINE_METADATA = frozenset({
+    "pending", "why", "group", "resolved", "again", "kind", "expires", "retired_at", "auto_applied", "would_auto",
+    "extractor", "corrected", "corrected_by", "changed_by", "confirmed_by", "rejected_by", "override",
+    "refined_from", "refined_into"})
 
 
 # ── earned autonomy: a slot applies changes by itself only once the extractor has earned it ──
@@ -1017,8 +1053,13 @@ def _mentions(val, item_value):
     return bool(words) and sum(w in v for w in words) >= max(1, round(0.6 * len(words)))
 
 
+# "She may want DNR", "wants to upgrade": a possibility or a wish, not a change. Case matters: "May" is
+# the month, and so is "may 5".
+_WISH = re.compile(r"\b(?:may|(?:want|wish)(?:s|es)? to)\b(?!\s+\d)")
+
+
 def _hedged(ctx):
-    return has(ctx, HYPOTHETICAL_MARKERS) or has(ctx, SARCASM_MARKERS) or _NEGATED.search(ctx.lower()) is not None
+    return _WISH.search(ctx) is not None or has(ctx, HYPOTHETICAL_MARKERS) or has(ctx, SARCASM_MARKERS) or _NEGATED.search(ctx.lower()) is not None
 
 
 def _list_identity(value):
@@ -1101,6 +1142,9 @@ def _is_event(s):
     return ((getattr(s, "metadata", None) or {}).get("kind") == "event")
 
 
+_POLICY = "source policy"     # `why` on a proposal held by a space's reconcile policy
+
+
 class LLMMemory:
     def __init__(self, graph=None, ns="", policy=None):
         self.statements = []
@@ -1118,6 +1162,8 @@ class LLMMemory:
         self._hydrate: Callable[[], object] | None = None
         self._hydrate_history: Callable[[], list[Statement]] | None = None
         self._loaded: dict = {}
+        self._text = self._source = ""            # the message add() is working on
+        self._touched: list[Statement] = []   # retired rows whose metadata changed; save() writes them
 
     def active(self):
         return [s for s in self.statements if s.status == Status.ACTIVE]
@@ -1138,6 +1184,29 @@ class LLMMemory:
             except Exception:
                 log.warning("graph: could not retire a subject's edges; the graph may serve a stale "
                             "edge until it is rebuilt", exc_info=True)
+
+    def _gsync(self, subject):
+        """Make a slot's edges match its active facts: retire them all, then write back the current ones.
+        For changes made by id (update, confirm) and for lists, where retiring a slot's edges for one
+        item would drop its siblings."""
+        if not (self.graph and subject):
+            return
+        self._gretire(subject)
+        for s in self.active():
+            if s.subject == subject and s.head and s.relation and s.tail:
+                try:
+                    head = self.graph.head_for_subject(subject, ns=self.ns) or s.head
+                    self.graph.add_edge(head, s.relation, s.tail, ns=self.ns, subject=subject)
+                except Exception:
+                    log.warning("graph: could not write an edge; rebuild with vayl-migrate reproject-graph",
+                                exc_info=True)
+
+    @staticmethod
+    def _triple(s, o):
+        """Keep the graph triple with the fact, so the projection can be rebuilt from the store."""
+        s.head = str(o.get("head") or "")
+        s.relation = str(o.get("relation") or "")
+        s.tail = str(o.get("tail") or o.get("value") or "")
 
     def _gwrite(self, o, act):
         """Mirror a fact into the Neo4j projection as an entity triple, if a graph is attached."""
@@ -1180,19 +1249,21 @@ class LLMMemory:
         if _DEDUP_PREFILTER and text and text.strip():
             key = _norm_utterance(text)
             group = [s for s in self.statements if _norm_utterance(s.raw) == key]
-            if group and all(s.status is Status.ACTIVE for s in group):
+            if (group and all(s.status is Status.ACTIVE for s in group)
+                    and not any(_norm_utterance(s.raw) == key for s in self._retired())):
                 return [(Action.DEDUP, s.subject, s.value) for s in group]
         # A message may carry several facts; extract all, reconcile each in order.
         # `source` is stamped on every fact created — belief provenance. Show the extractor only the
         # top-k RELEVANT active facts (all of them when the space is small) so write cost stays
         # bounded as memory grows; _apply still reconciles against the full active set.
-        candidates = retrieval.embed_retrieve(text, self.active(), k=_RECONCILE_CONTEXT)
+        candidates = self._relevant(text)
         # Sentences earlier messages already carried (notes copy text forward): judged when first seen.
         # ponytail: in-memory statements only; after a reload, history rows (rejected proposals) are not
         # here, so copied text is judged afresh. Load history_statements() if that matters.
         self._old_sents = {_norm_utterance(x) for st in self.statements for x in _SENT_SPLIT.split(st.raw or "")
                            if x.strip()}
         before = {s.id for s in self.statements}
+        self._text, self._source, self._owner = text, source, owner
         was = _pairs(self.active())
         # owner (and with it the source) goes to the extractor only when the caller names the owner
         about = {k: v for k, v in (("owner", owner), ("source", source)) if v} if owner else {}
@@ -1211,7 +1282,19 @@ class LLMMemory:
             if (s.metadata or {}).get("auto_applied") or (s.metadata or {}).get("would_auto"):
                 s.metadata = {**s.metadata, "extractor": extractor_id()}
         self._attribute(new, text)
+        self._drop_stale()
         return results
+
+    def _relevant(self, text):
+        """The active facts the extractor sees: all of them, or the top-k once the space outgrows the cap.
+        load() leaves the vectors on disk, so ranking has to fetch them or it is keyword-only."""
+        active = self.active()
+        if len(active) > _RECONCILE_CONTEXT and self._hydrate:
+            try:
+                self._hydrate()
+            except Exception:
+                log.warning("could not load embeddings; ranking context by keywords", exc_info=True)
+        return retrieval.embed_retrieve(text, active, k=_RECONCILE_CONTEXT)
 
     def _verdict(self, text, source="", owner=""):
         """R12: what the first pass left undone, asked slot by slot; a new item already on the record is
@@ -1274,6 +1357,14 @@ class LLMMemory:
             view = type("Applied", (), {"subject": st.subject, "value": gone if kind == "RETRACT" else st.value,
                                         "metadata": {"pending": kind}})()
             auto.append((st, view, gone if kind == "RETRACT" or rival is not None else ""))
+        for st in self.statements:   # a refinement edits its row in place, so its id is an old one
+            md = st.metadata or {}
+            was_row = self.get(md.get("refined_from"))
+            if (st.id in before and md.get("auto_applied") and st.status is Status.ACTIVE
+                    and was_row is not None and was_row.id not in before):
+                view = type("Applied", (), {"subject": st.subject, "value": st.value,
+                                            "metadata": {"pending": "REFINED"}})()
+                auto.append((st, view, was_row.value))
         for st in self.statements:   # an ungated phrase list: a new item contradicting one on record is checked
             spec = SLOT_SCHEMA.resolve(st.subject)
             if (st.id in before or st.status is not Status.ACTIVE or spec is None or not spec.phrases
@@ -1291,10 +1382,12 @@ class LLMMemory:
             ended = ((p.metadata or {}).get("pending") == "RETRACT" and tgt is not None
                      and _said_of(self._fresh(text), tgt.value, _ENDED) and not _hedged(self._fresh(text)))
             if ((p.id in before and (p.metadata or {}).get("again") != text and not ended) or p.id in seen
-                    or (p.metadata or {}).get("why") == "pasted or retrieved text"):
+                    or (p.metadata or {}).get("why") in ("pasted or retrieved text", _POLICY)):
                 continue
             group = self.group(p.id)
             seen |= {g.id for g in group}
+            if any((g.metadata or {}).get("why") == _POLICY or self._awaits_person(g) for g in group):
+                continue
             # "suspended pending investigation" is a pause: the item stays unless a person removes it. A change
             # linked to the paused removal ("warfarin held, enoxaparin started as a bridge") waits with it.
             if any((g.metadata or {}).get("pending") == "RETRACT"
@@ -1311,12 +1404,12 @@ class LLMMemory:
         except Exception:   # no reading, no change: what applied by itself waits as a proposal, the old value stands
             for st, _, _ in auto:
                 if st.status is not Status.FLAGGED:
-                    self._unapply(st, "independent check unavailable")
+                    self._undo(st, before, "independent check unavailable")
             raise
         n_props = sum(len(g) for g in heads)
         for k, (st, _, _) in enumerate(auto):
             if decided.get(n_props + k + 1) != "apply" and st.status is not Status.FLAGGED:
-                self._unapply(st, "independent reading disagrees")
+                self._undo(st, before, "independent reading disagrees")
         out, i = [], 0
         for g in heads:
             ds = [decided.get(i + k + 1, "unsure") for k in range(len(g))]
@@ -1356,7 +1449,7 @@ class LLMMemory:
         small spaces (one per patient) should pool it across spaces in the store."""
         ext = extractor or extractor_id()
         n = errors = 0
-        for s in self.statements:
+        for s in self.statements + self._retired():
             md = s.metadata or {}
             if md.get("extractor") != ext or SLOT_SCHEMA.canonical(s.subject) != slot:
                 continue
@@ -1373,16 +1466,21 @@ class LLMMemory:
         CORRECTS it (an error of the auto-apply) or is a legitimate later change, and record that on it."""
         new = {s.id for s in later}
         for w in later:
-            for a in self._auto_targets(w, new):
+            # the corrected write may already be retired on disk; only an "earned" slot reads this evidence
+            spec = SLOT_SCHEMA.resolve(w.subject)
+            old = self._retired() if spec is not None and _gate_mode(spec) == "earned" else []
+            for a in self._auto_targets(w, new, old):
+                if any(a is x for x in old) and a not in self._touched:
+                    self._touched.append(a)            # not in statements, so tell save() about it
                 signal = self._correction(a, w, text, edit)
                 a.metadata = {**a.metadata, **({"corrected": signal, "corrected_by": w.id} if signal
                                                else {"changed_by": w.id})}
 
-    def _auto_targets(self, w, exclude):
+    def _auto_targets(self, w, exclude, old=()):
         """Earlier auto-applied writes that `w` changes: one it replaces or removes, or an auto-removal
         whose item `w` adds back."""
         out = []
-        for a in self.statements:
+        for a in [*self.statements, *old]:
             md = a.metadata or {}
             if a.id in exclude or not md.get("auto_applied") or "corrected" in md or "changed_by" in md:
                 continue
@@ -1401,7 +1499,7 @@ class LLMMemory:
             return "language"
         if a.created_at is not None and time.time() - a.created_at > _CORRECTION_WINDOW:
             return None                                # long after: the world changed, not the write
-        prior = next((x for x in self.statements if x.id == a.supersedes), None) if a.supersedes else None
+        prior = self._find(a.supersedes) if a.supersedes else None
         if a.status is Status.HISTORICAL:              # a was a removal; w adds the item back
             return "reversal"
         if prior is None:                              # a added an item; w removes it again
@@ -1411,7 +1509,7 @@ class LLMMemory:
     def _item(self, s):
         """The list item a statement is about: a removal's tombstone is about what it removed."""
         if s.status is Status.HISTORICAL and s.supersedes and str(s.value).startswith("(retracted"):
-            t = next((x for x in self.statements if x.id == s.supersedes), None)
+            t = self._find(s.supersedes)
             return t.value if t else s.value
         return s.value
 
@@ -1436,10 +1534,26 @@ class LLMMemory:
         # (a wrong proposal took correct ones down with it, 85 -> 72 of 108 under review); only
         # declared constraints link proposals.
 
+    def _undo(self, st, before, reason):
+        """Turn something this message applied by itself back into a proposal."""
+        if st.id not in before:
+            return self._unapply(st, reason)
+        # a refinement: put the old wording back on the row, and propose the new one against it
+        old = self.get(st.metadata["refined_from"])
+        pend = self._mk(st.slot, st.subject, st.value, st.scope, status=Status.FLAGGED, confidence=st.confidence,
+                        raw=self._text, source=self._source, supersedes=st.id)
+        pend.metadata = {"pending": Action.SUPERSEDE.value, "category": st.metadata.get("category") or "",
+                         "reason": reason, "why": reason}
+        pend.head, pend.relation, pend.tail = st.head, st.relation, st.tail
+        st.value, st.head, st.relation, st.tail = old.value, old.head, old.relation, old.tail
+        st._emb, st._has_emb = None, False
+        st.metadata = {k: v for k, v in st.metadata.items() if k not in ("auto_applied", "refined_from")}
+        self.statements.remove(old)
+        self.statements.append(pend)
+        self._gsync(st.subject)
+
     def _unapply(self, s, reason):
-        """Take an auto-applied change back off the record and make it a proposal instead.
-        ponytail: graph edges an auto-apply wrote stay until the next rebuild; a store with a graph
-        attached should re-project after a hold if it serves edges for gated slots."""
+        """Take an auto-applied change back off the record and make it a proposal instead."""
         rival = next((x for x in self.statements if x.id == s.supersedes), None) if s.supersedes else None
         if rival is not None and rival.status is Status.SUPERSEDED:
             rival.status = Status.ACTIVE
@@ -1450,6 +1564,7 @@ class LLMMemory:
         s.status = Status.FLAGGED
         s.metadata = {**(s.metadata or {}), "auto_applied": None, "pending": pending,
                       "reason": reason, "why": reason}
+        self._gsync(s.subject)
 
     def _stop_sweep(self, text, source=""):
         """The last safety net for a gated list: if the sentence itself says to stop a current item
@@ -1484,11 +1599,12 @@ class LLMMemory:
         extractor's own action guess (which might come back ADD/SUPERSEDE). We reuse the extractor
         only to resolve WHICH fact is meant, then force removal at high confidence."""
         out, before = [], {s.id for s in self.statements}
-        for o in llm_extract_classify(text, retrieval.embed_retrieve(text, self.active(), k=_RECONCILE_CONTEXT)):
+        for o in llm_extract_classify(text, self._relevant(text)):
             o["action"] = "RETRACT"
             o["confidence"] = max(float(o.get("confidence") or 0), 0.9)
             out.append(self._apply(o, text, source))
         self._attribute([s for s in self.statements if s.id not in before], text, edit=True)
+        self._drop_stale()
         return out
 
     def get(self, mid):
@@ -1498,9 +1614,10 @@ class LLMMemory:
     def update(self, mid, new_value, source=""):
         """Audit-preserving edit by id: retire the old value (SUPERSEDED) and add a new ACTIVE
         statement carrying `new_value`. The old value stays visible in history() — unlike a silent
-        overwrite. Returns the new statement, or None if the id isn't found."""
+        overwrite. Returns the new statement, or None if the id isn't a current fact: editing a proposal
+        would make it active beside the value it was meant to replace."""
         old = self.get(mid)
-        if old is None:
+        if old is None or old.status is not Status.ACTIVE:
             return None
         old.status = Status.SUPERSEDED
         new = self._mk(old.slot, old.subject, new_value, old.scope,
@@ -1510,6 +1627,10 @@ class LLMMemory:
             new.metadata = {k: v for k, v in old.metadata.items() if k not in ("auto_applied", "extractor")}
         self.statements.append(new)
         self._attribute([new], new.raw, edit=True)
+        if old.tail:                        # the same triple, pointing at the new value
+            new.head, new.relation, new.tail = old.head, old.relation, new_value
+        self._gsync(new.subject)
+        self._drop_stale()
         return new
 
     def history(self, subject):
@@ -1535,6 +1656,8 @@ class LLMMemory:
         # statement about the same thing reconciles against this one instead of opening a second
         # slot beside it. Undeclared subjects pass through untouched.
         spec = SLOT_SCHEMA.resolve(subj) if SLOT_SCHEMA else None
+        if spec is None and SLOT_SCHEMA and _OWNER_NAMES:
+            spec = SLOT_SCHEMA.resolve_owned(subj, getattr(self, "_owner", ""))
         qualified = False
         if spec is None and SLOT_SCHEMA:
             spec = SLOT_SCHEMA.resolve_qualified(subj)
@@ -1560,6 +1683,21 @@ class LLMMemory:
                 spec, subj = tspec, tspec.name
                 is_multi = tspec.multi
                 uncertain, why_unsure = True, "named another slot"
+        # ── A PLAIN CONTRADICTION ──
+        # The model flagged a disagreement nothing explains. A firm, unhedged, present-tense statement wins as
+        # the newer one: as an ADD it meets the same-slot rule below (or joins a list). Gated and critical
+        # slots, untrusted sources and flags about anything else still wait.
+        def may_wait(sp):
+            return sp is not None and (sp.confirm or sp.confirm_mode or sp.category.lower() in ("critical", *_CRITICAL_CATEGORIES))
+        if (act is Action.FLAG and exact and _CONTRADICTION == "newest" and not is_event
+                and time_ref in ("current", "present") and conf >= AUTO_THRESHOLD and not _hedged(ctx) and not _HEARSAY.search(ctx)
+                and str(source or "").lower() not in _PROPOSE_ONLY
+                and not may_wait(spec)):
+            if any(s.subject == subj and s.scope == scope and not _is_event(s) for s in self.active()):
+                act, target = Action.ADD, None
+            elif (target is not None and not is_multi and not _is_event(target)
+                    and not may_wait(SLOT_SCHEMA.resolve(target.subject) if SLOT_SCHEMA else None)):
+                act = Action.SUPERSEDE            # the same fact under another name, as the model pointed out
         # ── STOP ON A GATED LIST ──
         # "Warfarin stopped today" / "D/C warfarin" / a whole "Stop the warfarin." often comes back as
         # an ADD or an ARCHIVE (the model filing it as history) whose VALUE names an active list item
@@ -1617,7 +1755,7 @@ class LLMMemory:
             # HISTORICAL row — additive growth in the one place nothing ever prunes, since history
             # is never superseded. Observed: one subject accumulating five identical archived rows.
             if any(x.subject == subj and x.scope == scope and canon(x.value) == canon(val)
-                   and x.status is Status.HISTORICAL for x in self.statements):
+                   and x.status is Status.HISTORICAL for x in self.statements + self._retired()):
                 return Action.DEDUP, subj, val
             st = self._mk(f"{subj}@{scope}", subj, val, scope,
                            status=Status.HISTORICAL, confidence=conf, raw=text, source=source)
@@ -1804,6 +1942,7 @@ class LLMMemory:
                 pend = self._mk(f"{subj}@{scope}", subj, val, scope,
                                 status=Status.FLAGGED, confidence=conf, raw=text, source=source)
                 pend.metadata = {"pending": "ADD", "category": spec.category or "", **why, **shadow}
+                self._triple(pend, o)
                 self.statements.append(pend)
                 return Action.FLAG, subj, val
             elif tgt is not None:
@@ -1821,6 +1960,7 @@ class LLMMemory:
                                  status=Status.FLAGGED, confidence=conf, raw=text, source=source,
                                  supersedes=tgt.id)
                 pend.metadata = {"pending": act.value, "category": spec.category or "", **why, **shadow}
+                self._triple(pend, o)
                 self.statements.append(pend)
                 return Action.FLAG, subj, val
 
@@ -1833,6 +1973,9 @@ class LLMMemory:
                 self.statements.append(self._mk(f"{subj}@{scope}", subj, tgt.value, scope,
                                                  status=Status.FLAGGED, confidence=conf, raw=text, source=source))
                 return Action.FLAG, subj, tgt.value
+            if self._outranked(source, tgt):       # removing another source's fact is a conflict too
+                return self._hold(self._mk(f"{subj}@{scope}", subj, tgt.value, scope, confidence=conf, raw=text,
+                                           source=source), tgt, Action.RETRACT)
             tgt.status = Status.SUPERSEDED
             tomb = self._mk(f"{subj}@{scope}", subj, f"(retracted: {tgt.value})", scope,
                             status=Status.HISTORICAL, confidence=conf,
@@ -1840,8 +1983,11 @@ class LLMMemory:
             if auto_applied:
                 tomb.metadata = {"auto_applied": True}
             self.statements.append(tomb)
-            self._gretire(getattr(tgt, "subject", subj))   # drop the edge by subject (head-agnostic)
-            self._gwrite(o, Action.RETRACT)
+            if is_multi:
+                self._gsync(tgt.subject)
+            else:
+                self._gretire(getattr(tgt, "subject", subj))   # drop the edge by subject (head-agnostic)
+                self._gwrite(o, Action.RETRACT)
             return Action.RETRACT, subj, tgt.value
 
         # honest-uncertainty gate
@@ -1853,24 +1999,29 @@ class LLMMemory:
             # Source-aware guard (Feature 4): a cross-source REFINE that CHANGES the value is an
             # overwrite path, so gate it by the same policy as SUPERSEDE — else a low-authority
             # source could sneak a change in as a "refinement".
-            from vayl.memory import orgmemory
-            if (val != target.value and self.policy
-                    and orgmemory.resolve(source, getattr(target, "source", ""), self.policy) == "flag"):
-                st = self._mk(f"{subj}@{scope}", subj, val, scope,
-                               status=Status.FLAGGED, confidence=conf, raw=text, source=source)
-                self.statements.append(st)
-                return Action.FLAG, subj, val
+            if val != target.value and self._outranked(source, target):
+                st = self._mk(f"{subj}@{scope}", subj, val, scope, confidence=conf, raw=text, source=source)
+                self._triple(st, o)
+                return self._hold(st, target, Action.SUPERSEDE)
             # A refinement is still a change, so the old wording is kept as a retired row ("history is
             # kept"). The fact keeps its id with the new wording, so anything that refers to it by id
             # (a pending proposal, an agent, a later extraction) still points at the current fact.
             old = self._mk(target.slot, target.subject, target.value, target.scope, status=Status.SUPERSEDED,
                            confidence=target.confidence, raw=target.raw, source=getattr(target, "source", ""),
-                           metadata={"refined_into": target.id})
+                           metadata={"refined_into": target.id},
+                           head=target.head, relation=target.relation, tail=target.tail)
             self.statements.append(old)
-            target.value = val; target._emb = None   # value changed -> re-embed on save
+            target.value = val
+            target._emb, target._has_emb = None, False   # value changed -> re-embed on save
             target.metadata = {**(target.metadata or {}), "refined_from": old.id,
                                **({"auto_applied": True} if auto_applied else {})}
-            self._gwrite(o, Action.REFINE); return act, subj, val
+            if o.get("head") and o.get("relation"):
+                self._triple(target, o)
+            if is_multi:
+                self._gsync(target.subject)
+            else:
+                self._gwrite(o, Action.REFINE)
+            return act, subj, val
         st = self._mk(f"{subj}@{scope}", subj, val, scope, confidence=conf, raw=text, source=source)
         if is_event:
             st.metadata = {**(st.metadata or {}), "kind": "event"}
@@ -1885,10 +2036,7 @@ class LLMMemory:
             # Declaring a slot's category is what makes the critical-fact channel usable: an
             # operator names the slots once instead of every caller remembering to tag each write.
             st.metadata = {**(st.metadata or {}), "category": spec.category}
-        # Keep the graph triple with the fact, so the projection can be rebuilt from the store.
-        st.head = str(o.get("head") or "")
-        st.relation = str(o.get("relation") or "")
-        st.tail = str(o.get("tail") or o.get("value") or "")
+        self._triple(st, o)
         if act == Action.FLAG:
             st.status = Status.FLAGGED
             st.metadata = {**(st.metadata or {}), "expires": time.time() + _FLAG_TTL}
@@ -1932,17 +2080,55 @@ class LLMMemory:
             if rival is not None:
                 # Source-aware reconciliation (Feature 4): whether a new source may overwrite
                 # another's active fact is a policy decision; on 'flag' the current value STANDS.
-                from vayl.memory import orgmemory
-                if orgmemory.resolve(source, getattr(rival, "source", ""), self.policy) == "flag":
-                    st.status = Status.FLAGGED
-                    act = Action.FLAG
-                else:
-                    rival.status = Status.SUPERSEDED; st.supersedes = rival.id
-                    act = Action.SUPERSEDE
-                    self._gretire(rival.subject)   # retire the old edge by subject before writing the new
+                if self._outranked(source, rival):
+                    return self._hold(st, rival, Action.SUPERSEDE)
+                rival.status = Status.SUPERSEDED; st.supersedes = rival.id
+                act = Action.SUPERSEDE
+                self._gretire(rival.subject)   # retire the old edge by subject before writing the new
         self.statements.append(st)
-        self._gwrite(o, act)
+        if is_multi and act == Action.SUPERSEDE:
+            self._gsync(subj)
+        else:
+            self._gwrite(o, act)
         return act, subj, val
+
+    def _awaits_person(self, s):
+        """True if this deployment asked for a person to decide proposal `s`: a "review" slot, or a
+        space whose source policy is REVIEW. Everything else is decided, or left to expire."""
+        from vayl.memory.orgmemory import ReconcileMode
+        if (s.metadata or {}).get("why") == _POLICY:
+            return self.policy is not None and self.policy.mode is ReconcileMode.REVIEW
+        spec = SLOT_SCHEMA.resolve(s.subject)
+        return spec is not None and _gate_mode(spec) == "review"
+
+    def _expired(self, s, now=None):
+        """Nobody has to answer a proposal: after VAYL_FLAG_TTL_DAYS the current value has stood."""
+        return (s.created_at is not None and (now or time.time()) - s.created_at > _FLAG_TTL
+                and not self._awaits_person(s))
+
+    def _disputed(self, s, now):
+        """A flagged statement that still blocks acting on the slot."""
+        md = s.metadata or {}
+        if s.status is not Status.FLAGGED:
+            return False
+        return not self._expired(s, now) if md.get("pending") else md.get("expires", now + 1) > now
+
+    def _outranked(self, source, target):
+        """True if the space's source policy says `source` may not change `target`'s fact."""
+        from vayl.memory import orgmemory
+        return orgmemory.resolve(source, getattr(target, "source", ""), self.policy) == "flag"
+
+    def _hold(self, st, target, kind):
+        """A change the source policy forbids: `target` stands and `st` waits as a proposal, so it shows in
+        pending_changes and can be decided. The blind judge never decides it: who may write is policy."""
+        if any(p.supersedes == target.id and (p.metadata or {}).get("pending") == kind.value
+               and canon(p.value) == canon(st.value) for p in self.pending()):
+            return Action.DEDUP, st.subject, st.value
+        st.status, st.supersedes = Status.FLAGGED, target.id
+        st.metadata = {**{k: v for k, v in (st.metadata or {}).items() if k != "auto_applied"},
+                       "pending": kind.value, "why": _POLICY}
+        self.statements.append(st)
+        return Action.FLAG, st.subject, st.value
 
     def view(self):
         act = self.active()
@@ -2026,9 +2212,9 @@ class LLMMemory:
         return answer
 
     def pending(self):
-        """Proposed changes awaiting a human decision, oldest first."""
-        return [s for s in self.statements
-                if s.status is Status.FLAGGED and (s.metadata or {}).get("pending")]
+        """Proposed changes nobody has decided and that have not expired, oldest first."""
+        return [s for s in self.statements if s.status is Status.FLAGGED
+                and (s.metadata or {}).get("pending") and not self._expired(s)]
 
     def group(self, mid):
         """The pending proposals decided together with `mid`: its linked group, or just itself."""
@@ -2056,6 +2242,28 @@ class LLMMemory:
         target = next((s for s in self.statements if s.id == st.supersedes), None)
         return target is None or target.status is not Status.ACTIVE
 
+    def _drop_stale(self):
+        """Close proposals that can no longer apply, so they neither sit in the queue nor keep check()
+        blocked. They stay in history. A removal follows its item: if the item only changed (a new
+        dose), the proposed stop now points at the current row instead of being lost."""
+        for s in self.statements:
+            if s.status is Status.FLAGGED and (s.metadata or {}).get("pending") and self._expired(s):
+                s.status = Status.HISTORICAL
+                s.metadata = {**s.metadata, "pending": None, "resolved": "expired"}
+        for p in self.pending():
+            tgt = self.get(p.supersedes) if p.supersedes else None
+            if (p.metadata or {}).get("pending") == Action.RETRACT.value and (tgt is None or tgt.status is not Status.ACTIVE):
+                now = next((s for s in self.active() if p.supersedes and s.supersedes == p.supersedes
+                            and _list_identity(s.value) == _list_identity(p.value)), None)
+                if now is not None:
+                    p.supersedes, p.value = now.id, now.value
+        for p in self.pending():
+            members = self.group(p.id)                 # empty once its group was closed
+            if any(self._stale(s) for s in members):
+                for s in members:
+                    s.status = Status.HISTORICAL
+                    s.metadata = {**(s.metadata or {}), "pending": None, "resolved": "stale"}
+
     def confirm(self, mid, source="", override=False):
         """Apply a pending change and every change linked to it, as one decision. Returns
         (Action, subject, value) for `mid`, or None if it isn't pending or the group went stale.
@@ -2069,8 +2277,7 @@ class LLMMemory:
         if not members:
             return None
         if any(self._stale(s) for s in members):
-            for s in members:                          # whole or not at all, stale included
-                s.metadata = {**(s.metadata or {}), "pending": None, "resolved": "stale"}
+            self._drop_stale()                         # whole or not at all, stale included
             return None
         bad = self.violations(mid)
         if bad and not override:
@@ -2080,6 +2287,7 @@ class LLMMemory:
                                       f"{', '.join(items)} would all be current")
         done = {s.id: self._confirm_one(s, source, bool(bad)) for s in members}
         self._attribute(members, members[0].raw)
+        self._drop_stale()
         return done[mid]
 
     def _confirm_one(self, st, source, overridden):
@@ -2088,15 +2296,17 @@ class LLMMemory:
                        "confirmed_by": source or "unknown", **({"override": True} if overridden else {})}
         if proposed == "ADD":                          # a new list item: nothing is replaced
             st.status = Status.ACTIVE
+            self._gsync(st.subject)
             return Action.ADD, st.subject, st.value
         target = next(s for s in self.statements if s.id == st.supersedes)
         target.status = Status.SUPERSEDED
-        self._gretire(target.subject)
         if proposed == Action.RETRACT.value:
             st.status = Status.HISTORICAL
             st.value = f"(retracted: {target.value})"
+            self._gsync(target.subject)
             return Action.RETRACT, st.subject, target.value
         st.status = Status.ACTIVE
+        self._gsync(st.subject)
         return Action.SUPERSEDE, st.subject, st.value
 
     def reject(self, mid, source=""):
@@ -2112,6 +2322,17 @@ class LLMMemory:
                            "resolved": "rejected", "rejected_by": source or "unknown"}
         st = next(s for s in members if s.id == mid)
         return Action.SKIP, st.subject, st.value
+
+    def _retired(self):
+        """Retired rows that are only on disk. `load()` leaves them there, so any check about the past
+        must look here as well as in `statements`: reading `statements` alone works in a long-lived
+        memory and silently finds nothing in the server, which reloads on every call."""
+        here = {s.id for s in self.statements}
+        return [s for s in self._history() if s.id not in here]
+
+    def _find(self, mid):
+        """A statement by id, current or retired."""
+        return self.get(mid) or next((s for s in self._retired() if s.id == mid), None)
 
     def _history(self):
         """Retired statements for this space, fetched once and cached.
@@ -2143,9 +2364,7 @@ class LLMMemory:
         now = now if now is not None else time.time()
         # A plain FLAG nobody resolved stops blocking once it expires; a pending proposal never expires.
         facts = [s for s in self.statements
-                 if s.subject == subject and (s.status is Status.ACTIVE or (
-                     s.status is Status.FLAGGED and ((s.metadata or {}).get("pending")
-                                                     or (s.metadata or {}).get("expires", now + 1) > now)))]
+                 if s.subject == subject and (s.status is Status.ACTIVE or self._disputed(s, now))]
         if not facts:
             return {"ok": False, "subject": subject,
                     "reasons": ["no active fact for this subject — nothing safe to act on"], "facts": []}
@@ -2184,7 +2403,7 @@ class LLMMemory:
             subjects.add(p["subject"])
         if policy.block_on_flagged:
             for s in self.statements:
-                if s.status == Status.FLAGGED and s.subject in subjects:
+                if self._disputed(s, now) and s.subject in subjects:
                     reasons.append(f"unresolved conflict on '{s.subject}' — the value is disputed")
         reasons = list(dict.fromkeys(reasons))
         ok = len(reasons) == 0

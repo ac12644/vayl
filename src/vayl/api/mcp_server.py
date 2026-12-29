@@ -37,6 +37,7 @@ from vayl.licensing import receipts as receipts_mod
 from vayl.licensing.receipts import Receipts
 from vayl.memory import llm_memory
 from vayl.memory.decisions import Decisions
+from vayl.memory.reconcile import Status
 from vayl.security import crypto
 from vayl.security.audit import Audit
 from vayl.storage.store import Store, bind_tenant, reset_tenant
@@ -205,6 +206,14 @@ def _critical(spec):
     return cats or None
 
 
+def _no_answer_needed(m):
+    """Said after a change that was not applied, unless this deployment has a person decide. Without it an
+    agent reads "flagged for review" and goes to ask someone."""
+    if any(m._awaits_person(p) for p in m.pending()):
+        return ""
+    return "\nNobody needs to act on this: the current value stands, and the proposal expires by itself."
+
+
 def _space_key(user_id, agent_id="", run_id=""):
     """The advisory-lock key for one memory space (tenant-qualified). On Postgres this serializes
     same-space statement writes ACROSS vayl-server processes (via pg_advisory_xact_lock), so multiple
@@ -288,6 +297,9 @@ def remember(text: str, user_id: str = "default", agent_id: str = "", run_id: st
     reconciliation in a shared space (see set_reconcile_policy). Examples: 'We switched from Zustand
     to Redux Toolkit', 'Alice is the new team lead'."""
     def go():
+        reserved = sorted(llm_memory.ENGINE_METADATA & set(metadata or {}))
+        if reserved:
+            return f"Nothing stored: metadata may not set {', '.join(reserved)}, which Vayl uses itself."
         if not _may_write_as(source):
             return _deny("remember", f"not authorized to write as trusted source '{source}'",
                          f"Access denied: '{source}' is a trusted source (VAYL_TRUSTED_SOURCES), so its "
@@ -300,11 +312,9 @@ def remember(text: str, user_id: str = "default", agent_id: str = "", run_id: st
             if metadata:
                 for s in m.statements:
                     if s.id not in before:
-                        # Merge rather than assign-if-empty. The engine now stamps its own
-                        # metadata (kind=event), and an assign-if-None rule silently dropped
-                        # the caller's tags on exactly those facts — including `category`,
-                        # which decides whether a fact is treated as critical.
-                        s.metadata = {**(s.metadata or {}), **metadata}
+                        # Merge, and the engine's keys win: a declared slot's `category` decides
+                        # whether a fact is always recalled, so a caller must not replace it.
+                        s.metadata = {**metadata, **{k: v for k, v in (s.metadata or {}).items() if v != ""}}
             _store.save(user_id, m, agent_id, run_id)
         _metrics.record_actions([a.value for a, _s, _v in results])
         _audit.record("remember", user_id, agent_id, run_id,
@@ -323,7 +333,7 @@ def remember(text: str, user_id: str = "default", agent_id: str = "", run_id: st
             out.append("Stored: " + "; ".join(f"[{a.value}] {s} = {v}" for a, s, v in stored))
         if flagged:
             out.append("Not applied, flagged for review: "
-                       + "; ".join(f"[{a.value}] {s} = {v}" for a, s, v in flagged))
+                       + "; ".join(f"[{a.value}] {s} = {v}" for a, s, v in flagged) + _no_answer_needed(m))
         if skipped:
             out.append("Not stored (hypothetical, sarcasm, or nothing to change): "
                        + "; ".join(f"{s} = {v}" for s, v in skipped))
@@ -411,7 +421,7 @@ def forget(text: str, user_id: str = "default", agent_id: str = "", run_id: str 
         if by["FLAG"]:
             out.append("Proposed for removal, awaiting approval (the value stays current until someone "
                        "approves it with confirm_change; see pending_changes): "
-                       + "; ".join(f"{s} = {v}" for s, v in by["FLAG"]))
+                       + "; ".join(f"{s} = {v}" for s, v in by["FLAG"]) + _no_answer_needed(m))
         if by["DEDUP"]:
             out.append("Already awaiting approval (see pending_changes): "
                        + "; ".join(s for s, _v in by["DEDUP"]))
@@ -438,13 +448,21 @@ def get_memory(memory_id: int, user_id: str = "default", agent_id: str = "", run
 def update_memory(memory_id: int, new_value: str, user_id: str = "default",
                   agent_id: str = "", run_id: str = "") -> str:
     """Correct a memory by id (the `#id` from `list_memories`). Audit-preserving: the old value is
-    retired to history and the new value becomes active — so the change still shows up in `history`."""
+    retired to history and the new value becomes active — so the change still shows up in `history`.
+    This skips the checks `remember` makes, so on a slot with gated changes (a medication, a code
+    status) an agent must use `remember` with what was actually said."""
     def go():
         with _store.db.space_lock(_space_key(user_id, agent_id, run_id)):
             m = _store.load(user_id, agent_id, run_id)
             old = m.get(memory_id)
             if old is None:
                 return f"No memory with id #{memory_id}."
+            if old.status is not Status.ACTIVE:
+                return f"#{memory_id} is a proposed value, not a current fact, so it can't be edited. Nothing changed."
+            if llm_memory.gated(old.subject) and not _current_principal().can(C.APPROVE):
+                return _deny("update_memory", f"direct edit of gated slot '{old.subject}'",
+                             f"Access denied: changes to '{old.subject}' are checked before they apply, and "
+                             f"update_memory skips the check. Call `remember` with what was said instead.")
             prev = old.value
             new = m.update(memory_id, new_value)
             _store.save(user_id, m, agent_id, run_id)
@@ -746,10 +764,11 @@ def get_reconcile_policy(user_id: str = "default", agent_id: str = "", run_id: s
 
 @mcp.tool(annotations=_ro("List changes awaiting human approval", open_world=False))
 def pending_changes(user_id: str = "default", agent_id: str = "", run_id: str = "") -> str:
-    """List proposed changes to confirm-required slots that have NOT been applied.
+    """List proposed changes that have NOT been applied; the current value stands.
 
-    Slots declared with "confirm" in the slot schema do not auto-apply a replacement or removal —
-    the current value stands until a person approves. This is the queue of what is waiting."""
+    An uncertain change to a gated slot, or one held by a source policy, is listed here. Nobody has to
+    answer: it closes by itself after VAYL_FLAG_TTL_DAYS (14). Only a deployment that chose "review"
+    waits for a person. confirm_change and reject_change decide one early."""
     def go():
         m = _store.load(user_id, agent_id, run_id)
         rows = m.pending()
@@ -813,6 +832,7 @@ def confirm_change(memory_id: int, user_id: str = "default", agent_id: str = "",
                 return (f"Not approved: {e}. Nothing was changed. If this is intended, approve again "
                         "with override=true; otherwise propose the missing removal first.")
             if res is None:
+                _store.save(user_id, m, agent_id, run_id)   # a stale proposal was closed
                 return (f"#{memory_id} is not awaiting approval. It may have been decided already, "
                         f"or the value it would have replaced has since changed — in which case the "
                         f"proposal is stale and should be re-made against the current value.")
@@ -1167,6 +1187,11 @@ def startup():
     configure_logging()
     from vayl.memory.llm_client import _provider
     _provider()
+    unchecked = [sp.name for sp in llm_memory.SLOT_SCHEMA.slots
+                 if llm_memory.gated(sp.name) and llm_memory._gate_mode(sp) != "review"]
+    if unchecked and not llm_memory._ESCALATE:
+        log.warning("changes to %s apply without a second-model check. Set ANTHROPIC_API_KEY to turn it on, "
+                    "or VAYL_CONFIRM_MODE=review to have a person approve them.", ", ".join(unchecked))
 
 
 def main():

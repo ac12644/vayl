@@ -92,14 +92,14 @@ A gated slot has a mode, set with `"confirm"` in the schema:
 
 | `confirm` | What happens to a change |
 | --- | --- |
-| `"auto"` | A clear change applies at once and is marked `auto_applied` in history. Only an uncertain one waits in the queue. |
-| `"review"` or `true` | Every change waits for a person. |
-| `"removal"` | A new list item applies at once. Removing or changing an existing one waits for a person. |
+| `"auto"` | A clear change applies at once and is marked `auto_applied` in history. An uncertain one applies only if the second model agrees with it; otherwise the current value stands and the proposal expires. Nobody has to answer. |
+| `"review"` or `true` | Every change waits for a person, and only a person decides it. |
+| `"removal"` | A new list item always applies at once. Removing or changing an existing one is handled like `"auto"`. |
 | `false` | No gate. |
 
-In the clinical preset, `active_medication` and `primary_diagnosis` are `"auto"`, `code_status` is `"review"`, and `allergy` is `"removal"`, because a new allergy must show immediately but losing a recorded one is dangerous. `VAYL_CONFIRM_MODE=review` (or `auto`) overrides the mode for every gated slot, for a deployment whose policy requires sign-off on everything.
+No preset waits for a person. In the clinical preset, `active_medication`, `primary_diagnosis` and `code_status` are `"auto"`, and `allergy` is `"removal"`, because a new allergy must show immediately. The second model needs `ANTHROPIC_API_KEY`; without it, clear changes apply with no second check, uncertain ones are never applied, and Vayl logs a warning at startup. A proposal nobody decided closes after `VAYL_FLAG_TTL_DAYS` (14). `VAYL_CONFIRM_MODE=review` (or `auto`) overrides the mode for every gated slot, for a deployment whose policy requires sign-off on everything.
 
-In `"auto"` mode a change waits for a person instead of applying when any of these holds:
+In `"auto"` mode a change counts as uncertain when any of these holds:
 
 * the sentence hedges or negates ("probably stop it if …", "do not stop the warfarin", "don't switch her yet");
 * it is an order for later ("start apixaban tomorrow");
@@ -112,7 +112,7 @@ Everything applied automatically stays in history and in the audit log, so a rev
 
 ### Who can approve
 
-`confirm_change` and `reject_change` need the **`approve`** capability, which only the `admin` and `member` roles have (0.6.0). An agent key can propose a change but can't approve its own proposal, or quietly discard the queue:
+`confirm_change` and `reject_change` need the **`approve`** capability, which only the `admin` and `member` roles have (0.6.0). An agent key can propose a change but can't approve its own proposal, or quietly discard the queue. It can't use `update_memory` on a gated slot either, since that skips the checks: it has to call `remember` with what was said.
 
 ```
 Access denied: 'confirm_change' requires the 'approve' capability; your role(s) ['agent'] do not grant it.
@@ -127,9 +127,9 @@ The approver recorded in the audit log is the authenticated caller, as `name [pr
 * Stop language that names a current list item ("warfarin stopped today", "D/C warfarin") is proposed as a removal, even when the model files it as history or as a new entry. A hold ("hold metformin tonight") is not a stop, and hedged text ("probably stop it if …") never becomes one.
 * A future-tense order on a gated slot ("increase metformin to 1000 mg", "start apixaban") goes to the queue too.
 * A change the model aims at a gated fact goes through that fact's gate, even if the model names a different subject for it.
-* Before approving a new anticoagulant, the reviewer is warned if another one would stay current. `pending_changes` and `confirm_change` both show `⚠ … two anticoagulants`. It's a warning, not a block: an overlap can be intended. Common brand names (Coumadin, Eliquis, Xarelto, Pradaxa, Savaysa, Lovenox) are matched to their generic names. For anything wider, map drug names upstream, for example to RxNorm, before they reach Vayl.
+* Approving a change that would leave two anticoagulants current is refused. `pending_changes` marks such a proposal with `⚠ approving now would break one_anticoagulant`, and `confirm_change` applies it only with `override=true`, for an overlap that is intended (bridging). Common brand names (Coumadin, Eliquis, Xarelto, Pradaxa, Savaysa, Lovenox) are matched to their generic names. For anything wider, map drug names upstream, for example to RxNorm, before they reach Vayl.
 * Proposing the same change twice queues it once.
-* A proposal can't be confirmed once the value it would have replaced has changed. It was made against state that no longer holds; `confirm_change` says so and the change must be proposed again.
+* A proposal closes by itself once the value it would have replaced has changed: it was made against state that no longer holds, and it stays in history. A proposed removal follows its item through a dose change instead, so a pending stop isn't lost.
 * A rejected proposal is kept as history: that someone proposed it is worth auditing.
 
 `forget` on a confirm-gated slot queues a removal proposal and says so; `pending_changes()` lists it as `REMOVE <subject>: '<value>'`:
@@ -187,10 +187,10 @@ By default the extractor names its own slots, which suits open-ended memory. For
 
 ```json
 {"slots": [
-  {"name": "allergy", "category": "critical", "verbatim": true, "multi": true, "confirm": false,
+  {"name": "allergy", "category": "critical", "verbatim": true, "multi": true, "confirm": "removal",
    "description": "a substance the patient reacts to, and the reaction",
    "aliases": ["allergies", "patient_allergy", "drug_allergy", "known_allergies"]},
-  {"name": "active_medication", "category": "critical", "verbatim": true, "multi": true, "confirm": true,
+  {"name": "active_medication", "category": "critical", "verbatim": true, "multi": true, "confirm": "auto",
    "description": "a medication the patient is currently taking, with dose and frequency",
    "aliases": ["current_medication", "medication", "prescribed_medication", "meds"]}
 ]}
@@ -206,7 +206,7 @@ That is an excerpt of `preset:clinical`, which also declares `code_status` (crit
 | `category` | `""` | Tags every fact in the slot. Feeds the critical-fact channel. |
 | `verbatim` | `false` | Store the value exactly as stated. Normalizing is lossy: fine for a colour, unacceptable for a dose. |
 | `multi` | `false` | The slot holds a list. A new distinct value is added alongside the others instead of replacing them, and a change or removal applies to the matching item (the drug, not the whole list). |
-| `confirm` | `false` | Route replacements and removals through the approval queue above. |
+| `confirm` | `false` | Gate changes to the slot: `"auto"`, `"review"` (or `true`), `"removal"` or `"earned"`, as described above. |
 
 A missing file, malformed JSON or unknown preset stops Vayl at startup rather than falling back to no schema. With no schema set, behaviour is unchanged.
 

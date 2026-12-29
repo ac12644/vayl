@@ -102,7 +102,7 @@ The extractor sees at most `VAYL_RECONCILE_CONTEXT` (default 40) of the most rel
 * **Encryption at rest** is on by default (`VAYL_ENCRYPT`). Content columns (slot, subject, value, raw text, metadata, source, embedding, graph triple) are Fernet-encrypted per field. A blind HMAC index on the subject keeps equality lookups working. IDs, status, confidence and scope stay in plaintext.
 * **Caches.** Decrypted short fields and decoded vectors are cached in process memory. `VAYL_DECRYPT_CACHE=off` disables both, and `VAYL_VECTOR_CACHE` (default 8192) sizes the vector cache. Hard deletes (erasure, retention purge) clear them.
 * **Partitioning.** Every row carries `tenant_id`, `user_id`, `agent_id` and `run_id`, and every query filters on all four. See [Memory spaces and tenants](core-concepts/memory-spaces.md).
-* **Concurrency.** Writes to the same space are serialized by a space lock: in-process on SQLite, a Postgres advisory lock across processes. Writes to different spaces run in parallel.
+* **Concurrency.** Writes to the same space are serialized by a space lock: a file lock on SQLite (so several local clients can share one `VAYL_DB`; not on Windows), an advisory lock on Postgres. Writes to different spaces run in parallel.
 
 ### Security layer
 
@@ -164,7 +164,7 @@ The subject name (`state` above) is chosen by the extraction model unless a [dec
 
 | Operation | LLM calls | Embedding calls |
 | --- | --- | --- |
-| `remember` | 1 extraction, plus up to `VAYL_EXTRACT_RETRIES` (default 2) retries on unparseable output. 0 when the dedup prefilter matches. | 1 batched call for the new facts on save, plus 1 for the message when the space has more than `VAYL_RECONCILE_CONTEXT` active facts. |
+| `remember` | 1 extraction, plus up to `VAYL_EXTRACT_RETRIES` (default 2) retries on unparseable output. 0 when the dedup prefilter matches. With a slot schema, 1 more to verify declared slots (`VAYL_VERDICT`), and 1 more to Anthropic for the second-model check when a gated slot would change. | 1 batched call for the new facts on save, plus 1 for the message when the space has more than `VAYL_RECONCILE_CONTEXT` active facts. |
 | `forget` | 1 extraction, action forced to `RETRACT` (no dedup prefilter) | 1 batched call for the tombstone rows on save, plus 1 for the message in a large space |
 | `recall` | 1 answer | 1 query embedding only when the space exceeds `VAYL_RECALL_CONTEXT` facts, and none on a cache hit |
 | `recall_related` (graph on) | 1 answer | 1 query embedding |

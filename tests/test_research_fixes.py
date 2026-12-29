@@ -244,6 +244,7 @@ def test_a_verdict_without_a_real_quote_is_dropped(clinical, monkeypatch):
 
 
 def test_a_verdict_still_goes_through_the_gates(clinical, monkeypatch):
+    monkeypatch.setattr(llm_memory, "_CONFIRM_MODE", "review")
     _verdict(clinical, monkeypatch, "After a long talk the family decided on DNR, order signed.",
              {"facts": [{"n": 3, "verdict": "changes", "new_value": "DNR", "quote": "decided on DNR, order signed"}]})
     assert [s.value for s in clinical.active() if s.subject == "code_status"] == ["Full code"]
@@ -288,6 +289,7 @@ def test_a_hedged_proposal_the_verdict_confirms_applies(clinical, monkeypatch):
 
 
 def test_the_verdict_does_not_approve_a_review_slot(clinical, monkeypatch):
+    monkeypatch.setattr(llm_memory, "_CONFIRM_MODE", "review")
     text = "If she worsens we may call the family. Family decided on DNR today, order signed."
     code = next(s for s in clinical.active() if s.subject == "code_status")
     _verdict(clinical, monkeypatch, text,
@@ -578,7 +580,7 @@ def test_an_old_undecided_proposal_does_not_swallow_a_new_reading(monkeypatch):
         "reason": "verdict", "quote": "Case 88421 closed, outcome PASS"}])
     monkeypatch.setattr(llm_memory, "_VERDICT", True)
     _say(m, monkeypatch, "Case 88421 closed, outcome PASS.", {"action": "DEDUP", "subject": "kyc_status", "value": "pending"})
-    assert any(p.value == "PASS" for p in m.pending())
+    assert [s.value for s in m.active()] == ["PASS"] and not m.pending()     # applied; the older claim closed
 
 
 def test_no_plans_to_restart_is_not_a_pause():
