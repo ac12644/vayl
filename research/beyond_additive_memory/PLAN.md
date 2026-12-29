@@ -85,7 +85,7 @@ All six runs finished: 2,160 memories, 22,266 calls, no failed call.
 | 3. B: names only loses more current values than nothing | yes, +15.9 | **no**, -3.9 | yes, +10.3 |
 | 4. B: all lists keeps more ended values than names only | yes, +79.9 | yes, +72.2 | **no**, +1.2 |
 
-**The repair** (branch `feat/newest-wins`, predictions in the message of `b048ac4`), 200 new facts, old engine against new:
+**The repair** (branch `feat/newest-wins`, predictions in the message of `97fdc28`), 200 new facts, old engine against new:
 Haiku misses single current values 44 points less often with nothing declared and 65 with names; several current values are
 lost less often too; Qwen's list declaration now works (58 to 18% lost, 3 to 81% ended kept). No clear harm on new
 conversations. **The paper is frozen from here**, except for the authors' corrections.
@@ -95,3 +95,9 @@ The claim stands.
 **Human check.** Planned: 200 facts, two questions, both authors. On 29 December 2026 it was cut to 50 facts, one question
 and one author, because the first sheet was too long and confusing; no agreement had been computed. The author judged 23
 rows and agreed with the script on 19 (kappa 0.65; differs on rows 12, 15, 18 and 48).
+
+## Commit numbers
+
+On 29 December 2026, before this branch was first published, a private section was removed from this file in every commit.
+That changed the commit numbers but no date, message or other file. The logs were written before that and carry the old ones:
+`0aa825b` is now `8fc28ab`, `84d0db3` is now `6d287ec`, `d9feb83` is now `3675743`, `64494be` is now `e20e0bf`, `17dcc97` is now `c9f313d`, `b048ac4` is now `97fdc28`.
