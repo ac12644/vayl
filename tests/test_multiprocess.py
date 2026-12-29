@@ -15,8 +15,10 @@ from vayl.storage.store import Store  # noqa: E402
 
 
 def _spawn(code, *args):
+    # default settings, whatever other tests in this run have put in the environment
+    env = {k: v for k, v in os.environ.items() if not k.startswith("VAYL_")}
     return subprocess.Popen([sys.executable, "-c", textwrap.dedent(code), *map(str, args)],
-                            stdout=subprocess.PIPE, text=True, env={**os.environ, "VAYL_ENCRYPT": "off"})
+                            stdout=subprocess.PIPE, text=True, env={**env, "VAYL_ENCRYPT": "off"})
 
 
 WRITER = """
