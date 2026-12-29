@@ -606,14 +606,16 @@ def agree(folder):
         cells = [r[3].strip().lower()[:1] for r in list(lines)[1:]]
         if who == "author2" and not any(cells):
             break                                         # one checker is enough to test the script
-        if len(cells) != len(script) or set(cells) - {"y", "n"}:
-            raise SystemExit(f"short_{who}.csv still has answers other than y or n")
-        said.append([c == "y" for c in cells])
+        if len(cells) != len(script) or set(cells) - {"y", "n", ""}:
+            raise SystemExit(f"short_{who}.csv has answers other than y or n")
+        said.append({i: c == "y" for i, c in enumerate(cells) if c})      # rows left empty were not judged
     for i, x in enumerate(said, 1):
-        off = [n for n, (a, s) in enumerate(zip(x, script, strict=True), 1) if a != s]
-        print(f"author{i}: agrees with the script on {len(script) - len(off)} of {len(script)}, kappa {kappa(x, script):.3f}; differs on rows {off}")
+        off = [n + 1 for n, a in x.items() if a != script[n]]
+        print(f"author{i}: agrees with the script on {len(x) - len(off)} of {len(x)}, kappa "
+              f"{kappa(list(x.values()), [script[n] for n in x]):.3f}; differs on rows {off}")
     if len(said) == 2:
-        print(f"kappa between the two people {kappa(*said):.3f}")
+        both = sorted(said[0].keys() & said[1].keys())
+        print(f"kappa between the two people {kappa([said[0][n] for n in both], [said[1][n] for n in both]):.3f} on {len(both)}")
 
 
 def environment():

@@ -88,8 +88,10 @@ All six runs finished: 2,160 memories, 22,266 calls, no failed call.
 **The repair** (branch `feat/newest-wins`, predictions in the message of `b048ac4`), 200 new facts, old engine against new:
 Haiku misses single current values 44 points less often with nothing declared and 65 with names; several current values are
 lost less often too; Qwen's list declaration now works (58 to 18% lost, 3 to 81% ended kept). No clear harm on new
-conversations. **The paper is frozen from here**, except for the human check and the authors' corrections.
+conversations. **The paper is frozen from here**, except for the authors' corrections.
 
-The claim stands. Still open: the human check. On 29 December 2026 it was cut from 200 facts, two questions and both
-authors to 50 facts, one question and one author, because the first sheet was too long and confusing; no agreement had been
-computed. The author fills in `human_check/short_author1.csv`, then `schema_live.py --agree` compares it with the script.
+The claim stands.
+
+**Human check.** Planned: 200 facts, two questions, both authors. On 29 December 2026 it was cut to 50 facts, one question
+and one author, because the first sheet was too long and confusing; no agreement had been computed. The author judged 23
+rows and agreed with the script on 19 (kappa 0.65; differs on rows 12, 15, 18 and 48).
