@@ -33,14 +33,14 @@ def _blue(s): return _c("36", s)
 # The scripted conversation. Each turn carries the raw sentence a user/agent would say, plus the
 # fact it extracts to — used directly in offline mode, and used to check live extraction.
 SCRIPT = [
-    ("We use Redux for state management.",
-     {"action": "ADD", "subject": "state", "value": "Redux", "scope": "global", "confidence": 0.95}),
-    ("Actually, we moved off Redux to Zustand.",
-     {"action": "SUPERSEDE", "subject": "state", "value": "Zustand", "scope": "global", "confidence": 0.95}),
-    ("We use Sentry for error monitoring.",
-     {"action": "ADD", "subject": "monitoring", "value": "Sentry", "scope": "global", "confidence": 0.95}),
-    ("We dropped Sentry.",
-     {"action": "RETRACT", "subject": "monitoring", "value": "Sentry", "scope": "global", "confidence": 0.95}),
+    ("I live in Berlin.",
+     {"action": "ADD", "subject": "city", "value": "Berlin", "scope": "global", "confidence": 0.95}),
+    ("I moved to Paris.",
+     {"action": "SUPERSEDE", "subject": "city", "value": "Paris", "scope": "global", "confidence": 0.95}),
+    ("I have a Netflix subscription.",
+     {"action": "ADD", "subject": "subscription", "value": "Netflix", "scope": "global", "confidence": 0.95}),
+    ("I cancelled Netflix.",
+     {"action": "RETRACT", "subject": "subscription", "value": "Netflix", "scope": "global", "confidence": 0.95}),
 ]
 
 
@@ -97,13 +97,13 @@ def run(live=None):
     print()
 
     if not live:
-        state = _answer(m, "state")
-        state_ans = _green(state) if state else _red("I don't know")
-        note = '→ Zustand, not "Redux, Zustand" — the switch superseded Redux.'
+        city = _answer(m, "city")
+        city_ans = _green(city) if city else _red("I don't know")
+        note = '→ Paris, not "Berlin, Paris" — the move superseded Berlin.'
         print(_bold("  Ask it:"))
-        print(f"    {_dim('Q:')} what do we use for state?   {_dim('A:')} {state_ans}")
+        print(f"    {_dim('Q:')} where do I live?            {_dim('A:')} {city_ans}")
         print(f"       {_dim(note)}")
-        print(f"    {_dim('Q:')} are we using Sentry?         {_dim('A:')} {_green('no — retracted')}")
+        print(f"    {_dim('Q:')} do I still have Netflix?    {_dim('A:')} {_green('no — retracted')}")
         print()
 
     print(_bold("  The history is still there") + _dim("  (nothing is lost — it just left the hot path):"))

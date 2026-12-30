@@ -8,9 +8,9 @@ body:
       label: "What happened, and what did you expect?"
       description: For a memory bug, list the sentences you stored in order, then the question and the answer. Use made-up facts, not real personal data.
       placeholder: |
-        1. "We use Redux."
-        2. "We moved to Zustand."
-        Asked: "What do we use for state?" Got: Redux. Expected: Zustand.
+        1. "I live in Berlin."
+        2. "I moved to Paris."
+        Asked: "Where do I live?" Got: Berlin. Expected: Paris.
     validations: {required: true}
   - type: input
     id: version

@@ -14,15 +14,15 @@ The reconciling memory layer for AI agents.
 
 <!-- mcp-name: io.github.ac12644/vayl -->
 
-**Your agent keeps suggesting the library you dropped.** When a fact changes, most agent memory keeps both versions and lets the model guess which is current. Vayl replaces the old value and keeps it in history.
+**Your AI agent remembers things that are no longer true.** When a fact changes, most agent memory keeps both versions and lets the model guess which is current. Vayl replaces the old value and keeps it in history.
 
 ```
-you: Let's use Redux for state.
-you: We moved off Redux to Zustand.
+you: I live in Berlin.
+you: I moved to Paris.
 
-What do we use for state?    Zustand
+Where do I live?    Paris
 
-state_library: Redux [SUPERSEDED] -> Zustand [ACTIVE]
+city: Berlin [SUPERSEDED] -> Paris [ACTIVE]
 ```
 
 See it run in 30 seconds, with no API key:
@@ -32,7 +32,7 @@ pip install vayl-mcp
 vayl-demo
 ```
 
-It works with Claude Code, Cursor, any other MCP client, or your own agent, and keeps its data in a local SQLite file. The example above is in [`examples/coding_assistant`](examples/coding_assistant).
+It works with Claude Code, Cursor, any other MCP client, or your own agent, and keeps its data in a local SQLite file. For a software project, see [`examples/coding_assistant`](examples/coding_assistant).
 
 ## Features
 
