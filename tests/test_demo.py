@@ -25,9 +25,9 @@ def test_demo_offline_reconciles_and_keeps_history(capsys):
     demo.run(live=False)
     out = capsys.readouterr().out
     # current truth is the superseding value, not the stale one
-    assert "Zustand" in out
+    assert "Paris" in out
     # the old value and the removal are both preserved as history
-    assert "Redux" in out
+    assert "Berlin" in out
     assert "SUPERSEDED" in out
     assert "retracted" in out.lower()
 

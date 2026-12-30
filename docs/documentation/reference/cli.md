@@ -144,24 +144,24 @@ $ vayl-demo
   mode: offline — engine on pre-extracted facts (no model needed)
 
   The conversation:
-    you: We use Redux for state management.
-    you: Actually, we moved off Redux to Zustand.
-    you: We use Sentry for error monitoring.
-    you: We dropped Sentry.
+    you: I live in Berlin.
+    you: I moved to Paris.
+    you: I have a Netflix subscription.
+    you: I cancelled Netflix.
 
   What's true now  (the active set — what an agent gets back):
-    state         : Zustand
+    city          : Paris
 
   Ask it:
-    Q: what do we use for state?   A: Zustand
-       → Zustand, not "Redux, Zustand" — the switch superseded Redux.
-    Q: are we using Sentry?         A: no — retracted
+    Q: where do I live?            A: Paris
+       → Paris, not "Berlin, Paris" — the move superseded Berlin.
+    Q: do I still have Netflix?    A: no — retracted
 
   The history is still there  (nothing is lost — it just left the hot path):
-    state = Redux        [SUPERSEDED]
-    state = Zustand      [ACTIVE]
-    monitoring = Sentry       [SUPERSEDED]
-    monitoring = (retracted: Sentry) [HISTORICAL]
+    city = Berlin       [SUPERSEDED]
+    city = Paris        [ACTIVE]
+    subscription = Netflix      [SUPERSEDED]
+    subscription = (retracted: Netflix) [HISTORICAL]
 
   That's reconciling memory: one live value per fact, removal is real, history kept.
   (Point Vayl at any OpenAI-compatible LLM and it extracts all of this from raw text.)

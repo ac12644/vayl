@@ -53,22 +53,22 @@ vayl-demo
 
 ```
   The conversation:
-    you: We use Redux for state management.
-    you: Actually, we moved off Redux to Zustand.
-    you: We use Sentry for error monitoring.
-    you: We dropped Sentry.
+    you: I live in Berlin.
+    you: I moved to Paris.
+    you: I have a Netflix subscription.
+    you: I cancelled Netflix.
 
   What's true now  (the active set — what an agent gets back):
-    state         : Zustand
+    city          : Paris
 
   The history is still there  (nothing is lost — it just left the hot path):
-    state = Redux        [SUPERSEDED]
-    state = Zustand      [ACTIVE]
-    monitoring = Sentry       [SUPERSEDED]
-    monitoring = (retracted: Sentry) [HISTORICAL]
+    city = Berlin       [SUPERSEDED]
+    city = Paris        [ACTIVE]
+    subscription = Netflix      [SUPERSEDED]
+    subscription = (retracted: Netflix) [HISTORICAL]
 ```
 
-The switch superseded Redux, and the removal retracted Sentry. Both are still in history.
+The move superseded Berlin, and the cancellation retracted Netflix. Both are still in history.
 {% endstep %}
 
 {% step %}
