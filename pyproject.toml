@@ -63,6 +63,7 @@ dev = ["pytest>=8", "ruff>=0.16.1", "mypy>=1.10", "pyyaml>=6", "langchain-core>=
        "llama-index-core>=0.14", "autogen-core>=0.7"]
 
 [project.scripts]
+vayl-doctor = "vayl.doctor:main"
 vayl-demo = "vayl.demo:main"                          # zero-setup 30s demo of reconciling memory
 vayl-mcp = "vayl.cli:mcp"
 vayl-server = "vayl.cli:server"

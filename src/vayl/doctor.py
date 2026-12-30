@@ -1,0 +1,134 @@
+"""Read-only setup diagnostics; importing the MCP server would create a store."""
+import argparse
+import logging
+import os
+import shutil
+from collections.abc import Callable
+from pathlib import Path
+
+from vayl import __version__
+from vayl.config import env_bool
+
+
+class DiagnosticFailure(Exception):
+    """A fixed, non-sensitive diagnostic message."""
+
+
+def _db_check(db: str) -> str:
+    from vayl.storage.db import _sqlite_path, detect_dialect
+
+    if detect_dialect(db) == "postgres":
+        import psycopg
+
+        with psycopg.connect(db, connect_timeout=5) as conn:
+            row = conn.execute(
+                "SELECT current_setting('transaction_read_only') = 'off' "
+                "AND has_schema_privilege(current_schema(), 'USAGE') "
+                "AND has_schema_privilege(current_schema(), 'CREATE')"
+            ).fetchone()
+            if not row or not row[0]:
+                raise DiagnosticFailure("PostgreSQL schema lacks required permissions")
+        return "PostgreSQL reachable; schema permissions checked"
+    path = Path(_sqlite_path(db)).expanduser()
+    if not path.is_absolute():
+        raise DiagnosticFailure("set VAYL_DB to an absolute path")
+    if not path.is_file():
+        raise DiagnosticFailure("database file does not exist")
+    if not os.access(path.parent, os.W_OK):
+        raise DiagnosticFailure("database directory is not writable")
+    # r+b cannot create a missing file; no bytes are written.
+    with path.open("r+b"):
+        pass
+    return "absolute existing SQLite file; write access checked"
+
+
+def _embed_check() -> str:
+    from vayl.memory import llm_client
+
+    with llm_client.single_attempt():
+        llm_client._embed(["ping"])
+    return "reachable"
+
+
+def _chat_check() -> str:
+    from vayl.memory import llm_client, llm_memory
+
+    with llm_client.single_attempt():
+        llm_memory.llm_extract_classify("health check", [])
+    return "reachable"
+
+
+def _schema_check() -> str:
+    from vayl.memory.schema import load
+
+    return f"loaded ({len(load())} slots)" if os.environ.get("VAYL_SLOT_SCHEMA") else "not configured (optional)"
+
+
+def _path_check() -> str:
+    if not shutil.which("vayl-mcp"):
+        raise DiagnosticFailure("vayl-mcp not found on PATH")
+    return "found on PATH"
+
+
+def _safe_model(value: str) -> str:
+    # Do not echo URLs, control characters or configured credentials as model names.
+    secret_names = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GROQ_API_KEY", "EMBED_API_KEY", "VAYL_KEY")
+    if "://" in value or not value.isprintable() or any(
+        os.environ.get(name) and os.environ[name] in value for name in secret_names
+    ):
+        return "(redacted)"
+    return value
+
+
+def _config_summary(db: str) -> str:
+    from vayl.memory import llm_client
+    from vayl.storage.db import detect_dialect
+
+    provider = llm_client._provider()
+    if provider == "openai":
+        model = llm_client._openai_config()[2]
+    elif provider == "groq":
+        model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+    else:
+        model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+    embedder = llm_client._embed_config()[2]
+    encrypted = "on" if env_bool("VAYL_ENCRYPT", True) else "off"
+    # A database URL may contain a password or sensitive query parameters.
+    return (f"model={_safe_model(model)}, embedder={_safe_model(embedder)}, "
+            f"db={detect_dialect(db)} (location hidden), encryption={encrypted}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="vayl-doctor", description="Check Vayl setup without creating a database.")
+    parser.add_argument("--version", action="version", version=f"vayl-doctor {__version__}")
+    parser.parse_args(argv)
+    db = os.environ.get("VAYL_DB", "vayl.db")
+    checks: list[tuple[str, Callable[[], str]]] = [
+        ("config", lambda: _config_summary(db)),
+        ("vayl-mcp", _path_check),
+        ("chat model", _chat_check),
+        ("embedder", _embed_check),
+        ("database (VAYL_DB)", lambda: _db_check(db)),
+        ("slot schema", _schema_check),
+    ]
+    failed = False
+    previous_level = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        for name, check in checks:
+            try:
+                print(f"PASS {name}: {check()}")
+            except DiagnosticFailure as exc:
+                print(f"FAIL {name}: {exc}")
+                failed = True
+            except Exception as exc:
+                # Raw provider/database errors can include credentials.
+                print(f"FAIL {name}: {type(exc).__name__}")
+                failed = True
+    finally:
+        logging.disable(previous_level)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
