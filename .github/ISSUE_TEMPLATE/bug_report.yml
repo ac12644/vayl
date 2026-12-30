@@ -1,0 +1,27 @@
+name: Bug report
+description: Vayl remembered, changed or answered something wrongly, or it crashed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+      description: For a memory bug, list the sentences you stored in order, then the question and the answer. Use made-up facts, not real personal data.
+      placeholder: |
+        1. "We use Redux."
+        2. "We moved to Zustand."
+        Asked: "What do we use for state?" Got: Redux. Expected: Zustand.
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Vayl version, description: Output of `vayl-mcp --version`}
+    validations: {required: true}
+  - type: input
+    id: model
+    attributes: {label: Model and provider, placeholder: gpt-6-luna on OpenAI}
+  - type: input
+    id: setup
+    attributes: {label: Client or framework, and preset, placeholder: "Cursor, preset:coding"}
+  - type: textarea
+    id: logs
+    attributes: {label: Error output, description: Remove API keys and personal data first., render: text}

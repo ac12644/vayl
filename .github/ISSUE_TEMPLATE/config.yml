@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or help
+    url: https://github.com/ac12644/vayl/discussions
+    about: Ask here, or show what you built.
+  - name: Security problem
+    url: https://github.com/ac12644/vayl/security/advisories/new
+    about: Please report it privately, not as a public issue.
