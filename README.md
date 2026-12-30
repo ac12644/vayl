@@ -32,6 +32,10 @@ pip install vayl-mcp
 vayl-demo
 ```
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ac12644/vayl/main/assets/quick-demo.gif" alt="A real run of vayl-demo. You say you live in Berlin, then that you moved to Paris. Asked where you live, it answers Paris. Berlin stays in history, marked superseded." width="760">
+</p>
+
 It works with Claude Code, Cursor, any other MCP client, or your own agent, and keeps its data in a local SQLite file. For a software project, see [`examples/coding_assistant`](examples/coding_assistant).
 
 ## Features
@@ -89,7 +93,7 @@ Examples for each are in [Agent frameworks](https://vayl.gitbook.io/vayl-docs/do
 Vayl is also built for agents where a wrong stored fact causes harm: a medication list, a portfolio, an account's status.
 
 <p align="center">
-  <img src="assets/vayl-demo.gif" alt="A real run with a fictional patient: warfarin is recorded, then replaced by apixaban. With approval required (VAYL_CONFIRM_MODE=review), the change waits in pending_changes until a clinician confirms it. Recall then answers apixaban now, warfarin before, and refuses amoxicillin because of the recorded penicillin allergy." width="860">
+  <img src="https://raw.githubusercontent.com/ac12644/vayl/main/assets/vayl-demo.gif" alt="A real run with a fictional patient: warfarin is recorded, then replaced by apixaban. With approval required (VAYL_CONFIRM_MODE=review), the change waits in pending_changes until a clinician confirms it. Recall then answers apixaban now, warfarin before, and refuses amoxicillin because of the recorded penicillin allergy." width="860">
 </p>
 
 <p align="center"><sub>A real run with <code>gpt-6-luna</code> and the clinical preset, with every change set to wait for approval. The patient is fictional. Script: <a href="assets/demo/clinical_demo.py"><code>assets/demo/clinical_demo.py</code></a></sub></p>
