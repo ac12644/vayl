@@ -9,6 +9,9 @@ All notable changes to Vayl are documented here. This project adheres to
 - **AutoGen tools.** `vayl.integrations.autogen.VaylMemory(...).tools()` gives an agent `remember`, `recall`,
   `history`, `forget` and `list_memories`, as the LlamaIndex adapter already does.
 
+### Fixed
+- `vayl-demo` now handles help, version and invalid options before running the demo, and links to the quickstart.
+
 ## [0.12.0] — 2026-12-29
 
 When two plain statements disagree, the newer one now wins, so the memory no longer keeps serving an old
