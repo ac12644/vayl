@@ -132,10 +132,10 @@ error: the graph is not enabled. Set VAYL_GRAPH=on and NEO4J_URI / NEO4J_USER / 
 Runs the real reconciliation engine on a four-line scripted conversation and prints what is true now and what history keeps. The default is offline: pre-extracted facts, no model or network.
 
 ```
-vayl-demo [--live | --offline]
+vayl-demo [-h] [--live | --offline] [--version]
 ```
 
-`--live` extracts the facts from the raw sentences with your LLM instead (best with a capable model). There is no `--help`: any other argument just runs the demo.
+`--live` extracts the facts from the raw sentences with your LLM instead (best with a capable model). `--help` lists the options and `--version` prints the version. An unknown option is an error.
 
 ```
 $ vayl-demo
@@ -166,7 +166,7 @@ $ vayl-demo
   That's reconciling memory: one live value per fact, removal is real, history kept.
   (Point Vayl at any OpenAI-compatible LLM and it extracts all of this from raw text.)
 
-  Next: pip install vayl-mcp  ·  docs: https://vayl.gitbook.io/vayl-docs
+  Next: https://vayl.gitbook.io/vayl-docs/documentation/getting-started/quickstart
 ```
 
 In a terminal the output is coloured; set `NO_COLOR` to turn that off. If a local LLM looks reachable, offline mode adds a hint to try `--live`.
