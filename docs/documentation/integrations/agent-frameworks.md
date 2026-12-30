@@ -207,6 +207,8 @@ Before each model call the agent runs `update_context`, which asks `recall` abou
 From long-term memory (current facts): Acme is on the Pro plan.
 ```
 
+To let the agent decide when to store or look something up, pass `tools=memory.tools()` as well.
+
 `add` is `remember` and `query` is `recall`. `clear()` raises instead of erasing every fact, because that is `delete_all`: irreversible, with an erasure receipt. Call `memory.client.call("delete_all")` if you mean it.
 {% endtab %}
 {% endtabs %}
