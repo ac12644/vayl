@@ -21,20 +21,16 @@ ruff check .      # lint
 
 ## Good first contributions
 
-New here? These are self-contained and have a clear template to copy — look for the
-[`good first issue`](https://github.com/ac12644/vayl/labels/good%20first%20issue) label, or start with one of these:
+New here? [Start with issue #48](https://github.com/ac12644/vayl/issues/48), which lists open tasks by size. These need no deep knowledge of the code:
 
-- **Add a slot-schema preset for a domain you know** (legal, devops, real-estate, gaming, recruiting…).
-  A preset is one JSON file that gives an agent a declared vocabulary so its memory reconciles reliably.
-  Copy an existing one (`src/vayl/presets/coding.json` or `support.json`), add per-preset assertions to
-  `tests/test_presets.py`, and it auto-bundles into the wheel. Enable with `VAYL_SLOT_SCHEMA=preset:<name>`.
-  This is the single easiest way to contribute.
-- **Add a framework adapter.** Wrap the client for another agent framework (Haystack,
-  smolagents, …). Python adapters live in `src/vayl/integrations/` and subclass `BaseVaylMemory` — use
-  `langgraph.py` as the template; TypeScript adapters are subpath modules under
-  `clients/typescript/src/integrations/`. Each exposes the same curated tool surface via `_common`.
-- **Docs & setup guides** — a dedicated MCP-client walkthrough (Cursor, Windsurf, Zed), a tutorial, or
-  a worked example. Docs live in GitBook, but a Markdown draft in a PR is a great start.
+- **Try a setup guide.** The [Windsurf, Zed, Cline and Continue guides](docs/documentation/integrations/other-clients.md) were
+  written from those tools' documentation and never run. If you use one, follow it and fix what is wrong.
+- **Add a slot-schema preset for a domain you know** (devops, recruiting, gaming…). A preset is one JSON file that lists
+  the facts a domain has, so changes land in the right place. Copy `src/vayl/presets/coding.json`, add assertions to
+  `tests/test_presets.py`, and it is bundled automatically. Mark lists with `"multi": true`. For high-stakes slots use
+  `"confirm": "auto"`: a preset must not wait for a person, and a test checks this.
+- **Add a framework adapter** (Haystack, smolagents…). Python adapters live in `src/vayl/integrations/` and subclass
+  `BaseVaylMemory`; copy `langgraph.py`. TypeScript adapters are in `clients/typescript/src/integrations/`.
 
 ## Ground rules
 
@@ -50,6 +46,8 @@ New here? These are self-contained and have a clear template to copy — look fo
 - For anything substantial, **open an issue first** so we can align on approach before a big PR.
 
 By contributing, you agree your contributions are licensed under **Apache-2.0**.
+
+By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting issues
 

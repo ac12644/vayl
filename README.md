@@ -14,36 +14,43 @@ The reconciling memory layer for AI agents.
 
 <!-- mcp-name: io.github.ac12644/vayl -->
 
-When a fact changes, most agent memory keeps both versions and lets the model guess which is current. Vayl replaces the old value, keeps it in history, and can hold high-stakes changes until a person approves them. It is built for agents where a wrong stored fact causes harm: a medication list, a portfolio, an account's status. It runs locally on SQLite and works with any MCP client: Claude Code, Cursor, Claude Desktop, or your own agent.
+**Your agent keeps suggesting the library you dropped.** When a fact changes, most agent memory keeps both versions and lets the model guess which is current. Vayl replaces the old value and keeps it in history.
 
-<p align="center">
-  <img src="assets/vayl-demo.gif" alt="A real run with a fictional patient: warfarin is recorded, then replaced by apixaban. With approval required (VAYL_CONFIRM_MODE=review), the change waits in pending_changes until a clinician confirms it. Recall then answers apixaban now, warfarin before, and refuses amoxicillin because of the recorded penicillin allergy." width="860">
-</p>
+```
+you: Let's use Redux for state.
+you: We moved off Redux to Zustand.
 
-<p align="center"><sub>A real run with <code>gpt-6-luna</code> and the clinical preset, with every change set to wait for approval. The patient is fictional. Script: <a href="assets/demo/clinical_demo.py"><code>assets/demo/clinical_demo.py</code></a></sub></p>
+What do we use for state?    Zustand
 
-## Features
+state_library: Redux [SUPERSEDED] -> Zustand [ACTIVE]
+```
 
-- **Reconciles changes.** A new value supersedes the old one, and "we stopped X" retracts X. A retired fact is never returned as current.
-- **Keeps history.** Ask what is true now or what was true before. Every change goes on a signed, tamper-evident audit chain.
-- **Automatic, and careful about it.** On gated slots such as medications, a clear change applies by itself. An uncertain one (hedged, negated, or one that would leave two anticoagulants active) is checked by a second model that reads the message without seeing the proposed change, and it applies only if the two agree. Otherwise the old value stands and the proposal expires. Without an Anthropic key there is no second model, so clear changes apply unchecked. Set `VAYL_CONFIRM_MODE=review` to have a person approve every change.
-- **Fails towards the old value.** Pasted or retrieved text can only propose a change to a declared slot, never apply one. If the checking model can't be reached, nothing is applied unchecked. `check_before_act` blocks an action that depends on a disputed, stale or just-changed fact.
-- **Small and local.** SQLite by default, Postgres for teams. One model call to store a fact and one to answer; with a preset, up to three calls to store (extract, verify, and the second-model check). Any OpenAI-compatible model, Anthropic, Groq or a local Ollama model.
-- **Built-in presets** for clinical, support, finance, sales, coding and assistant memory.
-
-## Install
+See it run in 30 seconds, with no API key:
 
 ```bash
 pip install vayl-mcp
+vayl-demo
 ```
+
+It works with Claude Code, Cursor, any other MCP client, or your own agent, and keeps its data in a local SQLite file. The example above is in [`examples/coding_assistant`](examples/coding_assistant).
+
+## Features
+
+- **Reconciles changes.** A new value replaces the old one, and "we stopped X" retires X. A retired fact is not returned as current.
+- **Keeps history.** Ask what is true now or what was true before. Every change is on a signed, tamper-evident audit chain.
+- **Careful with risky facts.** Changes to declared high-stakes facts, such as medications, get [extra checks](#high-stakes-facts) or wait for a person.
+- **Small and local.** SQLite by default, Postgres for teams. Works with OpenAI-compatible models, Anthropic, Groq or a local Ollama model.
+- **Built-in presets** for coding, support, sales, assistant, clinical and finance memory.
+
+## Install
 
 Add it to Claude Code:
 
 ```bash
-claude mcp add vayl -e LLM_PROVIDER=openai -e OPENAI_API_KEY=sk-... -e VAYL_DB=$HOME/.vayl/vayl.db -- vayl-mcp
+claude mcp add vayl -e LLM_PROVIDER=openai -e OPENAI_API_KEY=sk-... -e VAYL_DB=$HOME/.vayl/vayl.db -e VAYL_SLOT_SCHEMA=preset:coding -- vayl-mcp
 ```
 
-For Cursor, Claude Desktop and other clients, see the [quickstart](https://vayl.gitbook.io/vayl-docs/documentation/getting-started/quickstart). Run `vayl-demo` to try reconciliation with no API key.
+The `coding` preset tells Vayl which facts a software project has, which makes changes more reliable. For Cursor, Claude Desktop and other clients, see the [quickstart](https://vayl.gitbook.io/vayl-docs/documentation/getting-started/quickstart).
 
 ## Use it from code
 
@@ -77,6 +84,20 @@ Examples for each are in [Agent frameworks](https://vayl.gitbook.io/vayl-docs/do
 
 **MCP clients.** Install `vayl-mcp`, then add it to your client: [Claude Code](https://vayl.gitbook.io/vayl-docs/documentation/integrations/claude-code) · [Cursor](https://vayl.gitbook.io/vayl-docs/documentation/integrations/cursor) · [VS Code, Windsurf, Zed, Cline, Continue, Codex CLI and Gemini CLI](https://vayl.gitbook.io/vayl-docs/documentation/integrations/other-clients). For a shared team memory, run [`vayl-server`](https://vayl.gitbook.io/vayl-docs/documentation/guides/deploying-vayl-server) and call it over MCP or [REST](https://vayl.gitbook.io/vayl-docs/api-reference).
 
+## High-stakes facts
+
+Vayl is also built for agents where a wrong stored fact causes harm: a medication list, a portfolio, an account's status.
+
+<p align="center">
+  <img src="assets/vayl-demo.gif" alt="A real run with a fictional patient: warfarin is recorded, then replaced by apixaban. With approval required (VAYL_CONFIRM_MODE=review), the change waits in pending_changes until a clinician confirms it. Recall then answers apixaban now, warfarin before, and refuses amoxicillin because of the recorded penicillin allergy." width="860">
+</p>
+
+<p align="center"><sub>A real run with <code>gpt-6-luna</code> and the clinical preset, with every change set to wait for approval. The patient is fictional. Script: <a href="assets/demo/clinical_demo.py"><code>assets/demo/clinical_demo.py</code></a></sub></p>
+
+- **Clear changes apply by themselves; uncertain ones are checked.** On gated slots such as medications, a hedged or negated change, or one that would leave two anticoagulants active, is checked by a second model that reads the message without seeing the proposed change. It applies only if the two agree. Otherwise the old value stands and the proposal expires. **Without an Anthropic key there is no second model, so clear changes apply unchecked.** Set `VAYL_CONFIRM_MODE=review` to have a person approve every change.
+- **Fails towards the old value.** Pasted or retrieved text can only propose a change to a declared slot, never apply one. If the checking model can't be reached, nothing is applied unchecked. `check_before_act` blocks an action that depends on a disputed, stale or just-changed fact.
+- **Model calls.** One to store a fact and one to answer; with a preset, up to three to store (extract, verify, and the second-model check).
+
 ## Documentation
 
 | | |
@@ -92,7 +113,9 @@ Examples for each are in [Agent frameworks](https://vayl.gitbook.io/vayl-docs/do
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The unit tests run offline, with no API key. Good starting points are labeled [good first issue](https://github.com/ac12644/vayl/labels/good%20first%20issue).
+Small first contributions are welcome, and the unit tests run offline with no API key. [**Start here**](https://github.com/ac12644/vayl/issues/48) for tasks sorted by size, or read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If Vayl is useful to you, a star helps other people find it.
 
 ## Research
 

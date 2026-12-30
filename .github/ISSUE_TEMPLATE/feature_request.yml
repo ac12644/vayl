@@ -1,0 +1,11 @@
+name: Idea or request
+description: Something Vayl should do, or a client or framework it should work with
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: "What are you trying to do?", description: "What are you building, and where does Vayl get in the way?"}
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes: {label: "What would help?"}
