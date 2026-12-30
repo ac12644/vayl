@@ -8,10 +8,12 @@ No keys, no config, no network required: if a local LLM is reachable it extracts
 raw sentences; otherwise the engine runs on pre-extracted facts so the demo always works. Either
 way, the reconciliation you see — one active value per slot, plus history — is the real thing.
 """
+import argparse
 import os
 import sys
 import urllib.request
 
+from vayl import __version__
 from vayl.memory.llm_memory import LLMMemory
 from vayl.memory.reconcile import Status
 
@@ -123,16 +125,21 @@ def run(live=None):
             print(_dim("  A local LLM looks reachable — try:  ") + _bold("vayl-demo --live")
                   + _dim("  (best with a capable model)."))
     print()
-    print(f"  Next: {_bold('pip install vayl-mcp')}  ·  docs: {_blue('https://vayl.gitbook.io/vayl-docs')}")
+    print(f"  Next: {_blue('https://vayl.gitbook.io/vayl-docs/documentation/getting-started/quickstart')}")
     print()
 
 
-def main():
-    live = None
-    if "--live" in sys.argv:
-        live = True
-    elif "--offline" in sys.argv:
-        live = False
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="vayl-demo", description="Run a zero-setup demo of Vayl's reconciling memory.",
+        allow_abbrev=False,
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", dest="live", action="store_true", help="Use a configured local LLM.")
+    mode.add_argument("--offline", dest="live", action="store_false", help="Use deterministic offline facts (default).")
+    parser.set_defaults(live=None)
+    parser.add_argument("--version", action="version", version=f"vayl-demo {__version__}")
+    live = parser.parse_args(argv).live
     try:
         run(live=live)
     except KeyboardInterrupt:
