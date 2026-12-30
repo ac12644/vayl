@@ -129,6 +129,22 @@ def test_autogen_add_query_and_update_context():
     assert res.memories.results[0].content == "Acme is on the Pro plan."
 
 
+def test_autogen_tools_bind_scope_and_route_to_the_client():
+    pytest.importorskip("autogen_core")
+    from autogen_core import CancellationToken
+
+    from vayl.integrations.autogen import VaylMemory
+    fake = FakeClient()
+    tools = {t.name: t for t in VaylMemory(client=fake).tools()}
+    assert set(tools) == {"remember", "recall", "history", "forget", "list_memories"}
+    assert not any(k in str(t.schema) for t in tools.values() for k in ("user_id", "agent_id", "run_id"))
+    asyncio.run(tools["remember"].run_json({"text": "Acme moved to Pro."}, CancellationToken()))
+    got = asyncio.run(tools["recall"].run_json({"question": "What plan is Acme on?"}, CancellationToken()))
+    asyncio.run(tools["history"].run_json({"subject": "plan"}, CancellationToken()))
+    assert _stored(fake) == [("Acme moved to Pro.", {})] and got == "Acme is on the Pro plan."
+    assert ("history", None, {"subject": "plan"}) in fake.calls
+
+
 def test_autogen_clear_refuses_to_erase_everything():
     pytest.importorskip("autogen_core")
     from vayl.integrations.autogen import VaylMemory
