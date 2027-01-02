@@ -5,6 +5,7 @@ import os
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 
 from vayl import __version__
 from vayl.config import env_bool
@@ -32,10 +33,14 @@ def _db_check(db: str) -> str:
     path = Path(_sqlite_path(db)).expanduser()
     if not path.is_absolute():
         raise DiagnosticFailure("set VAYL_DB to an absolute path")
-    if not path.is_file():
-        raise DiagnosticFailure("database file does not exist")
+    if not path.parent.is_dir():
+        raise DiagnosticFailure("database directory does not exist")
     if not os.access(path.parent, os.W_OK):
         raise DiagnosticFailure("database directory is not writable")
+    if not path.exists() and not path.is_symlink():
+        return "will be created on first use"
+    if not path.is_file():
+        raise DiagnosticFailure("database path is not a file")
     # r+b cannot create a missing file; no bytes are written.
     with path.open("r+b"):
         pass
@@ -98,6 +103,28 @@ def _config_summary(db: str) -> str:
             f"db={detect_dialect(db)} (location hidden), encryption={encrypted}")
 
 
+def _model_failure(exc: Exception) -> str:
+    from vayl.memory.llm_client import NoModel
+
+    if isinstance(exc, HTTPError):
+        if exc.code in (401, 403):
+            return f"HTTP {exc.code}, check your API key (set it if missing)"
+        if exc.code == 404:
+            return "HTTP 404, check the configured model and endpoint"
+        if exc.code == 429:
+            return "HTTP 429, check rate limits or quota"
+        return f"HTTP {exc.code}, check the model server"
+    if isinstance(exc, KeyError) and exc.args and exc.args[0] in (
+        "ANTHROPIC_API_KEY", "GROQ_API_KEY", "OPENAI_API_KEY", "EMBED_API_KEY"
+    ):
+        return f"missing API key; set {exc.args[0]}"
+    if isinstance(exc, NoModel):
+        return "no model is running; start a local model such as Ollama or configure an API key"
+    if isinstance(exc, (URLError, TimeoutError)):
+        return "model unavailable; check the endpoint and server"
+    return type(exc).__name__
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vayl-doctor", description="Check Vayl setup without creating a database.")
     parser.add_argument("--version", action="version", version=f"vayl-doctor {__version__}")
@@ -123,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
                 failed = True
             except Exception as exc:
                 # Raw provider/database errors can include credentials.
-                print(f"FAIL {name}: {type(exc).__name__}")
+                detail = _model_failure(exc) if name in ("chat model", "embedder") else type(exc).__name__
+                print(f"FAIL {name}: {detail}")
                 failed = True
     finally:
         logging.disable(previous_level)
