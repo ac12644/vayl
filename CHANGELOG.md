@@ -6,6 +6,7 @@ All notable changes to Vayl are documented here. This project adheres to
 ## [Unreleased]
 
 ### Added
+- `vayl-doctor` checks setup, model reachability, database access and slot schema without creating a database.
 - **AutoGen tools.** `vayl.integrations.autogen.VaylMemory(...).tools()` gives an agent `remember`, `recall`,
   `history`, `forget` and `list_memories`, as the LlamaIndex adapter already does.
 
