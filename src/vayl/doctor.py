@@ -2,6 +2,7 @@
 import argparse
 import logging
 import os
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -33,9 +34,10 @@ def _db_check(db: str) -> str:
     path = Path(_sqlite_path(db)).expanduser()
     if not path.is_absolute():
         raise DiagnosticFailure("set VAYL_DB to an absolute path")
-    if not path.parent.is_dir():
-        raise DiagnosticFailure("database directory does not exist")
-    if not os.access(path.parent, os.W_OK):
+    folder = path.parent
+    while not folder.exists():                   # Vayl creates missing folders on first use
+        folder = folder.parent
+    if not folder.is_dir() or not os.access(folder, os.W_OK):
         raise DiagnosticFailure("database directory is not writable")
     if not path.exists() and not path.is_symlink():
         return "will be created on first use"
@@ -64,9 +66,15 @@ def _chat_check() -> str:
 
 
 def _schema_check() -> str:
-    from vayl.memory.schema import load
+    from vayl.memory.schema import list_presets, load
 
-    return f"loaded ({len(load())} slots)" if os.environ.get("VAYL_SLOT_SCHEMA") else "not configured (optional)"
+    if not os.environ.get("VAYL_SLOT_SCHEMA"):
+        return "not configured (optional)"
+    try:
+        return f"loaded ({len(load())} slots)"
+    except Exception as exc:
+        raise DiagnosticFailure("VAYL_SLOT_SCHEMA did not load; use a valid JSON file or preset:NAME, "
+                                f"where NAME is one of {', '.join(list_presets())}") from exc
 
 
 def _path_check() -> str:
@@ -122,20 +130,28 @@ def _model_failure(exc: Exception) -> str:
         return "no model is running; start a local model such as Ollama or configure an API key"
     if isinstance(exc, (URLError, TimeoutError)):
         return "model unavailable; check the endpoint and server"
-    return type(exc).__name__
+    return _setting_failure(exc)
+
+
+def _setting_failure(exc: Exception) -> str:
+    """Name the setting, never its value: a key pasted into the wrong variable must not be printed."""
+    if not isinstance(exc, ValueError):
+        return type(exc).__name__
+    name = re.match(r"[A-Z][A-Z0-9_]+(?= must be )", str(exc))
+    return f"{name[0]} has an invalid value" if name else "invalid setting; see the other checks"
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vayl-doctor", description="Check Vayl setup without creating a database.")
     parser.add_argument("--version", action="version", version=f"vayl-doctor {__version__}")
     parser.parse_args(argv)
-    db = os.environ.get("VAYL_DB", "vayl.db")
+    db = os.environ.get("VAYL_DATABASE_URL") or os.environ.get("VAYL_DB", "vayl.db")
     checks: list[tuple[str, Callable[[], str]]] = [
         ("config", lambda: _config_summary(db)),
         ("vayl-mcp", _path_check),
         ("chat model", _chat_check),
         ("embedder", _embed_check),
-        ("database (VAYL_DB)", lambda: _db_check(db)),
+        ("database", lambda: _db_check(db)),
         ("slot schema", _schema_check),
     ]
     failed = False
@@ -150,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
                 failed = True
             except Exception as exc:
                 # Raw provider/database errors can include credentials.
-                detail = _model_failure(exc) if name in ("chat model", "embedder") else type(exc).__name__
+                detail = _model_failure(exc) if name in ("chat model", "embedder") else _setting_failure(exc)
                 print(f"FAIL {name}: {detail}")
                 failed = True
     finally:

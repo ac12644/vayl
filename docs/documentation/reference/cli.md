@@ -5,7 +5,7 @@ icon: terminal
 
 # CLI reference
 
-Installing `vayl-mcp` puts five commands on your `PATH`. Two run the MCP server, one manages the database schema, one is a 30-second demo, and one is a vendor-side license tool. All configuration is environment variables; see [Configuration](configuration.md).
+Installing `vayl-mcp` puts six commands on your `PATH`. Two run the MCP server, one manages the database schema, one checks your setup, one is a 30-second demo, and one is a vendor-side license tool. All configuration is environment variables; see [Configuration](configuration.md).
 
 | Command | What it does |
 | --- | --- |
@@ -13,6 +13,7 @@ Installing `vayl-mcp` puts five commands on your `PATH`. Two run the MCP server,
 | `vayl-server` | MCP server over authenticated streamable HTTP, for a team. |
 | `vayl-migrate` | Show or apply database schema migrations, or rebuild the graph. |
 | `vayl-demo` | Offline demo of reconciliation. No keys needed. |
+| `vayl-doctor` | Checks the model, embedder, database and slot schema, and says what to fix. Exits non-zero if a check fails. |
 | `vayl-license` | Vendor-side: generate the signing keypair and mint customer licenses. |
 
 Output below was captured from vayl 0.12.0.

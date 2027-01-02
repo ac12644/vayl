@@ -11,6 +11,7 @@ def configured(monkeypatch, tmp_path):
     db = tmp_path / "existing.db"
     db.write_bytes(b"existing database contents")
     monkeypatch.setenv("VAYL_DB", str(db))
+    monkeypatch.delenv("VAYL_DATABASE_URL", raising=False)
     monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("OPENAI_MODEL", "test-chat")
     monkeypatch.setenv("EMBED_MODEL", "test-embed")
@@ -134,8 +135,8 @@ def test_doctor_actionable_model_errors(configured, monkeypatch, capsys, kind, e
 def test_doctor_missing_db_parent(configured, monkeypatch, capsys):
     missing = configured.parent / "unknown-folder" / "new.db"
     monkeypatch.setenv("VAYL_DB", str(missing))
-    assert doctor.main([]) == 1
-    assert "FAIL database" in capsys.readouterr().out
+    assert doctor.main([]) == 0
+    assert "will be created on first use" in capsys.readouterr().out
     assert not missing.parent.exists()
 
 
@@ -163,3 +164,20 @@ def test_doctor_embedder_http_error_hides_details(configured, monkeypatch, capsy
     out = capsys.readouterr().out
     assert "FAIL embedder: HTTP 401, check your API key" in out
     assert "private-secret" not in out
+
+
+def test_doctor_names_a_bad_setting_but_not_its_value(configured, monkeypatch, capsys):
+    monkeypatch.setenv("VAYL_ENCRYPT", "sk-pasted-in-the-wrong-place")
+    monkeypatch.setenv("VAYL_SLOT_SCHEMA", "preset:codng")
+    assert doctor.main([]) == 1
+    out = capsys.readouterr().out
+    assert "VAYL_ENCRYPT has an invalid value" in out and "sk-pasted" not in out
+    assert "VAYL_SLOT_SCHEMA did not load" in out and "coding" in out
+
+
+def test_doctor_checks_the_database_vayl_uses(configured, monkeypatch):
+    seen = []
+    monkeypatch.setenv("VAYL_DATABASE_URL", "postgresql://localhost/vayl")
+    monkeypatch.setattr(doctor, "_db_check", lambda db: seen.append(db) or "ok")
+    doctor.main([])
+    assert seen == ["postgresql://localhost/vayl"]
