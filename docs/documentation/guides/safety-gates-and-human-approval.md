@@ -183,7 +183,7 @@ If the critical set exceeds `VAYL_CRITICAL_BUDGET` (default 200), the read fails
 
 ## Declare your domain's slots
 
-By default the extractor names its own slots, which suits open-ended memory. For a domain with known fields, declare them so facts land in fixed slots and reconcile deterministically. Point `VAYL_SLOT_SCHEMA` at a JSON file, or at a built-in preset: `preset:assistant`, `preset:clinical`, `preset:coding`, `preset:finance`, `preset:sales`, `preset:support`.
+By default the extractor names its own slots, which suits open-ended memory. For a domain with known fields, declare them so facts land in fixed slots and reconcile deterministically. Point `VAYL_SLOT_SCHEMA` at a JSON file, or at a built-in preset: `preset:assistant`, `preset:clinical`, `preset:coding`, `preset:devops`, `preset:finance`, `preset:sales`, `preset:support`.
 
 ```json
 {"slots": [

@@ -15,7 +15,7 @@ By contributing, you agree that your contributions are licensed under Apache-2.0
 
 Look for the [`good first issue`](https://github.com/ac12644/vayl/labels/good%20first%20issue) label, or pick one of these self-contained tasks:
 
-* **A slot-schema preset for a domain you know** (devops, recruiting, gaming, ...). A preset is one JSON file. Copy `src/vayl/presets/coding.json` or `support.json`, add assertions for it to `tests/test_presets.py`, and it is bundled into the wheel automatically. Users enable it with `VAYL_SLOT_SCHEMA=preset:<name>`. This is the easiest way to contribute.
+* **A slot-schema preset for a domain you know** (recruiting, gaming, ...). A preset is one JSON file. Copy `src/vayl/presets/coding.json` or `support.json`, add assertions for it to `tests/test_presets.py`, and it is bundled into the wheel automatically. Users enable it with `VAYL_SLOT_SCHEMA=preset:<name>`. This is the easiest way to contribute.
 * **A framework adapter** for another agent framework (Haystack, smolagents, ...). Python adapters live in `src/vayl/integrations/`, subclass `BaseVaylMemory`, and use `langgraph.py` as the template. TypeScript adapters are subpath modules under `clients/typescript/src/integrations/`. Every adapter exposes the same tool set from `_common`.
 * **Docs and setup guides**: testing the Windsurf or Zed guide in the real client, a tutorial, or a worked example. See [Contributing to the docs](#contributing-to-the-docs).
 

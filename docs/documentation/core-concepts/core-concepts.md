@@ -141,7 +141,7 @@ Set `VAYL_SLOT_SCHEMA` to a JSON file path, or to a built-in preset:
 VAYL_SLOT_SCHEMA=preset:coding          # or a path: /etc/vayl/slots.json
 ```
 
-Built-in presets (in `src/vayl/presets/`): `assistant`, `clinical`, `coding`, `finance`, `sales`, `support`.
+Built-in presets (in `src/vayl/presets/`): `assistant`, `clinical`, `coding`, `devops`, `finance`, `sales`, `support`.
 
 Each slot entry supports:
 

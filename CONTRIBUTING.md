@@ -25,7 +25,7 @@ New here? [Start with issue #48](https://github.com/ac12644/vayl/issues/48), whi
 
 - **Try a setup guide.** The [Windsurf, Zed, Cline and Continue guides](docs/documentation/integrations/other-clients.md) were
   written from those tools' documentation and never run. If you use one, follow it and fix what is wrong.
-- **Add a slot-schema preset for a domain you know** (devops, recruiting, gaming…). A preset is one JSON file that lists
+- **Add a slot-schema preset for a domain you know** (recruiting, gaming…). A preset is one JSON file that lists
   the facts a domain has, so changes land in the right place. Copy `src/vayl/presets/coding.json`, add assertions to
   `tests/test_presets.py`, and it is bundled automatically. Mark lists with `"multi": true`. For high-stakes slots use
   `"confirm": "auto"`: a preset must not wait for a person, and a test checks this.

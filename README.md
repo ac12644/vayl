@@ -48,7 +48,7 @@ and provider error details from its output.
 - **Keeps history.** Ask what is true now or what was true before. Every change is on a signed, tamper-evident audit chain.
 - **Careful with risky facts.** Changes to declared high-stakes facts, such as medications, get [extra checks](#high-stakes-facts) or wait for a person.
 - **Small and local.** SQLite by default, Postgres for teams. Works with OpenAI-compatible models, Anthropic, Groq or a local Ollama model.
-- **Built-in presets** for coding, support, sales, assistant, clinical and finance memory.
+- **Built-in presets** for coding, DevOps, support, sales, assistant, clinical and finance memory.
 
 ## Install
 
