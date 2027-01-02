@@ -5,8 +5,16 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.13.0] — 2027-01-02
+
+A first start with the README's install command no longer crashes, and `vayl-doctor` tells you what is wrong with
+a setup. No change to how facts are reconciled, and nothing to do when upgrading.
+
+Thanks to [@yashdagar56](https://github.com/yashdagar56), who wrote `vayl-doctor` and the `vayl-demo` options.
+
 ### Added
-- `vayl-doctor` checks setup, model reachability, database access and slot schema without creating a database.
+- **`vayl-doctor`** checks the model, embedder, database and slot schema, and says what to fix. It never creates a
+  database or prints credentials. (#130)
 - **AutoGen tools.** `vayl.integrations.autogen.VaylMemory(...).tools()` gives an agent `remember`, `recall`,
   `history`, `forget` and `list_memories`, as the LlamaIndex adapter already does.
 
@@ -14,6 +22,7 @@ All notable changes to Vayl are documented here. This project adheres to
 - Vayl creates the folder for its database. A first start with `VAYL_DB=~/.vayl/vayl.db`, as the README
   suggests, used to crash when `~/.vayl` did not exist.
 - `vayl-demo` now handles help, version and invalid options before running the demo, and links to the quickstart.
+  (#128)
 
 ## [0.12.0] — 2026-12-29
 
@@ -585,6 +594,7 @@ old, removals retract, ambiguous input is flagged, and history stays queryable �
 (`vayl-mcp`) or an authenticated team server (`vayl-server`). SQLite by default, optional Postgres;
 encryption at rest, an Ed25519-signed tamper-evident audit chain, RBAC, and GDPR tools.
 
+[0.13.0]: https://github.com/ac12644/vayl/releases/tag/v0.13.0
 [0.12.0]: https://github.com/ac12644/vayl/releases/tag/v0.12.0
 [0.11.0]: https://github.com/ac12644/vayl/releases/tag/v0.11.0
 [0.10.0]: https://github.com/ac12644/vayl/releases/tag/v0.10.0

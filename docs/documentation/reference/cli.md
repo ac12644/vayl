@@ -16,7 +16,7 @@ Installing `vayl-mcp` puts six commands on your `PATH`. Two run the MCP server, 
 | `vayl-doctor` | Checks the model, embedder, database and slot schema, and says what to fix. Exits non-zero if a check fails. |
 | `vayl-license` | Vendor-side: generate the signing keypair and mint customer licenses. |
 
-Output below was captured from vayl 0.12.0.
+Output below was captured from vayl 0.13.0.
 
 ## vayl-mcp
 
@@ -38,7 +38,7 @@ Configuration: environment variables, see https://vayl.gitbook.io/vayl-docs
 
 ```
 $ vayl-mcp --version
-vayl-mcp 0.12.0
+vayl-mcp 0.13.0
 ```
 
 `--help` and `--version` answer before the database is opened, so they don't create `vayl.db` in the current directory. On start, the server validates settings such as `LLM_PROVIDER` and `VAYL_LOG_FORMAT` and exits with an error naming a bad value. Logs go to stderr; stdout belongs to the MCP protocol.
@@ -63,7 +63,7 @@ Configuration: environment variables, see https://vayl.gitbook.io/vayl-docs
 
 ```
 $ vayl-server --version
-vayl-server 0.12.0
+vayl-server 0.13.0
 ```
 
 On start it prints the endpoint (the uvicorn lines go to stderr):
@@ -171,6 +171,22 @@ $ vayl-demo
 ```
 
 In a terminal the output is coloured; set `NO_COLOR` to turn that off. If a local LLM looks reachable, offline mode adds a hint to try `--live`.
+
+## vayl-doctor
+
+Checks your setup and says what to fix. It sends one small request to the model and one to the embedder, and never creates a database or prints keys, passwords or the database location.
+
+```
+$ vayl-doctor
+PASS config: model=gpt-6-luna, embedder=nomic-embed-text, db=sqlite (location hidden), encryption=on
+PASS vayl-mcp: found on PATH
+FAIL chat model: HTTP 401, check your API key (set it if missing)
+FAIL embedder: HTTP 401, check your API key (set it if missing)
+PASS database: will be created on first use
+PASS slot schema: loaded (19 slots)
+```
+
+It exits `0` when every check passes and `1` when one fails. Run it with the same environment variables as `vayl-mcp`.
 
 ## vayl-license
 
