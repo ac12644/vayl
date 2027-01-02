@@ -1,0 +1,94 @@
+{
+  "_note": "DevOps preset for one service or project. Set VAYL_SLOT_SCHEMA=preset:devops and optionally VAYL_CRITICAL_CATEGORIES=critical,guardrail. Current configuration supersedes previous values; incidents and runbooks can coexist. High-stakes facts use automatic confirmation.",
+  "slots": [
+    {
+      "name": "environment",
+      "description": "the current deployment environment (development, staging or production)",
+      "category": "critical",
+      "confirm": "auto",
+      "aliases": [
+        "deployment_environment",
+        "deploy_env",
+        "target_environment"
+      ]
+    },
+    {
+      "name": "cloud_provider",
+      "description": "the primary cloud or infrastructure provider",
+      "aliases": [
+        "cloud",
+        "hosting_provider",
+        "infrastructure_provider"
+      ]
+    },
+    {
+      "name": "orchestrator",
+      "description": "the primary container or workload orchestrator",
+      "aliases": [
+        "container_orchestrator",
+        "orchestration_platform",
+        "scheduler"
+      ]
+    },
+    {
+      "name": "ci_provider",
+      "description": "the primary continuous integration and delivery platform",
+      "aliases": [
+        "pipeline",
+        "ci_cd",
+        "ci_system"
+      ]
+    },
+    {
+      "name": "on_call",
+      "description": "the current on-call owner or rotation for this service",
+      "category": "critical",
+      "confirm": "auto",
+      "aliases": [
+        "on_call_rotation",
+        "on_call_owner",
+        "pager_rotation"
+      ]
+    },
+    {
+      "name": "sla",
+      "description": "the current service-level agreement or availability commitment",
+      "category": "critical",
+      "confirm": "auto",
+      "verbatim": true,
+      "aliases": [
+        "service_level_agreement",
+        "availability_target",
+        "uptime_commitment"
+      ]
+    },
+    {
+      "name": "incident",
+      "description": "an active operational incident, including its identifier or summary",
+      "category": "critical",
+      "confirm": "auto",
+      "multi": true,
+      "verbatim": true,
+      "holds": false,
+      "aliases": [
+        "outage",
+        "active_incident",
+        "incident_ticket"
+      ]
+    },
+    {
+      "name": "runbook",
+      "description": "an operational runbook reference or procedure for this service",
+      "category": "guardrail",
+      "confirm": "auto",
+      "multi": true,
+      "verbatim": true,
+      "holds": false,
+      "aliases": [
+        "playbook",
+        "operations_runbook",
+        "operational_procedure"
+      ]
+    }
+  ]
+}

@@ -146,3 +146,25 @@ def test_a_gated_fact_under_a_qualifying_name_is_a_note_not_a_change():
         assert schema.load(path="preset:support").resolve_qualified("ticket_48213_status") is None
     finally:
         llm_memory.SLOT_SCHEMA, llm_memory.llm_extract_classify = saved
+
+
+def test_devops_tracks_current_configuration_and_lists_incidents():
+    assert "devops" in schema.list_presets()
+    sc = schema.load(path="preset:devops")
+    for alias, name in (
+        ("deployment_environment", "environment"),
+        ("cloud", "cloud_provider"),
+        ("container_orchestrator", "orchestrator"),
+        ("pipeline", "ci_provider"),
+        ("on_call_rotation", "on_call"),
+        ("service_level_agreement", "sla"),
+    ):
+        slot = sc.resolve(alias)
+        assert slot.name == name and not slot.multi
+    for alias, name in (("outage", "incident"), ("playbook", "runbook")):
+        slot = sc.resolve(alias)
+        assert slot.name == name and slot.multi and slot.verbatim
+    for name in ("environment", "on_call", "sla", "incident", "runbook"):
+        assert sc.resolve(name).confirm_mode == "auto"
+    assert sc.resolve("incident").category == "critical"
+    assert sc.resolve("runbook").category == "guardrail"
