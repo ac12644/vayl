@@ -1,11 +1,12 @@
 {
-  "_note": "DevOps preset for one service or project. Set VAYL_SLOT_SCHEMA=preset:devops and optionally VAYL_CRITICAL_CATEGORIES=critical,guardrail. Current configuration supersedes previous values; incidents and runbooks can coexist. High-stakes facts use automatic confirmation.",
+  "_note": "DevOps preset for one service or project. Set VAYL_SLOT_SCHEMA=preset:devops and optionally VAYL_CRITICAL_CATEGORIES=critical,guardrail. Current configuration supersedes previous values; environments, incidents and runbooks can coexist. High-stakes facts use automatic confirmation.",
   "slots": [
     {
       "name": "environment",
-      "description": "the current deployment environment (development, staging or production)",
+      "description": "an environment the service currently runs in (development, staging or production)",
       "category": "critical",
       "confirm": "auto",
+      "multi": true,
       "aliases": [
         "deployment_environment",
         "deploy_env",

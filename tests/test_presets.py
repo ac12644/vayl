@@ -152,7 +152,6 @@ def test_devops_tracks_current_configuration_and_lists_incidents():
     assert "devops" in schema.list_presets()
     sc = schema.load(path="preset:devops")
     for alias, name in (
-        ("deployment_environment", "environment"),
         ("cloud", "cloud_provider"),
         ("container_orchestrator", "orchestrator"),
         ("pipeline", "ci_provider"),
@@ -161,6 +160,8 @@ def test_devops_tracks_current_configuration_and_lists_incidents():
     ):
         slot = sc.resolve(alias)
         assert slot.name == name and not slot.multi
+    env = sc.resolve("deployment_environment")
+    assert env.name == "environment" and env.multi      # staging and production run at once
     for alias, name in (("outage", "incident"), ("playbook", "runbook")):
         slot = sc.resolve(alias)
         assert slot.name == name and slot.multi and slot.verbatim

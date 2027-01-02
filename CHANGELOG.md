@@ -5,6 +5,10 @@ All notable changes to Vayl are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Added
+- **DevOps preset.** `VAYL_SLOT_SCHEMA=preset:devops` tracks environments, cloud and CI providers, on-call, SLA,
+  incidents and runbooks. By [@yashdagar56](https://github.com/yashdagar56). (#133)
+
 ## [0.13.0] — 2027-01-02
 
 A first start with the README's install command no longer crashes, and `vayl-doctor` tells you what is wrong with
