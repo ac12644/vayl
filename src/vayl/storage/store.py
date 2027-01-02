@@ -31,7 +31,7 @@ from vayl.memory.llm_client import _embed
 from vayl.memory.llm_memory import LLMMemory, _list_identity
 from vayl.memory.reconcile import Statement, Status
 from vayl.security import crypto
-from vayl.storage.db import Database
+from vayl.storage.db import Database, _sqlite_path
 from vayl.storage.migrations import migrate
 
 log = logging.getLogger(__name__)
@@ -103,6 +103,8 @@ class Store:
     def __init__(self, path="vayl.db", graph=None, tenant_id="default"):
         self.graph = graph          # optional shared Neo4jGraph (single-tenant in the MVP)
         self._default_tenant = tenant_id   # tenant used when no request has bound one (stdio / single-tenant)
+        # Before the key file below, the first thing written: a new user's ~/.vayl does not exist yet.
+        os.makedirs(os.path.dirname(_sqlite_path(path)) or ".", mode=0o700, exist_ok=True)
         # At-rest encryption (ON by default): content columns (slot/subject/value/raw/metadata/embedding)
         # become ciphertext; `subject_hmac` is a blind index so subject-equality queries still work.
         # Structural columns (ids/status/confidence/scope) stay plaintext.

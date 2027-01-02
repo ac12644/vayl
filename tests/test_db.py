@@ -263,3 +263,10 @@ def test_cli_reproject_graph_rebuilds_every_tenant(monkeypatch, capsys):
     monkeypatch.setattr(mcp_server._store, "reproject_all_graphs", lambda: calls.append(1) or 7)
     assert migrations.main(["reproject-graph"]) == 0 and calls == [1]
     assert "7 edges across all tenants" in capsys.readouterr().out
+
+
+def test_store_creates_a_missing_folder(tmp_path):
+    from vayl.storage.store import Store
+    path = tmp_path / "home" / ".vayl" / "vayl.db"
+    Store(str(path))
+    assert path.is_file()

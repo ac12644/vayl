@@ -11,6 +11,8 @@ All notable changes to Vayl are documented here. This project adheres to
   `history`, `forget` and `list_memories`, as the LlamaIndex adapter already does.
 
 ### Fixed
+- Vayl creates the folder for its database. A first start with `VAYL_DB=~/.vayl/vayl.db`, as the README
+  suggests, used to crash when `~/.vayl` did not exist.
 - `vayl-demo` now handles help, version and invalid options before running the demo, and links to the quickstart.
 
 ## [0.12.0] — 2026-12-29

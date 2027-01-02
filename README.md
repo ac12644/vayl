@@ -39,8 +39,7 @@ vayl-demo
 It works with Claude Code, Cursor, any other MCP client, or your own agent, and keeps its data in a local SQLite file. For a software project, see [`examples/coding_assistant`](examples/coding_assistant).
 
 After configuring Vayl, run `vayl-doctor` to diagnose setup. It checks the configured model and
-embedder with small probe requests, database access, PATH and optional slot schema. A missing SQLite database passes if its parent exists and is writable. It
-returns a non-zero status if a check fails, never creates a database, and omits credentials
+embedder with small probe requests, database access, PATH and optional slot schema. It returns a non-zero status if a check fails, never creates a database, and omits credentials
 and provider error details from its output.
 
 ## Features
