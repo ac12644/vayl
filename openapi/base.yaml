@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Vayl HTTP API
-  version: 0.12.0
+  version: 0.13.0
   summary: The routes served by vayl-server, the authenticated team transport for Vayl.
   description: |
     `vayl-server` serves Vayl's 32 tools two ways, with the same authentication and checks:

@@ -29,7 +29,8 @@ What changed in each Vayl release, newest first. Upgrade notes are under each re
 
 | Release              | Date        | Highlights                                                                                                             |
 | -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **v0.12.0** (current) | 29 Dec 2026 | The newer plain statement wins, erasure covers source sentences, several processes on one SQLite file |
+| **v0.13.0** (current) | 2 Jan 2027 | `vayl-doctor`, AutoGen tools, no crash when the database folder is missing |
+| v0.12.0 | 29 Dec 2026 | The newer plain statement wins, erasure covers source sentences, several processes on one SQLite file |
 | v0.11.0 | 11 Nov 2026 | Automatic mode for gated changes, constraints in the schema, safer medication changes |
 | v0.10.0 | 22 Oct 2026 | REST routes and generated API reference; memory backends for Google ADK, LlamaIndex and AutoGen |
 | v0.9.1 | 22 Oct 2026 | gpt-6 support, server instructions for MCP clients, clearer model errors |
@@ -47,6 +48,24 @@ What changed in each Vayl release, newest first. Upgrade notes are under each re
 {% hint style="info" %}
 Vayl is open source (Apache-2.0). The complete history is in [CHANGELOG.md](https://github.com/ac12644/vayl/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/ac12644/vayl/releases).
 {% endhint %}
+
+## v0.13.0 — A smoother first start
+
+_2 January 2027_
+
+### Added
+
+* **`vayl-doctor`** checks the model, embedder, database and slot schema, and says what to fix. See the [CLI reference](https://vayl.gitbook.io/vayl-docs/documentation/reference/cli).
+* **AutoGen tools.** `VaylMemory(...).tools()` gives an AutoGen agent `remember`, `recall`, `history`, `forget` and `list_memories`.
+* `vayl-demo` has `--help` and `--version`, and rejects unknown options.
+
+### Fixed
+
+* **Vayl creates the folder for its database.** It used to crash on the first start when that folder did not exist.
+
+There is nothing to do when upgrading. Thanks to [@yashdagar56](https://github.com/yashdagar56), who wrote `vayl-doctor` and the `vayl-demo` options.
+
+[Full notes on GitHub](https://github.com/ac12644/vayl/releases/tag/v0.13.0)
 
 ## v0.12.0 — The newer plain statement wins
 
